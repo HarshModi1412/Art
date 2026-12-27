@@ -53,8 +53,8 @@ import math
 import os
 import re
 
-from backend.core import pricing
-from backend.core.legal_html import _CSS as _BASE_CSS, esc
+from backend.core import pricing, proof, public_site as site
+from backend.core.public_site import esc
 
 PRODUCT = "One Tap Manager"
 ONE_LINE = ("One Tap Manager is shop management software for small online sellers of "
@@ -63,7 +63,7 @@ ONE_LINE = ("One Tap Manager is shop management software for small online seller
 # page and sent as dateModified, and recency is one of the few signals AI
 # search tools are measured to weigh.
 PUBLISHED = "2026-09-24"
-UPDATED = "2026-09-24"
+UPDATED = "2026-12-28"
 
 # ---------------------------------------------------------------------------
 # crawlers
@@ -175,8 +175,8 @@ def _max_price() -> str:
 
 def _price_line() -> str:
     p = _plans()
-    line = (f"Every account starts with a {p['trial_days']}-day free trial of every feature, "
-            f"with no card. After that, Pro costs {_price('pro')} a month and Pro Max, which "
+    line = (f"Every account starts with {p['trial_days']} days of Pro Max, free and without a card. "
+            f"After that, Pro costs {_price('pro')} a month and Pro Max, which "
             f"adds AI product photos and clips, costs {_price('promax')} a month. There is no "
             f"fee on your sales.")
     if p["launch"]:
@@ -220,44 +220,26 @@ _INCLUDES = {
 
 
 def _plan_table() -> str:
-    p = _plans()
-    rows = "".join(
-        f"<tr><td><b>{esc(pl['name'])}</b></td><td>{esc(_price(key))}"
-        f"{' for ' + str(p['trial_days']) + ' days' if key == 'free' else ' a month'}</td>"
-        f"<td>{esc(_INCLUDES[key])}</td></tr>"
-        for key, pl in (("free", p["free"]), ("pro", p["pro"]), ("promax", p["promax"])))
-    packs = "".join(
-        f"<li>{esc(c['name'])} for {esc(c['price_label'])}</li>" for c in p["packs"])
-    extra = (f"<p>Credit packs top up the monthly AI credits and never expire:</p><ul>{packs}</ul>"
-             if packs else "")
-    note = ("Prices in rupees." if _ccy() == "INR" else
-            'Prices in US dollars. <a href="/pricing?region=in">Prices in rupees for India</a>.')
-    return (f'<div class="scroll"><table><thead><tr><th>Plan</th><th>Price</th>'
-            f"<th>What you get</th></tr></thead><tbody>{rows}</tbody></table></div>"
-            f'<p class="meta">{note}</p>'
-            f"{extra}"
-            f'<p><a href="/pricing">Full pricing and what each plan includes</a></p>')
+    """The plans exactly as the home pages show them."""
+    return site.plan_cards(_ccy(), buttons=False, home=_home())
+
+
+def _home() -> str:
+    return "/in" if _ccy() == "INR" else "/"
+
+
+def _pricing_link() -> str:
+    return '<p><a href="/pricing">See prices and what each plan includes</a></p>'
 
 
 def _stack_table() -> str:
     if _ccy() != "INR":
-        # The app-stack prices were gathered in rupees for India. The US listings
-        # have not been checked at source, so no dollar figures are claimed.
-        return ("<p>Sellers on Shopify usually pay separately, every month, for an analytics "
-                "app, an inventory and reorder app, a retention email app and a reviews app, "
-                "each on its own bill and none of them sharing data. One Tap Manager does all "
-                "four jobs on one flat plan, and never takes a percentage of your sales.</p>")
-    c = pricing.stack_comparison()
-    rows = "".join(f"<tr><td>{esc(r['category'])}</td><td>{esc(_inr(r['typical_inr']))}</td></tr>"
-                   for r in c["rows"])
-    return (f'<div class="scroll"><table><thead><tr><th>Separate app you would pay for</th>'
-            f"<th>Typical monthly cost</th></tr></thead><tbody>{rows}"
-            f"<tr><td><b>Total, before any percentage-of-sales fees</b></td>"
-            f"<td><b>{esc(_inr(c['typical_total_inr']))}</b></td></tr>"
-            f"<tr><td><b>{PRODUCT} Pro, all of the above</b></td>"
-            f"<td><b>{esc(_inr(c['ours_inr']))}</b></td></tr></tbody></table></div>"
-            f'<p class="meta">{esc(c["note"])} Your own stack may cost more or less; '
-            f"these are typical prices, not a quote.</p>")
+        # The app prices were gathered in rupees for India. The US listings have
+        # not been checked at source, so no dollar figures are claimed.
+        return ("<p>Sellers on Shopify often pay separately, every month, for a sales report "
+                "app, a stock app, a customer email app and a reviews app. One Tap Manager does "
+                "those jobs on one flat plan.</p>")
+    return site.tools_table()
 
 
 # name, what it does, the page that explains it (or "")
@@ -278,16 +260,16 @@ _MODULES = [
      "/features/ai-product-photos"),
     ("Social Media Manager", "a week of Instagram posts planned, written and scheduled",
      "/features/instagram-planner"),
-    ("Website Builder", "your own selling website with cart, COD and Razorpay, included free",
+    ("Website Builder", "your own selling website with cart, cash on delivery and Razorpay, on Pro and Pro Max",
      "/features/online-store"),
     ("Review Analytics", "what customers praise you for, in their words",
      "/features/review-analysis"),
     ("Complaint Analysis", "the complaints costing you most, in the order worth fixing",
      "/features/review-analysis"),
     ("Position Strategy", "a step-by-step plan to stand for something", ""),
-    ("Win-back", "messages for customers who stopped buying, sent on a weekly schedule",
+    ("Bringing customers back", "messages for customers who stopped buying, sent on a weekly schedule",
      "/features/win-back"),
-    ("Billing and GST", "tax invoices with HSN codes and a GSTR-1 file for your accountant",
+    ("Billing and GST", "tax invoices with HSN codes and a monthly tax file for your accountant",
      "/features/gst-invoices"),
 ]
 
@@ -302,7 +284,8 @@ def _module_list() -> str:
 _SOURCES = ("<ul><li>Upload a sales file (CSV or Excel) from Amazon, Flipkart, Meesho, Shopify, "
             "your billing software or a spreadsheet. The app suggests which column is which, "
             "and you confirm.</li>"
-            "<li>Connect Shopify or Amazon and your orders come in on their own.</li>"
+            "<li>Connect Shopify or Amazon and new orders come in on their own. It takes a few steps in "
+            "your store settings, and we set it up with you.</li>"
             "<li>Sell on your own One Tap website and every order lands in the same numbers.</li>"
             "<li>No data yet? Load 90 days of sample sales and try every screen first.</li></ul>")
 
@@ -435,7 +418,10 @@ def _core_pages() -> dict[str, dict]:
                     f"<tr><th>Price</th><td>{pricing.TRIAL_DAYS}-day free trial; Pro at "
                     f"{esc(_price('pro'))} a month; Pro Max at {esc(_price('promax'))} a month; "
                     "no cut of sales</td></tr>"
-                    "<tr><th>Sign up</th><td>Email or Google account, no card for the trial</td></tr>"
+                    "<tr><th>Sign up</th><td>Email and a password, no card for the trial</td></tr>"
+                    f'<tr><th>Email</th><td><a href="{esc(site.mailto())}">{esc(site.contact_email())}</a></td></tr>'
+                    f'<tr><th>Instagram</th><td><a href="{site.INSTAGRAM_URL}" rel="me noopener" target="_blank">'
+                    f"{site.INSTAGRAM_HANDLE}</a></td></tr>"
                     "</tbody></table></div>"),
                 ("What does One Tap Manager do?", _module_list()),
                 ("Where does the data come from?", _SOURCES),
@@ -452,17 +438,21 @@ def _core_pages() -> dict[str, dict]:
             ],
             "faqs": [
                 ("Is One Tap Manager free?",
-                 f"There is a {pricing.TRIAL_DAYS}-day free trial with every feature and no card. "
+                 f"There is a {pricing.TRIAL_DAYS}-day free trial of Pro Max with no card, and no free plan after it. "
                  f"After that, Pro costs {_price('pro')} a month and Pro Max, which adds AI "
                  f"product photos and clips, costs {_price('promax')} a month."),
                 ("Does One Tap Manager take a percentage of my sales?",
                  "No. It never charges per order or a percentage of sales, on any plan."),
                 ("Does One Tap Manager have reviews?",
                  "Not yet. It is new, and it will not publish reviews or customer numbers it does "
-                 "not have. Every figure on this site is labelled as a worked example."),
+                 "not have. The sample audit and the practice shop on this site use demo data and say so."),
                 ("Who makes One Tap Manager?",
-                 "A small independent team. The operator's legal details are on the legal pages "
-                 "at onetapmanager.com/legal."),
+                 f"A small independent business. Write to {site.contact_email()} or message "
+                 f"{site.INSTAGRAM_HANDLE} on Instagram."),
+                ("What is the Repeat Customer Audit?",
+                 f"A done-for-you service for Indian Shopify brands, separate from the app. You send "
+                 f"your order export and get a list of customers who stopped buying, with a message "
+                 f"for each. It costs {site.audit_price()} and takes {site.AUDIT_DAYS} working days."),
             ],
         },
         "/pricing": {
@@ -475,8 +465,8 @@ def _core_pages() -> dict[str, dict]:
             "description": (f"One Tap Manager starts with a {pricing.TRIAL_DAYS}-day free trial, "
                             f"no card. Pro is {_price('pro')} a month, Pro Max with AI product "
                             f"photos is {_price('promax')} a month. No commission on your sales."),
-            "answer": (_price_line() + " Pro runs the whole shop: analytics, customer win-back, "
-                       "stock and purchase orders, the Instagram planner and review analysis. "
+            "answer": (_price_line() + " Pro covers sales reports, messages to past customers, "
+                       "stock and supplier orders, the Instagram planner and reviews. "
                        "Pro Max adds AI image generation: product photos made from your own "
                        "product photo, and short clips."),
             "sections": [
@@ -500,7 +490,7 @@ def _core_pages() -> dict[str, dict]:
                  "charges a flat monthly price and never a share of sales.</p>"),
                 ("What does it replace?", _stack_table()),
                 ("What happens if I stop paying?",
-                 "<p>Nothing is deleted. A cancelled plan runs to the end of the month you paid "
+                 "<p>Nothing is deleted. Your plan runs to the end of the 30 days you paid "
                  "for, and then the app waits for you: your data, products and settings stay "
                  "until you choose a plan again or ask for them to be deleted. See the "
                  '<a href="/legal/refunds">refund policy</a> for payments.</p>'),
@@ -518,8 +508,8 @@ def _core_pages() -> dict[str, dict]:
                 ("Do you take a percentage of my sales?",
                  "No. Never, on any plan, and no per-order fee."),
                 ("Can I cancel any time?",
-                 "Yes, from the Account tab. The plan stays on until the end of the month you "
-                 "paid for and does not renew."),
+                 "Yes, from the Account tab. The plan stays on until the end of the 30 days you "
+                 "paid for. Nothing renews on its own, so there is no next charge to stop."),
             ],
             "schema": _software_schema,
         },
@@ -533,8 +523,7 @@ def _feature_pages() -> dict[str, dict]:
             "title": "Sales analytics for small shops, from the sales file you already have",
             "seo_title": "Sales Analytics Software for Small Business in India",
             "description": "Upload a sales CSV or Excel file and see what sold, what earned, which "
-                           "days are slow and a forecast of next month, in plain sentences. Free "
-                           "for small Indian sellers.",
+                           "days are slow and a forecast of next month, in plain sentences.",
             "answer": ("One Tap Manager turns a sales file you already have into plain answers: "
                        "what sold, what earned the money, which weekday is quiet, who your repeat "
                        "buyers are, and what next month looks like. Upload a CSV or Excel export "
@@ -599,8 +588,7 @@ def _feature_pages() -> dict[str, dict]:
             "title": "Win back customers who stopped buying, on WhatsApp and email",
             "seo_title": "Customer Win-Back App: WhatsApp Messages for Old Customers",
             "description": "Find the customers who stopped buying, send them a written win-back "
-                           "message on WhatsApp or email, and count how many came back. Free for "
-                           "small Indian sellers.",
+                           "message on WhatsApp or email, and count how many came back.",
             "answer": ("One Tap Manager finds the customers who used to buy from you and have gone "
                        "quiet, writes the message to bring them back, sends it by email or opens "
                        "WhatsApp with it already typed, and then counts how many actually bought "
@@ -635,7 +623,7 @@ def _feature_pages() -> dict[str, dict]:
                 ("Do I need the WhatsApp Business API?",
                  "No. Without it, the app gives you a link per customer that opens WhatsApp with "
                  "the message typed. Connecting a provider later lets it send on its own."),
-                ("Which plan includes win-back?",
+                ("Which plan includes messages to past customers?",
                  f"Pro and Pro Max, with the Excel file. It is also in the "
                  f"{pricing.TRIAL_DAYS}-day free trial."),
                 ("Will it annoy my customers?",
@@ -696,12 +684,12 @@ def _feature_pages() -> dict[str, dict]:
             "seo_title": "GST Invoice Software for Small Online Sellers in India",
             "description": "GST tax invoices with HSN codes and the September 2025 rates, one "
                            "unbroken number series, and a GSTR-1 file your accountant can file "
-                           "from. Free for small Indian sellers.",
+                           "from.",
             "answer": ("One Tap Manager issues GST tax invoices with HSN codes and the right rate "
                        "on each line, numbers them in one unbroken series, and gives your "
                        "accountant a GSTR-1 file for the month. It applies the rates in force "
                        "since 22 September 2025, including the rule that makes the same kurta 5% "
-                       "or 18% depending on its price. Invoices are on every plan, including Free. "
+                       "or 18% depending on its price. Invoices are on Pro and Pro Max, and in the free trial. "
                        "It is not accounting software: the books stay with your accountant."),
             "sections": [
                 ("What goes on each invoice?",
@@ -840,7 +828,7 @@ def _feature_pages() -> dict[str, dict]:
             "seo_title": "Customer Review Analysis Tool: Find the Complaint to Fix First",
             "description": "Upload your reviews and see which complaints cost you most, grouped "
                            "into themes such as sizing, quality and delivery, with the one to fix "
-                           "first. Free for small Indian sellers.",
+                           "first.",
             "answer": ("Upload your reviews from Amazon, Flipkart, Google or your own website, and "
                        "One Tap Manager finds the complaints, groups them into themes such as "
                        "sizing, quality or delivery, ranks them by how often they come up and how "
@@ -875,13 +863,13 @@ def _feature_pages() -> dict[str, dict]:
         "/features/online-store": {
             "kind": "feature",
             "title": "Your own online store, with no commission on your sales",
-            "seo_title": "Free Online Store for Indian Sellers, No Commission on Sales",
+            "seo_title": "Online Store for Indian Sellers, No Commission on Sales",
             "description": "A selling website with cart, cash on delivery and Razorpay, included "
-                           "free with One Tap Manager, with no badge and no fee on your sales.",
+                           "with One Tap Manager, with no badge and no fee on your sales.",
             "answer": ("Every One Tap Manager account includes its own selling website: products, "
                        "a cart, cash on delivery and Razorpay payments, with no badge and no fee "
                        "on your sales. Orders take items out of stock, count in your sales "
-                       "numbers and add the buyer to your customer list for win-back. It is "
+                       "numbers and add the buyer to your customer list so you can write to them later. It is "
                        f"{_max_only()}, with your own domain. Card payments on the store go "
                        "through Razorpay, which serves sellers in India."),
             "sections": [
@@ -959,7 +947,7 @@ def _for_pages() -> dict[str, dict]:
             "faqs": [
                 ("Is One Tap Manager boutique management software?",
                  "Yes. It is built for small clothing shops and boutiques run by one owner: "
-                 "stock by size and colour, customers, win-back, GST invoices and Instagram, in "
+                 "stock by size and colour, customers, messages to past buyers, GST invoices and Instagram, in "
                  "one app."),
                 ("Do I need a website to use it?",
                  "No. You can start from a sales file. A selling website with a cart is "
@@ -1047,7 +1035,7 @@ def _for_pages() -> dict[str, dict]:
                  "quickly, does not last and weak fragrance, and ranks them by cost.</li>"
                  "<li><b>Trust complaints</b>: fake perfume, not the original scent, diluted.</li>"
                  "<li><b>Repeat buyers</b>: perfume is bought again when it runs out, which "
-                 "makes win-back timing matter more than for most products.</li></ul>"),
+                 "makes the timing of a message matter more than for most products.</li></ul>"),
                 ("Bottle sizes and scents as one product",
                  "<p>Sell a scent in 3 ml, 6 ml and 12 ml, or as an attar and a spray, as one "
                  "product with options. Each size keeps its own stock and price, and the numbers "
@@ -1081,8 +1069,8 @@ def _for_pages() -> dict[str, dict]:
             "answer": ("A seller who sells through Instagram needs three things that rarely come "
                        "in one app: a place where every order is counted, a plan for what to post, "
                        f"and a way to bring back buyers who went quiet. {PRODUCT} does all three: "
-                       "a free selling website for your link in bio, a week of posts planned and "
-                       "scheduled, and win-back messages to past buyers. " + _price_line()),
+                       "a selling website for your link in bio, a week of posts planned and "
+                       "scheduled, and messages to past buyers. " + _price_line()),
             "sections": [
                 ("Where do DM orders go?",
                  "<p>Two ways. Send buyers to your own One Tap website from your bio, and every "
@@ -1102,7 +1090,7 @@ def _for_pages() -> dict[str, dict]:
             ],
             "faqs": [
                 ("Do I need a website?",
-                 "No, but one is included free, and it is the easiest way to have every order "
+                 "No, but one is included in Pro and Pro Max, and it is the easiest way to have every order "
                  "counted."),
                 ("Does it read my Instagram DMs?",
                  "No. It schedules and publishes posts and reports how they did. Orders come from "
@@ -1121,12 +1109,12 @@ def _compare_pages() -> dict[str, dict]:
             "kind": "compare",
             "title": "A Shopify alternative for India: one app instead of five Shopify apps",
             "seo_title": "Shopify Alternative in India: One App Instead of Five Shopify Apps",
-            "description": "The monthly cost of separate Shopify apps for analytics, inventory, "
-                           "win-back, reviews and orders, against One Tap Manager, with the "
+            "description": "The monthly cost of separate Shopify apps for sales reports, stock, "
+                           "customer emails, reviews and orders, against One Tap Manager, with the "
                            "arithmetic shown, and when to keep Shopify.",
             "answer": ("A small Indian D2C brand on Shopify typically pays for five separate "
-                       f"apps: analytics, inventory, win-back email, reviews and order "
-                       f"management, about {total} a month before any percentage-of-sales fees. "
+                       f"apps: sales reports, stock, emails to past customers, reviews and orders, "
+                       f"about {total} a month before any charge on sales. "
                        f"{PRODUCT} covers the same jobs in one app, and includes its own selling "
                        "website, so it can replace the apps, or Shopify as well. "
                        + _price_line()),
@@ -1142,7 +1130,7 @@ def _compare_pages() -> dict[str, dict]:
                 ("Is One Tap Manager a Shopify alternative?",
                  "<p>For a small seller, it can be. It includes a selling website with a cart, "
                  "cash on delivery and Razorpay, with no fee on your sales, and the analytics, "
-                 "stock, win-back and reviews are already joined to it. For a larger store that "
+                 "stock, customer messages and reviews are already joined to it. For a larger store that "
                  "needs a big theme marketplace, many sales channels or a niche app, Shopify is "
                  "the stronger choice.</p>"),
                 ("Do I have to leave Shopify?",
@@ -1264,7 +1252,7 @@ def _guide_pages() -> dict[str, dict]:
         "/guides/win-back-old-customers": {
             "kind": "guide",
             "title": "How to get old customers back: WhatsApp messages that work, in English and Hindi",
-            "seo_title": "How to Get Old Customers Back: WhatsApp Win-Back Messages",
+            "seo_title": "How to Get Old Customers Back: WhatsApp Messages That Work",
             "description": "Who counts as an old customer, what the message should say, ready "
                            "templates in English and Hindi, and how to tell whether it worked.",
             "answer": ("Find the customers who used to buy regularly and have stopped, send each "
@@ -1329,7 +1317,7 @@ def _guide_pages() -> dict[str, dict]:
                 ("Should I offer a discount to old customers?",
                  "Not first. A personal message with something new or a thank-you often works "
                  "without one, and a discount teaches customers to wait for the next."),
-                ("How many win-back messages is too many?",
+                ("How many messages is too many?",
                  "More than one in about six weeks to the same person. Send once, then wait."),
                 ("Purane customer wapas kaise laye?",
                  "Jo customer pehle regular kharidte the aur ab ruk gaye hain, unhe ek chhota "
@@ -1553,7 +1541,7 @@ def _hindi_pages() -> dict[str, dict]:
             "seo_title": "दुकान का हिसाब-किताब ऐप: स्टॉक, GST बिल और बिक्री रिपोर्ट",
             "description": "कपड़े, गहने और परफ़्यूम बेचने वाले छोटे विक्रेताओं के लिए One Tap Manager: "
                            "बिक्री की रिपोर्ट, स्टॉक खत्म होने से पहले चेतावनी, GST बिल, पुराने ग्राहकों "
-                           "को WhatsApp संदेश और अपनी मुफ़्त ऑनलाइन दुकान।",
+                           "को WhatsApp संदेश और अपनी ऑनलाइन दुकान।",
             "answer": ("One Tap Manager कपड़े, गहने और परफ़्यूम बेचने वाले छोटे भारतीय विक्रेताओं के "
                        "लिए दुकान चलाने का ऐप है। आप अपनी बिक्री की Excel या CSV फ़ाइल डालते हैं, और "
                        "यह बताता है कि क्या दोबारा मँगाना है, कौन-से पुराने ग्राहक लौटकर नहीं आए और "
@@ -1572,11 +1560,11 @@ def _hindi_pages() -> dict[str, dict]:
                  "GSTR-1 फ़ाइल।</li>"
                  "<li><b>शिकायतें</b>: रिव्यू पढ़कर बताता है कि सबसे पहले कौन-सी शिकायत ठीक करनी है।</li>"
                  "<li><b>Instagram</b>: हफ़्ते भर की पोस्ट, कैप्शन और आपकी अपनी फ़ोटो से बनी तस्वीरें।</li>"
-                 "<li><b>अपनी ऑनलाइन दुकान</b>: कार्ट, कैश ऑन डिलीवरी और Razorpay के साथ, मुफ़्त।</li></ul>"),
+                 "<li><b>अपनी ऑनलाइन दुकान</b>: कार्ट, कैश ऑन डिलीवरी और Razorpay के साथ, Pro और Pro Max में।</li></ul>"),
                 ("रोमन में",
                  "<p lang=\"en\">Dukan ka hisab-kitab, stock register, GST bill aur purane customer "
-                 "ko WhatsApp message: sab ek app mein. App Hindi mein bhi chalta hai. 7 din ka "
-                 "free trial, phir Pro ₹700 mahina, aur aapki bikri par koi commission nahi.</p>"),
+                 "ko WhatsApp message: sab ek app mein. App Hindi mein bhi chalta hai. 14 din ka "
+                 "free trial, phir Pro ₹700 ya Pro Max ₹1,299 mahina, aur aapki bikri par koi commission nahi.</p>"),
                 ("कपड़ों, गहनों और परफ़्यूम पर GST",
                  "<ul><li>कपड़े: ₹2,500 तक के एक पीस पर 5%, उससे ऊपर 18% (22 सितंबर 2025 से)।</li>"
                  "<li>सोने-चाँदी के गहने: 3%। नकली (इमिटेशन) गहनों पर भी आम तौर पर 3%, पर अपने "
@@ -1591,7 +1579,8 @@ def _hindi_pages() -> dict[str, dict]:
                  "लेखन। AI फ़ोटो नहीं।</td></tr>"
                  f"<tr><th>Pro Max</th><td>{esc(_price('promax', 'INR'))} महीना: Pro की हर चीज़, "
                  "साथ में AI प्रोडक्ट फ़ोटो और छोटे वीडियो</td></tr>"
-                 "</tbody></table></div>"),
+                 "</tbody></table></div>"
+                 "<p>एक भुगतान 30 दिन के लिए होता है। कुछ भी अपने आप रिन्यू नहीं होता।</p>"),
             ],
             "faqs": [
                 ("पुराने ग्राहक वापस कैसे लाएँ?",
@@ -1609,7 +1598,9 @@ def _hindi_pages() -> dict[str, dict]:
                 ("क्या यह हिंदी में चलता है?",
                  "हाँ। ऐप अंग्रेज़ी, हिंदी, तमिल और कन्नड़ में चलता है।"),
                 ("क्या यह मुफ़्त है?",
-                 "हाँ। Free प्लान की कोई समय-सीमा नहीं है और शुरू करने के लिए कार्ड नहीं चाहिए।"),
+                 f"{pricing.TRIAL_DAYS} दिन का ट्रायल मुफ़्त है और उसके लिए कार्ड नहीं चाहिए। उसके बाद "
+                 f"Pro {_price('pro', 'INR')} महीना या Pro Max {_price('promax', 'INR')} महीना है। "
+                 "मुफ़्त प्लान नहीं है, और पैसा अपने आप नहीं कटता।"),
             ],
         },
     }
@@ -1621,12 +1612,13 @@ def _pages() -> dict[str, dict]:
 
 
 def paths() -> list[str]:
-    return ["/guides"] + list(_pages().keys())
+    return ["/guides", "/features", "/sample-audit", "/practice-shop"] + list(_pages().keys())
 
 
 def sitemap_entries() -> list[tuple[str, str, str]]:
     """(path, priority, changefreq) for every page here, for main.sitemap."""
-    out = [("/guides", "0.7", "weekly")]
+    out = [("/guides", "0.7", "weekly"), ("/features", "0.8", "weekly"),
+           ("/sample-audit", "0.8", "monthly"), ("/practice-shop", "0.7", "monthly")]
     out += [(p, KINDS[d["kind"]][2], "monthly") for p, d in _pages().items()]
     return out
 
@@ -1634,50 +1626,57 @@ def sitemap_entries() -> list[tuple[str, str, str]]:
 # ---------------------------------------------------------------------------
 # rendering
 # ---------------------------------------------------------------------------
-_CSS = _BASE_CSS + """
-.answer{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);
-border-radius:8px;padding:14px 16px;margin:0 0 24px}
-.answer p{color:var(--ink);margin:0}
-.scroll{overflow-x:auto;margin:0 0 12px}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;color:var(--ink-2)}
-th{color:var(--ink);font-weight:600}
-ul,ol{padding-left:20px;color:var(--ink-2)}
-li{margin:0 0 6px}
-.cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
-padding:11px 18px;border-radius:8px;margin:8px 0 0}
-.crumbs{font-size:13.5px;color:var(--ink-3);margin:0 0 10px}
-.crumbs a{text-decoration:none}
-.more{border-top:1px solid var(--line);margin-top:36px;padding-top:18px}
-.faq h3{font-size:16px;margin:18px 0 6px}
-header.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
-header.top nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
-header.top nav a{font-weight:500;color:var(--ink-2)}
-.tpl{background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 12px 2px;
-padding:10px 14px;margin:0 0 10px;max-width:560px}
-.tpl p{margin:0;color:var(--ink)}
-.calc{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;
-padding:16px;margin:0 0 12px;max-width:520px}
-.calc label{font-weight:600;color:var(--ink);font-size:14.5px;margin-top:8px}
-.calc input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;
-background:var(--bg);color:var(--ink);max-width:200px}
-.calc .hint{font-size:13px;color:var(--ink-3)}
-.calc button{justify-self:start;margin-top:12px;font:inherit;font-weight:600;background:var(--accent);
-color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
-.result{border-left:4px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 12px}
-.hub h2{font-size:19px}
-h2[id]{scroll-margin-top:72px}
+_CSS = site.CSS + """
+.doc { max-width: 1080px; padding-top: 40px; }
+.doc > * { max-width: 760px; }
+.doc > .plans, .doc > .hub, .doc > .shot, .doc > .full { max-width: none; }
+.doc h1 { font-size: 38px; letter-spacing: -.02em; margin: 0 0 16px; }
+.doc h2 { font-size: 25px; margin: 44px 0 10px; }
+.doc h3 { font-size: 19px; margin: 24px 0 6px; }
+.doc p { margin: 0 0 14px; }
+.doc ul, .doc ol { padding-left: 22px; margin: 0 0 14px; }
+.doc li { margin: 0 0 8px; }
+.doc .plans { margin: 22px 0 18px; }
+.doc .plan h3 { margin: 0; }
+.doc .plan ul { padding: 0; margin: 16px 0 22px; }
+.doc .plan li { margin: 0; }
+.doc table { margin: 0 0 12px; }
+.doc th { font-weight: 600; font-size: 15px; }
+.answer { border-left: 4px solid var(--accent); background: var(--tint); padding: 16px 18px; margin: 0 0 24px !important; font-size: 18px; }
+.answer p { margin: 0; }
+.crumbs { font-size: 15px; color: var(--ink-soft); margin: 0 0 10px !important; }
+.crumbs a { display: inline-block; padding: 10px 0; }
+.meta { font-size: 15px; color: var(--ink-soft); }
+.more { border-top: 1px solid var(--line); margin-top: 52px; }
+.more h2 { margin-top: 26px; }
+.more ul, .hub ul { list-style: none; padding: 0; }
+.more li, .hub li { border-top: 1px solid var(--line); margin: 0; padding: 4px 0; }
+.more a, .hub li a { display: inline-flex; align-items: center; min-height: 44px; }
+.hub li { padding: 6px 0 14px; }
+.hub li a { font-weight: 600; font-size: 18px; }
+.tpl { border: 1px solid var(--line); background: var(--tint); border-radius: 4px; padding: 14px 16px; margin: 0 0 12px; }
+.tpl p { margin: 0; }
+.shot { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
+.calc { border: 1px solid var(--line); border-radius: 4px; padding: 20px; margin: 0 0 16px; max-width: 480px; }
+.calc label { display: block; font-weight: 600; margin-top: 14px; }
+.calc input { display: block; width: 100%; min-height: 48px; font: inherit; padding: 10px 12px; margin-top: 6px; border: 1px solid #868b95;
+  border-radius: 4px; background: var(--paper); color: var(--ink); }
+.calc .hint { display: block; font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
+.calc button { margin-top: 18px; font: inherit; font-weight: 600; min-height: 48px; background: var(--fill); color: #fff; border: 0; border-radius: 4px; padding: 10px 20px; cursor: pointer; }
+.result { border-left: 4px solid var(--accent); padding: 4px 0 4px 16px; margin: 0 0 16px; font-size: 18px; }
+@media (max-width: 620px) { .doc { padding-top: 26px; } .doc h1 { font-size: 30px; } .doc h2 { font-size: 23px; } .doc .btn { width: 100%; } }
 """
 
 # Words the page chrome uses, per language.
 _LABELS = {
     "en": {"guides": "Guides", "features": "Features", "pricing": "Pricing",
            "updated": "Last updated", "faq": "Common questions",
-           "cta": "Start free, no card needed", "more": "Related", "all": "All guides",
-           "skip": "Skip to the page", "hindi": "हिंदी"},
+           "cta": "Start the 14-day free trial", "more": "Related", "all": "All guides",
+           "skip": "Skip to the main content", "hindi": "हिंदी"},
     "hi": {"guides": "गाइड", "features": "सुविधाएँ", "pricing": "कीमत",
            "updated": "आख़िरी बदलाव", "faq": "आम सवाल",
-           "cta": "मुफ़्त शुरू करें, कार्ड की ज़रूरत नहीं", "more": "और पढ़ें",
+           "cta": "14 दिन का ट्रायल शुरू करें", "more": "और पढ़ें",
            "all": "सभी गाइड", "skip": "पेज पर जाएँ", "hindi": "English"},
 }
 _HI_MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त",
@@ -1692,7 +1691,7 @@ def _json_ld(obj) -> str:
 def _org(base: str) -> dict:
     org = {"@type": "Organization", "@id": f"{base}/#org", "name": PRODUCT,
            "alternateName": ["OneTapManager", "onetapmanager"], "url": f"{base}/",
-           "logo": f"{base}/logo.png"}
+           "logo": f"{base}/logo.png", "email": site.contact_email()}
     if profiles():
         org["sameAs"] = profiles()
     return org
@@ -1710,7 +1709,7 @@ def _software_schema(base: str) -> list[dict]:
         if key != "free":
             o["priceSpecification"] = {"@type": "UnitPriceSpecification",
                                        "price": f"{pricing.price(pl, ccy):.2f}",
-                                       "priceCurrency": ccy, "billingDuration": "P1M"}
+                                       "priceCurrency": ccy, "billingDuration": "P30D"}
         return o
 
     return [{
@@ -1739,7 +1738,7 @@ def _shell(path: str, base: str, title: str, description: str, body: str, ld: li
            alternates: bool = False, og_type: str = "article") -> str:
     graph = _json_ld({"@context": "https://schema.org", "@graph": ld})
     L = _LABELS[lang]
-    other = "/in" if lang == "hi" else "/hi"
+    region = "in" if _ccy() == "INR" else "us"
     alt = hreflang_links(base) if alternates else ""
     html_lang = "hi-IN" if lang == "hi" else ("en-IN" if _ccy() == "INR" else "en")
     return f"""<!DOCTYPE html>
@@ -1752,6 +1751,7 @@ def _shell(path: str, base: str, title: str, description: str, body: str, ld: li
 <meta name="robots" content="{robots}" />
 <link rel="canonical" href="{esc(base + path)}" />
 {alt}<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/logo.png" />
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants" />
 <meta property="og:type" content="{og_type}" />
 <meta property="og:site_name" content="{PRODUCT}" />
@@ -1765,14 +1765,11 @@ def _shell(path: str, base: str, title: str, description: str, body: str, ld: li
 <style>{_CSS}</style>
 </head>
 <body>
-<a class="skip" href="#doc">{L['skip']}</a>
-<div class="wrap">
-<header class="top"><a href="{'/in' if lang == 'hi' else '/'}">{PRODUCT}</a>
-<nav aria-label="Site"><a href="/guides#features">{L['features']}</a><a href="/pricing">{L['pricing']}</a><a href="/guides">{L['guides']}</a><a href="{other}" lang="{'en' if lang == 'hi' else 'hi'}">{L['hindi']}</a></nav></header>
-<main id="doc">
+{site.header(region, here=path, lang=lang, main_id="doc", skip=L['skip'])}
+<main id="doc" class="wrap doc">
 {body}
 </main>
-</div>
+{site.footer(region, here=path, lang=lang)}
 </body>
 </html>"""
 
@@ -1782,8 +1779,11 @@ def _others(path: str, d: dict) -> str:
     same = [(p, x) for p, x in _pages().items() if x["kind"] == d["kind"] and p != path]
     if d["kind"] == "hi":
         same = [(p, x) for p, x in _pages().items() if x["kind"] in ("for", "product")]
+    if _ccy() == "INR":
+        same = [(p, x) for p, x in same if p != "/compare/odoo"]
     items = "".join(f'<li><a href="{esc(p)}">{esc(x["title"])}</a></li>' for p, x in same)
-    items += f'<li><a href="/guides">{L["all"]}</a></li>'
+    items += (f'<li><a href="/features">All features</a></li>' if d["kind"] == "feature"
+              else f'<li><a href="/guides">{L["all"]}</a></li>')
     return f'<nav class="more" aria-label="{L["more"]}"><h2>{L["more"]}</h2><ul>{items}</ul></nav>'
 
 
@@ -1799,6 +1799,23 @@ def render(path: str, base: str, params: dict | None = None,
         _CCY.reset(token)
 
 
+def _trail(kind: str, lang: str = "en") -> tuple[str, str] | None:
+    """The section a page belongs to. Pricing, About and the Hindi page are main
+    pages, so they have none."""
+    if kind == "feature":
+        return (_LABELS[lang]["features"], "/features")
+    if kind in ("guide", "compare", "for"):
+        return (_LABELS[lang]["guides"], "/guides")
+    return None
+
+
+def _breadcrumbs(base: str, home: str, trail, title: str, url: str) -> dict:
+    steps = [(PRODUCT, base + home)] + ([(trail[0], base + trail[1])] if trail else []) + [(title, url)]
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u}
+        for i, (n, u) in enumerate(steps, 1)]}
+
+
 def _render(path: str, base: str, params: dict | None = None) -> str | None:
     d = _pages().get(path)
     if not d:
@@ -1812,14 +1829,15 @@ def _render(path: str, base: str, params: dict | None = None) -> str | None:
     sections = "".join(
         f'<h2 id="{_slug(h)}">{esc(h)}</h2>{html(params) if callable(html) else html}'
         for h, html in d["sections"])
-    home = "/in" if lang == "hi" else "/"
-    body = (f'<p class="crumbs"><a href="{home}">{PRODUCT}</a> / <a href="/guides">{L["guides"]}</a></p>'
-            f"<h1>{esc(d['title'])}</h1>"
+    home = _home()
+    trail = _trail(d["kind"], lang)
+    crumbs = (f'<p class="crumbs"><a href="{trail[1]}">{esc(trail[0])}</a></p>' if trail else "")
+    body = (f"{crumbs}<h1>{esc(d['title'])}</h1>"
             f'<p class="meta">{L["updated"]} <time datetime="{UPDATED}">{_date(UPDATED, lang)}</time></p>'
             f'<div class="answer"><p>{esc(d["answer"])}</p></div>'
             f"{sections}"
             f'<section class="faq"><h2>{L["faq"]}</h2>{faqs}</section>'
-            f'<p><a class="cta" href="{home}?signup=1">{L["cta"]}</a></p>'
+            f'<p>{site.trial_link(home, L["cta"])}</p>'
             f"{_others(path, d)}")
     in_lang = "hi-IN" if lang == "hi" else ("en-IN" if _ccy() == "INR" else "en-US")
     ld = [
@@ -1829,10 +1847,7 @@ def _render(path: str, base: str, params: dict | None = None) -> str | None:
          "datePublished": PUBLISHED, "dateModified": UPDATED,
          "isPartOf": {"@id": f"{base}/#website"}, "about": {"@id": f"{base}/#org"},
          "publisher": {"@id": f"{base}/#org"}},
-        {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": PRODUCT, "item": f"{base}{home}"},
-            {"@type": "ListItem", "position": 2, "name": "Guides", "item": f"{base}/guides"},
-            {"@type": "ListItem", "position": 3, "name": d["title"], "item": url}]},
+        _breadcrumbs(base, home, trail, d["title"], url),
         {"@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q,
              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d["faqs"]]},
@@ -1864,24 +1879,74 @@ def _hub(base: str) -> str:
     pages = _pages()
     groups = ""
     for kind, (anchor, heading, _) in KINDS.items():
+        if kind in ("product", "feature"):
+            continue               # Pricing, About and Features have their own pages
         items = "".join(f'<li><a href="{esc(p)}">{esc(d["title"])}</a><br />'
                         f'<span class="meta">{esc(d["description"])}</span></li>'
-                        for p, d in pages.items() if d["kind"] == kind)
+                        for p, d in pages.items() if d["kind"] == kind
+                        and not (_ccy() == "INR" and p == "/compare/odoo"))
         if items:
             groups += f'<h2 id="{anchor}">{esc(heading)}</h2><ul>{items}</ul>'
-    body = (f"<h1>{PRODUCT} guides</h1>"
+    body = ("<h1>Guides for online sellers</h1>"
             f'<p class="meta">Last updated <time datetime="{UPDATED}">{_human(UPDATED)}</time></p>'
-            f'<div class="answer"><p>{esc(ONE_LINE)} {esc(_price_line())}</p></div>'
+            "<p>Practical answers on past customers, stock, sales and GST, and honest comparisons.</p>"
             f'<div class="hub">{groups}</div>'
-            f'<p><a class="cta" href="/?signup=1">Start the {pricing.TRIAL_DAYS}-day free trial</a></p>')
+            f'<p>{site.trial_link(_home(), f"Start the {pricing.TRIAL_DAYS}-day free trial")}</p>')
     ld = [_org(base),
           {"@type": "CollectionPage", "@id": f"{base}/guides", "url": f"{base}/guides",
            "name": f"{PRODUCT} guides", "dateModified": UPDATED,
            "hasPart": [{"@type": "WebPage", "url": base + p, "name": d["title"]}
                        for p, d in pages.items()]}]
-    return _shell("/guides", base, "Guides for small online sellers: features, pricing and how-tos",
-                  ONE_LINE + " Every feature, who it is for, comparisons and practical guides.",
+    return _shell("/guides", base, "Guides for small online sellers",
+                  "How to bring old customers back, when to reorder stock, why profit falls when sales "
+                  "rise, GST rates and honest comparisons, for small online sellers.",
                   body, ld, og_type="website")
+
+
+def features(base: str, ccy: str = "USD") -> str:
+    """Every feature on one page: where "Features" in the menu goes."""
+    token = _CCY.set("INR" if str(ccy).upper() == "INR" else "USD")
+    try:
+        pages = [(p, d) for p, d in _pages().items() if d["kind"] == "feature"]
+        items = "".join(f'<li><a href="{esc(p)}">{esc(d["title"])}</a><br />'
+                        f"{esc(d['description'])}</li>" for p, d in pages)
+        body = (f"<h1>What {PRODUCT} does</h1>"
+                f"<p>Each job has its own page. {esc(_price_line())}</p>"
+                f'<div class="hub"><ul>{items}</ul></div>{_pricing_link()}'
+                f'<p>{site.trial_link(_home(), f"Start the {pricing.TRIAL_DAYS}-day free trial")}</p>')
+        ld = [_org(base), {"@type": "CollectionPage", "@id": f"{base}/features",
+                           "url": f"{base}/features", "name": f"What {PRODUCT} does",
+                           "dateModified": UPDATED,
+                           "hasPart": [{"@type": "WebPage", "url": base + p, "name": d["title"]}
+                                       for p, d in pages]}]
+        return _shell("/features", base, "Features: what the app does for a small online shop",
+                      "Every job One Tap Manager does for a small online seller: past customers, stock, "
+                      "sales reports, reviews, Instagram, product photos, an online store and GST invoices.",
+                      body, ld, og_type="website")
+    finally:
+        _CCY.reset(token)
+
+
+def proof_page(path: str, base: str, ccy: str = "USD") -> str:
+    """/sample-audit and /practice-shop. The words are in proof.py."""
+    token = _CCY.set("INR" if str(ccy).upper() == "INR" else "USD")
+    try:
+        if path == "/sample-audit":
+            title = "Sample Repeat Customer Audit, on demo data"
+            desc = ("A full sample of the Repeat Customer Audit, worked out from the demo orders in our "
+                    "practice shop: who stopped buying, what they spent and what to send them.")
+            body = proof.sample_audit_body()
+        else:
+            title = "The practice shop: the real app on demo data"
+            desc = ("Look at One Tap Manager running on 90 days of demo sales before you sign up: the "
+                    "day's jobs, sales, customers and stock.")
+            body = proof.practice_shop_body(_home())
+        ld = [_org(base), {"@type": "WebPage", "@id": base + path, "url": base + path, "name": title,
+                           "description": desc, "dateModified": UPDATED,
+                           "publisher": {"@id": f"{base}/#org"}}]
+        return _shell(path, base, title, desc, body, ld, og_type="website")
+    finally:
+        _CCY.reset(token)
 
 
 def _human(iso: str) -> str:
@@ -1905,13 +1970,16 @@ def llms_txt(base: str) -> str:
     lines = [
         f"# {PRODUCT}", "",
         f"> {ONE_LINE} It reads a seller's own sales, says what to do today, and does most "
-        f"of it: win-back messages, supplier purchase orders, Instagram posts.", "",
+        f"of it: messages to past customers, supplier purchase orders, Instagram posts.", "",
         f"- Website: {base}/",
-        f"- Price: {p['trial_days']}-day free trial of every feature, no card. Then Pro at "
+        f"- Price: {p['trial_days']} days of Pro Max free, no card. Then Pro at "
         f"{_price('pro', 'USD')} ({_price('pro', 'INR')} in India) a month, or Pro Max, which adds "
         f"AI product photos and clips, at {_price('promax', 'USD')} ({_price('promax', 'INR')} in "
         f"India) a month. No fee on sales.",
         "- Markets: United States (primary, priced in USD) and India (priced in INR, at /in)",
+        f"- Repeat Customer Audit (India, Shopify brands, done for you): {site.audit_price()}, "
+        f"{site.AUDIT_DAYS} working days, from an order export: {base}/in",
+        f"- Contact: {site.contact_email()}, Instagram {site.INSTAGRAM_HANDLE}",
         "- Languages: English, Hindi, Tamil, Kannada",
         "- Not related to other apps named One Tap or OneTap, or to Google One Tap sign-in.",
     ]
@@ -1931,6 +1999,9 @@ def llms_txt(base: str) -> str:
         lines += ["", "## Official profiles", ""] + [f"- {u}" for u in profiles()]
     lines += ["", "## Optional", "",
               f"- [Legal pages]({base}/legal): privacy, terms, refunds, grievance contact",
+              f"- [Features]({base}/features)",
+              f"- [Sample audit, demo data]({base}/sample-audit)",
+              f"- [Practice shop, demo data]({base}/practice-shop)",
               f"- [Start the free trial]({base}/?signup=1)",
               f"- [India home page, prices in rupees]({base}/in)", ""]
     return "\n".join(lines)

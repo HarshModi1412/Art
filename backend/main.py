@@ -22,6 +22,7 @@ import re
 import secrets
 import threading
 import time
+import urllib.parse
 
 # onnxruntime (the product cut-out model, backend/core/cutout.py) must load
 # BEFORE pandas. On Windows, pandas loads an older C++ runtime DLL first and
@@ -72,6 +73,7 @@ from backend.core import memory
 from backend.core import region
 from backend.core import legal
 from backend.core import legal_html
+from backend.core import public_site
 from backend.core import studio
 from backend.core import aiprovider
 from backend.core import gst, invoices, invoice_pdf
@@ -843,6 +845,15 @@ def _start_trial(email: str, request: Request) -> None:
         errors.record(e, where="billing.start_trial")
 
 
+def _need_open_signups() -> None:
+    """No new accounts and no new payments while the legal pages cannot say who
+    runs this service. Signing in, finishing a payment already started and
+    cancelling are never blocked. It opens by itself once the operator details
+    are set (legal.FIELDS)."""
+    if not public_site.signups_open():
+        raise HTTPException(503, public_site.paused_message())
+
+
 @app.post("/api/register")
 def register(body: RegisterBody, request: Request):
     """Signup from the landing page. Free during launch, no card.
@@ -853,6 +864,7 @@ def register(body: RegisterBody, request: Request):
     a text file rather than a column: a regulator's question should be answerable
     without this application running.
     """
+    _need_open_signups()
     try:
         # Every signup starts on the trial. The plan is never taken from the
         # browser: sending "promax" here used to create a paid account for free.
@@ -938,6 +950,7 @@ def auth_google(body: GoogleBody, request: Request):
             raise HTTPException(401, "That password does not match the existing account.")
 
     if existing is None:
+        _need_open_signups()
         # No password is ever set for a Google-only account. A random one is
         # stored so the row has the same shape as every other, and it is not
         # written down anywhere — the seller uses "Forgot password" if they
@@ -1105,6 +1118,8 @@ def auth_chatgpt_callback(request: Request, code: str | None = None,
             "link", {"email": email, "claims": claims, "tokens": tokens}))
 
     # No account with this address: create one, exactly as the Google path does.
+    if not public_site.signups_open():
+        return _siwc_back("cx_chatgpt_error=paused")
     auth.register(email, secrets.token_urlsafe(24), "free")
     _start_trial(email, request)
     try:
@@ -3270,6 +3285,7 @@ class VerifyBody(BaseModel):
 @app.post("/api/pay/create-order")
 def create_order(body: OrderBody, authorization: str | None = Header(default=None)):
     email = require_user(authorization)
+    _need_open_signups()
     current = billing.get_plan(email)
     until = billing.paid_until(email)
     if (pricing.normalize_plan(body.product) == current and billing.paid_active(email)
@@ -6833,8 +6849,9 @@ def sitemap(request: Request):
 # signal to a person deciding whether a site is finished.
 _FAVICON = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-    '<rect width="64" height="64" rx="14" fill="#2f3a57"/>'
-    '<path d="M20 40V24h6l6 9 6-9h6v16h-5V32l-5 7h-4l-5-7v8z" fill="#fff"/>'
+    '<rect width="64" height="64" rx="6" fill="#1E3A8A"/>'
+    '<path d="M14 24l8-6h5v28h-6V25l-7 4z" fill="#fff"/>'
+    '<path d="M31 18h20v6h-7v22h-6V24h-7z" fill="#fff"/>'
     '</svg>')
 
 
@@ -6960,7 +6977,7 @@ def _logo_png() -> bytes:
     S = 512
     im = Image.new("RGB", (S, S), (247, 245, 239))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([32, 32, S - 32, S - 32], radius=96, fill=(30, 58, 138))
+    d.rounded_rectangle([32, 32, S - 32, S - 32], radius=42, fill=(30, 58, 138))
     font = ailabel._font(210)
     box = d.textbbox((0, 0), "1T", font=font)
     w, h = box[2] - box[0], box[3] - box[1]
@@ -7317,11 +7334,13 @@ _LANDING_CACHE: dict[str, str] = {}
 
 
 def _landing_html(filename: str, base: str) -> str:
-    key = filename + "|" + base
+    # Whether sign-ups are open is part of the page, so it is part of the key.
+    key = f"{filename}|{base}|{public_site.signups_open()}"
     cached = _LANDING_CACHE.get(key)
     if cached is None:
         with open(os.path.join(STATIC_DIR, filename), encoding="utf-8") as fh:
-            cached = (fh.read().replace("__BASE_URL__", base)
+            cached = (public_site.fill_home(fh.read(), "in" if filename == "landing.html" else "us")
+                      .replace("__BASE_URL__", base)
                       .replace('["__SAME_AS__"]', geo.same_as_json()))
         # One entry per page and host, so a seller domain and the app's own host
         # do not keep evicting each other. Bounded, because this is a public
@@ -7335,7 +7354,8 @@ def _landing_html(filename: str, base: str) -> str:
 def _landing_response(filename: str, request: Request) -> Response:
     resp = Response(content=_landing_html(filename, _public_base_url(request)),
                     media_type="text/html",
-                    headers={"Cache-Control": "public, max-age=300"})
+                    headers={"Cache-Control": "private, max-age=300",
+                             "Vary": _GEO_HEADERS["Vary"]})
     _remember_region(request, resp)
     return resp
 
@@ -7351,16 +7371,30 @@ def _remember_region(request: Request, resp: Response) -> None:
 
 @app.get("/")
 def landing(request: Request):
-    """The US home page: the primary market from September 2026. The India
-    home is /in; hreflang ties the two (and /hi) together, and each page
-    offers the other with a visible link rather than an IP redirect, so a
-    crawler and a traveller both see the page the URL names."""
+    """The US home page. A visitor in India goes to /in, which is priced in rupees
+    and leads with the audit. The India/US switch at the top of every page sets
+    ?region=, which is remembered and always wins, so anyone can see either
+    page. A crawler sends no Indian country or language and reads this page."""
+    if region.detect(request) == "in":
+        q = urllib.parse.urlencode([(k, v) for k, v in request.query_params.multi_items()
+                                    if k != "region"])
+        resp = RedirectResponse("/in" + (f"?{q}" if q else ""), status_code=302,
+                                headers={"Cache-Control": "private, no-store",
+                                         "Vary": _GEO_HEADERS["Vary"]})
+        _remember_region(request, resp)
+        return resp
     return _landing_response("landing-us.html", request)
 
 
 @app.get("/in")
 def landing_india(request: Request):
-    return _landing_response("landing.html", request)
+    resp = _landing_response("landing.html", request)
+    if not region.explicit_choice(request):
+        # Opening the India page is a choice too, so the prices on the next page
+        # are in rupees as well, wherever the visitor is.
+        resp.set_cookie(region.COOKIE, "in", max_age=365 * 86400, samesite="lax",
+                        secure=request.url.scheme == "https")
+    return resp
 
 
 @app.get("/app")
@@ -7396,14 +7430,37 @@ def _geo_page(path: str, request: Request) -> Response:
     return resp
 
 
-_GEO_HEADERS = {"Cache-Control": "public, max-age=3600",
+_GEO_HEADERS = {"Cache-Control": "private, max-age=300",
                 "Vary": "CF-IPCountry, Accept-Language, Cookie"}
 
 
 @app.get("/guides", response_class=Response)
 def geo_guides(request: Request):
-    return Response(content=geo.hub(_public_base_url(request), region.detect_currency(request)),
-                    media_type="text/html", headers=_GEO_HEADERS)
+    return _region_page(request, geo.hub(_public_base_url(request), region.detect_currency(request)))
+
+
+def _region_page(request: Request, html: str) -> Response:
+    resp = Response(content=html, media_type="text/html", headers=_GEO_HEADERS)
+    _remember_region(request, resp)
+    return resp
+
+
+@app.get("/features", response_class=Response)
+def geo_features(request: Request):
+    return _region_page(request, geo.features(_public_base_url(request),
+                                              region.detect_currency(request)))
+
+
+@app.get("/sample-audit", response_class=Response)
+def sample_audit(request: Request):
+    return _region_page(request, geo.proof_page("/sample-audit", _public_base_url(request),
+                                                region.detect_currency(request)))
+
+
+@app.get("/practice-shop", response_class=Response)
+def practice_shop(request: Request):
+    return _region_page(request, geo.proof_page("/practice-shop", _public_base_url(request),
+                                                region.detect_currency(request)))
 
 
 @app.get("/about", response_class=Response)
@@ -7472,13 +7529,13 @@ def bing_site_auth():
 
 @app.get("/legal", response_class=Response)
 def legal_hub(request: Request):
-    return Response(content=legal_html.hub(_public_base_url(request)),
+    return Response(content=legal_html.hub(_public_base_url(request), region.detect(request)),
                     media_type="text/html")
 
 
 @app.get("/legal/{slug}", response_class=Response)
 def legal_page(slug: str, request: Request):
-    html = legal_html.page(slug, _public_base_url(request))
+    html = legal_html.page(slug, _public_base_url(request), region.detect(request))
     if not html:
         raise HTTPException(404, "No such document.")
     return Response(content=html, media_type="text/html")

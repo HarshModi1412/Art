@@ -29,6 +29,8 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 import requests
 
+from backend.core import legal
+
 CANONICAL = ["date", "order_id", "customer_id", "customer_name",
              "product", "category", "subcategory", "quantity", "amount"]
 
@@ -56,16 +58,23 @@ class CommerceError(RuntimeError):
 # ---------------------------------------------------------
 # Registry / metadata for the UI
 # ---------------------------------------------------------
+# Making these keys is the hardest step for a seller, and for new Shopify stores
+# it changed in January 2026, so every form says a person will do it with them.
+_WITH_YOU = ("Write to " + legal.contact_email() + " and we set it up with you. You can also "
+             "skip this and upload your order export instead.")
+
+
 def catalog() -> list[dict]:
     return [
         {
             "id": "shopify", "label": "Shopify", "icon": "bag",
             "fields": [
                 {"key": "shop_domain", "label": "Store domain", "placeholder": "your-store.myshopify.com"},
-                {"key": "access_token", "label": "Admin API access token", "placeholder": "shpat_…", "secret": True},
+                {"key": "access_token", "label": "Private key from Shopify", "placeholder": "shpat_…", "secret": True},
             ],
-            "help": "Shopify admin → Settings → Apps and sales channels → Develop apps → create an app, "
-                    "enable read_orders + read_products, install it, then copy the Admin API access token.",
+            "help": "This key lets us read your orders and products and nothing else. If you already have "
+                    "one, it starts with shpat_ and is in Shopify under Settings, Apps and sales channels, "
+                    "Develop apps. No key? " + _WITH_YOU,
         },
         {
             "id": "woocommerce", "label": "WooCommerce", "icon": "grid",
@@ -89,13 +98,14 @@ def catalog() -> list[dict]:
         {
             "id": "amazon", "label": "Amazon", "icon": "package",
             "fields": [
-                {"key": "refresh_token", "label": "LWA refresh token", "placeholder": "Atzr|…", "secret": True},
-                {"key": "lwa_client_id", "label": "LWA client id", "placeholder": "amzn1.application-oa2-client…"},
-                {"key": "lwa_client_secret", "label": "LWA client secret", "placeholder": "amzn1.oa2-cs…", "secret": True},
-                {"key": "marketplace_id", "label": "Marketplace", "placeholder": "A21TJRUUN4KGV (India)"},
+                {"key": "refresh_token", "label": "Refresh key from Amazon", "placeholder": "Atzr|…", "secret": True},
+                {"key": "lwa_client_id", "label": "App ID from Amazon", "placeholder": "amzn1.application-oa2-client…"},
+                {"key": "lwa_client_secret", "label": "App secret from Amazon", "placeholder": "amzn1.oa2-cs…", "secret": True},
+                {"key": "marketplace_id", "label": "Marketplace ID", "placeholder": "A21TJRUUN4KGV (India)"},
             ],
-            "help": "Seller Central → Apps & Services → Develop Apps → create an SP-API app (self-authorise) "
-                    "to get the LWA refresh token and client id/secret.",
+            "help": "These three keys let us read your Amazon orders. They are in Seller Central under "
+                    "Apps and Services, Develop Apps. Amazon has to approve you first, which can take "
+                    "time. " + _WITH_YOU,
         },
     ]
 
@@ -124,9 +134,9 @@ def shopify_test(creds: dict) -> dict:
     r = requests.get(f"https://{host}/admin/api/2024-07/shop.json",
                      headers={"X-Shopify-Access-Token": creds["access_token"]}, timeout=25)
     if r.status_code == 401:
-        raise CommerceError("Shopify rejected the token (401). Check the Admin API access token.")
+        raise CommerceError("Shopify did not accept that key. Copy it again and paste the whole key.")
     if r.status_code == 404:
-        raise CommerceError("Store not found — check the store domain.")
+        raise CommerceError("We could not find that store. Check the store address.")
     if not r.ok:
         raise CommerceError(f"Shopify error {r.status_code}: {r.text[:200]}")
     shop = (r.json() or {}).get("shop", {})

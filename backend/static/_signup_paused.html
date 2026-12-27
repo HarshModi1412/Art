@@ -1,0 +1,56 @@
+<!-- SIGN-UPS PAUSED. Shown instead of the form until the legal pages can name
+     who runs this service (core/public_site.py signups_open). -->
+<div class="su-backdrop" id="signupModal" style="display:none;">
+  <div class="su-card" role="dialog" aria-modal="true" aria-labelledby="suTitle">
+    <button class="su-close" type="button" onclick="closeSignup()" aria-label="Close this message">Close</button>
+    <h2 id="suTitle">Sign-ups are paused</h2>
+    <p class="su-sub">We are not opening new accounts or taking payment for the app for a short while.
+      Existing accounts work as usual.</p>
+    <p class="su-sub">Write to us and we will tell you when it opens again:</p>
+    <p class="su-mail"><a href="{{MAILTO}}">{{EMAIL}}</a></p>
+    <p class="su-mail"><a href="{{INSTAGRAM_URL}}" target="_blank" rel="noopener">Instagram {{INSTAGRAM}}</a></p>
+    <p class="su-foot">Already have an account? <a href="/smart">Log in to the app</a></p>
+  </div>
+</div>
+<style>
+/* The backdrop scrolls, so a phone keyboard never hides the top of the form. */
+.su-backdrop { position: fixed; inset: 0; background: rgba(16,18,22,.6); z-index: 50; display: flex; flex-direction: column; align-items: center; overflow-y: auto; padding: 16px; }
+.su-card { position: relative; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 28px; width: 100%; max-width: 440px; margin: auto 0; flex: none; }
+.su-card h2 { font-size: 23px; margin: 0 76px 6px 0; }
+.su-sub { font-size: 16px; color: var(--ink-soft); margin: 0 0 14px; }
+.su-card label { display: block; font-size: 16px; font-weight: 600; margin: 16px 0 0; }
+.su-hint { font-size: 13.5px; font-weight: 400; color: var(--ink-soft); margin-top: 5px; line-height: 1.45; }
+.su-card input { width: 100%; min-height: 48px; margin-top: 6px; padding: 10px 12px; border: 1px solid #868b95; border-radius: 4px; font: inherit; font-size: 16px; font-weight: 400; background: var(--paper); color: var(--ink); }
+.su-card input::placeholder { color: var(--ink-soft); }
+.su-submit { width: 100%; margin-top: 20px; }
+.su-error { margin-top: 12px; font-size: 15px; color: #a3180f; background: #fdf1f0; border: 1px solid #e3aaa5; border-radius: 4px; padding: 10px 12px; }
+.su-foot { font-size: 15px; color: var(--ink-soft); margin: 16px 0 0; }
+.su-foot a { display: inline-block; padding: 8px 0; }
+.su-close { position: absolute; top: 18px; right: 18px; min-height: 44px; background: none; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 15px; padding: 4px 12px; color: var(--ink); cursor: pointer; }
+.su-card .su-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; font-weight: 400; line-height: 1.5; cursor: pointer; }
+.su-card .su-check input { width: 22px; height: 22px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: var(--fill); }
+@media (max-width: 480px) { .su-card { padding: 22px 18px; } }
+.su-mail { margin: 0; overflow-wrap: anywhere; }
+.su-mail a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+</style>
+<script>
+let suOpener = null;
+document.addEventListener("DOMContentLoaded", function () {
+  try {
+    if (new URLSearchParams(location.search).get("signup") === "1") openSignup("free");
+  } catch (e) { /* a bad query string must not break the page */ }
+});
+function openSignup() {
+  suOpener = document.activeElement;
+  document.getElementById("signupModal").style.display = "flex";
+  document.querySelector("#signupModal .su-close").focus();
+}
+function closeSignup() {
+  const m = document.getElementById("signupModal");
+  if (m.style.display === "none") return;
+  m.style.display = "none";
+  if (suOpener && suOpener.focus) suOpener.focus();
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSignup(); });
+document.getElementById("signupModal").addEventListener("click", (e) => { if (e.target.id === "signupModal") closeSignup(); });
+</script>

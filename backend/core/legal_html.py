@@ -15,9 +15,11 @@ hand-written rather than pulled from a template library:
     work for a screen reader, for a regulator printing them, and for the person
     whose connection dropped halfway through. So: real headings in order, one
     h1, no interactivity required to read anything.
-  * **Honest when incomplete.** If the operator's details are not configured the
-    page says so at the top in plain words rather than printing a blank space or
-    a placeholder that looks like a name.
+  * **Never a placeholder.** If the operator's details are not configured, the page
+    gives the public contact address and names nobody. Sign-ups and payments are
+    closed in that state (public_site.signups_open), so nobody is asked to agree to
+    terms that do not say who they are with. What is missing is listed for us in
+    /api/admin/health, not on the page.
 """
 from __future__ import annotations
 
@@ -74,16 +76,6 @@ footer.id p{color:var(--ink-3);margin:0 0 5px}
 """
 
 
-def _gap_notice(missing: list[dict]) -> str:
-    if not missing:
-        return ""
-    items = "".join(f"<li>{esc(m['label'])}</li>" for m in missing)
-    return (f'<div class="gap"><b>This page is not finished.</b> '
-            f'{len(missing)} required detail(s) about the business are not set '
-            f'yet, so this policy cannot name who operates this service. It must '
-            f'not be published in this state.<ul>{items}</ul></div>')
-
-
 def _sections(sections) -> str:
     out = []
     for heading, paras in sections:
@@ -118,8 +110,26 @@ def _identity_footer() -> str:
     return f'<footer class="id">{lines}</footer>'
 
 
-def _shell(title: str, body: str, description: str, path: str) -> str:
+_OURS = """
+.doc { max-width: 1080px; padding-top: 40px; }
+.doc > * { max-width: 720px; }
+.doc h1 { font-size: 36px; letter-spacing: -.02em; margin: 0 0 10px; }
+.doc h2 { font-size: 22px; margin: 38px 0 8px; }
+.doc p { margin: 0 0 14px; }
+.doc .meta, .doc .note, footer.id { font-size: 15px; color: var(--ink-soft); }
+.doc .note, footer.id { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 18px; }
+nav.docs ul { list-style: none; padding: 0; margin: 0; }
+nav.docs li { border-top: 1px solid var(--line); padding: 6px 0 12px; }
+nav.docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+nav.docs .s { display: block; font-size: 15px; color: var(--ink-soft); }
+.doc table { min-width: 640px; margin: 8px 0 20px; }
+@media (max-width: 620px) { .doc { padding-top: 26px; } .doc h1 { font-size: 29px; } }
+"""
+
+
+def _shell(title: str, body: str, description: str, path: str, region: str = "us") -> str:
     """One h1, headings in order, no external requests, no script needed."""
+    from backend.core import public_site as site
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -130,21 +140,19 @@ def _shell(title: str, body: str, description: str, path: str) -> str:
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="{esc(path)}" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<style>{_CSS}</style>
+<style>{site.CSS}{_OURS}</style>
 </head>
 <body>
-<a class="skip" href="#doc">Skip to the document</a>
-<div class="wrap">
-<header class="top"><a href="/">{esc(legal.PRODUCT_NAME)}</a></header>
-<main id="doc">
+{site.header(region, main_id="doc", skip="Skip to the document")}
+<main id="doc" class="wrap doc">
 {body}
 </main>
-</div>
+{site.footer(region)}
 </body>
 </html>"""
 
 
-def page(slug: str, base_url: str = "") -> str | None:
+def page(slug: str, base_url: str = "", region: str = "us") -> str | None:
     d = legal.document(slug)
     if not d:
         return None
@@ -152,7 +160,6 @@ def page(slug: str, base_url: str = "") -> str | None:
         f"<h1>{esc(d['title'])}</h1>",
         f'<p class="meta">Last reviewed {esc(d["reviewed_on"])}. '
         f'{esc(d["summary"])}</p>',
-        _gap_notice(d["missing"]),
         _sections(d["sections"]),
         _cookie_table(d["cookie_table"]),
         '<p class="note">This is written to cover the obligations we know apply '
@@ -163,10 +170,10 @@ def page(slug: str, base_url: str = "") -> str | None:
         _identity_footer(),
     ]
     return _shell(d["title"], "\n".join(x for x in body if x),
-                  d["summary"], f"{base_url}/legal/{slug}")
+                  d["summary"], f"{base_url}/legal/{slug}", region)
 
 
-def hub(base_url: str = "") -> str:
+def hub(base_url: str = "", region: str = "us") -> str:
     ix = legal.index()
     items = "".join(
         f'<li><a href="/legal/{esc(d["slug"])}">{esc(d["title"])}</a>'
@@ -177,14 +184,13 @@ def hub(base_url: str = "") -> str:
         f'<p class="meta">Everything we publish about how this service works, '
         f'what we do with your data, and who to contact. Last reviewed '
         f'{esc(ix["reviewed_on"])}.</p>',
-        _gap_notice(ix["missing"]),
-        f'<nav class="docs" style="border-top:none;margin-top:0;padding-top:0">'
+        f'<nav class="docs" aria-label="Legal pages">'
         f'<ul>{items}</ul></nav>',
         _identity_footer(),
     ]
     return _shell("Legal", "\n".join(x for x in body if x),
                   f"Privacy policy, terms of use, refund policy and grievance "
-                  f"contact for {legal.PRODUCT_NAME}.", f"{base_url}/legal")
+                  f"contact for {legal.PRODUCT_NAME}.", f"{base_url}/legal", region)
 
 
 # ---------------------------------------------------------------------------

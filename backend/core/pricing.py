@@ -270,11 +270,11 @@ def upgrade_target(feature: str) -> dict | None:
 # Named so the pricing page can put the honest comparison on screen: these are
 # the app categories a seller on Shopify pays for separately.
 REPLACES = [
-    {"category": "Analytics & LTV", "typical_inr": 1600},
-    {"category": "Inventory & reorder", "typical_inr": 2500},
-    {"category": "Win-back / retention email", "typical_inr": 1500},
-    {"category": "Reviews & reputation", "typical_inr": 1200},
-    {"category": "Order management", "typical_inr": 800},
+    {"category": "Sales reports", "typical_inr": 1600},
+    {"category": "Stock and reordering", "typical_inr": 2500},
+    {"category": "Emails to past customers", "typical_inr": 1500},
+    {"category": "Reviews", "typical_inr": 1200},
+    {"category": "Orders", "typical_inr": 800},
 ]
 
 

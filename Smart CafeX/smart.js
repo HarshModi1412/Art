@@ -780,6 +780,7 @@ const CGPT_ERRORS = {
     + "cannot be used to sign in here.",
   unavailable: "Could not reach ChatGPT just now. Try again in a minute.",
   not_configured: "Sign in with ChatGPT is not set up on this server.",
+  paused: "New sign-ups are paused for a short while. Existing accounts can still log in.",
   failed: "Sign in with ChatGPT did not finish. Please try again.",
 };
 

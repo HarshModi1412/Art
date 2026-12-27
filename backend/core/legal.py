@@ -85,7 +85,7 @@ from datetime import date
 # with no date is a policy nobody can audit.
 _log = logging.getLogger(__name__)
 
-REVIEWED_ON = "15 September 2026"
+REVIEWED_ON = "28 December 2026"
 
 # ---------------------------------------------------------------------------
 # Numbers that must agree everywhere they appear
@@ -155,6 +155,13 @@ def missing() -> list[dict]:
     b = business()
     return [{"key": k, "label": label, "why": why}
             for k, label, why in FIELDS if not b.get(k.lower())]
+
+
+def contact_email() -> str:
+    """The address printed when a specific one is not set. It is the business's
+    public address, never a person's."""
+    return (os.environ.get("PUBLIC_CONTACT_EMAIL")
+            or "onetapmanagerofficial@gmail.com").strip()
 
 
 def ready() -> bool:
@@ -235,8 +242,11 @@ def _p(*parts: str) -> list[str]:
 def _identity_block(b: dict) -> list[str]:
     """Consumer Protection (E-commerce) Rule 4(2), in one paragraph."""
     if not ready():
-        return ["These details are not configured on this deployment yet. "
-                "The site is not ready to be published until they are."]
+        # Shown in public, so it says what a reader needs and nothing about our
+        # settings. Sign-ups and payments stay closed in this state
+        # (public_site.signups_open), and /api/admin/health lists what is missing.
+        return [f"{PRODUCT_NAME} is based in India. Write to {contact_email()} about "
+                "anything on this page. New sign-ups and paid plans are paused for now."]
     tax = (f"GSTIN {b['gstin']}." if b["gstin"] else
            "Not registered under GST. No GST is charged or collected, and no "
            "tax is added to the prices shown.")
@@ -316,7 +326,7 @@ def privacy_doc() -> list[tuple[str, list[str]]]:
             "You can ask us for a copy of what we hold about you, ask us to "
             "correct it, or ask us to delete it. You can withdraw any consent "
             "you gave, and withdrawing it is as easy as giving it was. Write to "
-            f"{b.get('grievance_email') or 'the grievance officer named below'} "
+            f"{b['grievance_email'] or contact_email()} "
             f"and we will acknowledge within {ACK_HOURS} hours and answer within "
             f"{RESOLVE_DAYS} days.",
             "Deleting your account data will end the service, because the "
@@ -350,9 +360,8 @@ def privacy_doc() -> list[tuple[str, list[str]]]:
             "months because Rule 3(1)(f) of the IT Rules 2021 requires us to "
             "tell users about changes that often.")),
         ("Grievance officer", _p(
-            f"{b.get('grievance_name') or 'Not configured'}, "
-            f"{b.get('grievance_role')}. "
-            f"Email {b.get('grievance_email') or 'not configured'}.",
+            (f"{b['grievance_name']}, {b['grievance_role']}. " if b["grievance_name"] else "")
+            + f"Email {b['grievance_email'] or contact_email()}.",
             f"We acknowledge every complaint within {ACK_HOURS} hours and aim to "
             f"resolve it within {RESOLVE_DAYS} days, which is the timeline Rule "
             "3(2) of the IT Rules 2021 sets.")),
@@ -372,9 +381,10 @@ def terms_doc() -> list[tuple[str, list[str]]]:
             "the IT Rules 2021 requires us to publish.",
             "We record the date and the version of the terms you accepted.")),
         ("What you pay", _p(
-            "The free plan is free. Paid plans are charged monthly at the price "
-            "shown at the time you subscribe. Prices are all-inclusive. There is "
-            "nothing added at checkout that was not on the pricing page.",
+            "The free trial is free and needs no card. After it you choose Pro or Pro "
+            "Max. Each payment covers 30 days at the price shown when you pay. Nothing "
+            "renews on its own. Prices are all-inclusive. There is nothing added at "
+            "checkout that was not on the pricing page.",
             "If we change a price we will tell you before it applies to you, and "
             "you can cancel instead.")),
         ("Cancelling", _p(
@@ -383,8 +393,9 @@ def terms_doc() -> list[tuple[str, list[str]]]:
             "a request, because the Guidelines for Prevention and Regulation of "
             "Dark Patterns, 2023 treat that as a subscription trap, and because "
             "it is a rude way to treat somebody who has decided to leave.",
-            "Cancelling stops the next renewal. Your access continues to the end "
-            "of the period you have paid for. There is no cancellation fee.")),
+            "Your access continues to the end of the 30 days you have paid for. "
+            "Nothing renews on its own, so there is no next charge to stop. There is "
+            "no cancellation fee.")),
         ("Refunds", _p(
             f"See the refund and cancellation policy. In short: {REFUND_DAYS} "
             "days, no reason needed.")),
@@ -484,22 +495,28 @@ def terms_doc() -> list[tuple[str, list[str]]]:
     ]
 
 
+def audit_refund() -> str:
+    from backend.core import public_site
+    return public_site.audit_refund()
+
+
 def refund_doc() -> list[tuple[str, list[str]]]:
     b = business()
     return [
         ("The short version", _p(
-            f"Full refund within {REFUND_DAYS} days of a charge. No reason "
-            "needed. Cancel yourself, in the app, any time.")),
+            f"For the app: a full refund within {REFUND_DAYS} days of a charge, no "
+            "reason needed. Cancel yourself, in the app, any time.",
+            "The Repeat Customer Audit has its own refund terms, further down this page.")),
         ("How to cancel", _p(
             "Open Settings and choose to cancel your plan. It takes the same "
             "number of steps as subscribing did. You will not be asked to "
             "telephone anyone or to explain yourself.",
-            "Cancelling stops the next renewal. You keep access until the end of "
-            "the period you already paid for. There is no cancellation charge, "
+            "You keep access until the end of the 30 days you already paid for. "
+            "Nothing renews on its own. There is no cancellation charge, "
             "which Rule 4(8) of the Consumer Protection (E-commerce) Rules, 2020 "
             "would not permit in any case.")),
         ("How to get a refund", _p(
-            f"Write to {b.get('support_email') or 'support'} within "
+            f"Write to {b['support_email'] or contact_email()} within "
             f"{REFUND_DAYS} days of the charge and ask. We do not ask why.",
             f"Approved refunds go back to the way you paid, and we send them "
             f"within {REFUND_PROCESS_DAYS} working days of approving them. Your "
@@ -509,16 +526,19 @@ def refund_doc() -> list[tuple[str, list[str]]]:
             "at our end, in which case write to us and we will sort it out.",
             "Credit packs that have already been spent. Unspent credits can be "
             "refunded.")),
-        ("The free plan", _p(
-            "The free plan is free and does not turn into a paid plan on its "
-            "own. We will never start charging you without asking you to choose "
-            "a paid plan first.")),
+        ("The free trial", _p(
+            "The free trial does not turn into a paid plan on its own. We never "
+            "start charging you unless you choose a plan and pay for it.")),
+        ("The Repeat Customer Audit", _p(
+            "The audit is a separate service for Shopify brands in India, with its "
+            f"own terms. {audit_refund()}",
+            f"To ask for it, write to {b['support_email'] or contact_email()}.")),
         ("If we cancel", _p(
             "If we close your account for a reason that is not your fault we "
             "will refund the unused part of your period.")),
         ("Complaints", _p(
-            f"{b.get('grievance_name') or 'The grievance officer'}, "
-            f"{b.get('grievance_email') or 'not configured'}. Acknowledged "
+            f"Write to {b['grievance_name'] + ', ' if b['grievance_name'] else ''}"
+            f"{b['grievance_email'] or contact_email()}. Acknowledged "
             f"within {ACK_HOURS} hours, resolved within {RESOLVE_DAYS} days.")),
     ]
 
@@ -608,10 +628,9 @@ def grievance_doc() -> list[tuple[str, list[str]]]:
     b = business()
     return [
         ("Who to contact", _p(
-            f"{b.get('grievance_name') or 'Not configured'}, "
-            f"{b.get('grievance_role')}.",
-            f"Email: {b.get('grievance_email') or 'not configured'}.",
-            f"Post: {b.get('business_address') or 'not configured'}.")),
+            f"{b['grievance_name']}, {b['grievance_role']}." if b["grievance_name"] else "",
+            f"Email: {b['grievance_email'] or contact_email()}.",
+            f"Post: {b['business_address']}." if b["business_address"] else "")),
         ("What happens when you write", _p(
             f"We acknowledge within {ACK_HOURS} hours, with a copy of your "
             "complaint as we recorded it so you can check we understood it.",
@@ -641,7 +660,7 @@ DOCUMENTS = [
      "summary": "Everything this site stores on your device."},
     {"slug": "acceptable-use", "title": "Acceptable Use", "build": acceptable_use_doc,
      "summary": "What may not be hosted, sold or generated here."},
-    {"slug": "grievance", "title": "Grievance Officer", "build": grievance_doc,
+    {"slug": "grievance", "title": "Complaints", "build": grievance_doc,
      "summary": f"Who to write to, and the {ACK_HOURS} hour and {RESOLVE_DAYS} day promise."},
 ]
 

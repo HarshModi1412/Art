@@ -3,1499 +3,297 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
-<title>One Tap Manager: The Team That Runs Your Online Shop, for Indian Sellers</title>
-<meta name="description" content="One app that runs your online shop end to end: brings old customers back, keeps stock, builds your website, plans Instagram, makes product photos and writes GST bills. 14 days free, then ₹1,299 a month." />
-<meta name="robots" content="index, follow" />
+<title>Repeat Customer Audit for Shopify Brands in India | One Tap Manager</title>
+<meta name="description" content="We find the past customers who stopped buying from your Shopify store and write the messages to send them. Rs 4,999, ready in 5 working days, from your order export. No logins." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="__BASE_URL__/in" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/logo.png" type="image/png" sizes="512x512" />
 <link rel="apple-touch-icon" href="/logo.png" />
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for AI assistants" />
-<!-- The India home. The US home (/) and the Hindi page (/hi) list the same
-     four lines (core/geo.py HREFLANG); hreflang is ignored unless all agree. -->
+<!-- The same four lines on /, /in and /hi (core/geo.py HREFLANG). -->
 <link rel="alternate" hreflang="en-US" href="__BASE_URL__/" />
 <link rel="alternate" hreflang="en-IN" href="__BASE_URL__/in" />
 <link rel="alternate" hreflang="hi-IN" href="__BASE_URL__/hi" />
 <link rel="alternate" hreflang="x-default" href="__BASE_URL__/" />
-
-<!-- What a pasted link looks like in WhatsApp, which is where an Indian seller
-     will actually see it first. The image is a card this app draws itself rather
-     than a stock photo: nothing to licence, no photograph of a person who did
-     not agree to appear in it, and it shows the product's real output.
-     PNG, not SVG: WhatsApp, X and LinkedIn all silently refuse an SVG card, and
-     a preview that does not render is worse than no preview. -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="One Tap Manager" />
-<meta property="og:title" content="One Tap Manager: run your shop the way a big brand runs theirs" />
-<meta property="og:description" content="A 7-person team that brings your shop more money: old customers back, stock reordered, your own website, Instagram planned, product photos and GST bills. 14 days free, no card." />
+<meta property="og:title" content="Find the customers who stopped buying from your Shopify store" />
+<meta property="og:description" content="A list of quiet customers, what each one spent, and a message for each. ₹4,999, ready in 5 working days, from your order export." />
 <meta property="og:url" content="__BASE_URL__/in" />
 <meta property="og:image" content="__BASE_URL__/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:type" content="image/png" />
-<meta property="og:image:alt" content="One Tap Manager: three example cards telling a seller what to restock, who to win back, and what to fix." />
+<meta property="og:image:alt" content="One Tap Manager: see who stopped buying, what to reorder and what to post." />
 <meta property="og:locale" content="en_IN" />
 <meta name="twitter:card" content="summary_large_image" />
-
-<!-- Structured data. Two types, because this page is both an organisation's home
-     page and the page for a piece of software, and Google uses them for
-     different things. Every claim here is repeated verbatim on the page, which
-     is the rule: schema that says something the page does not say is spam.
-     No aggregateRating and no review markup, deliberately. We have no customers
-     yet, so a rating would be invented, and invented review markup is the single
-     most common reason a site gets a manual action. -->
+<!-- No aggregateRating and no review markup: there are none to quote. -->
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@graph": [
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "__BASE_URL__/#org",
+   "name": "One Tap Manager",
+   "alternateName": [
+    "OneTapManager",
+    "onetapmanager"
+   ],
+   "url": "__BASE_URL__/",
+   "logo": {
+    "@type": "ImageObject",
+    "url": "__BASE_URL__/logo.png",
+    "width": 512,
+    "height": 512
+   },
+   "email": "{{EMAIL}}",
+   "sameAs": ["__SAME_AS__"],
+   "description": "Shop management software and repeat customer audits for online sellers.",
+   "areaServed": [
     {
-      "@type": "Organization",
-      "@id": "__BASE_URL__/#org",
-      "name": "One Tap Manager",
-      "alternateName": ["OneTapManager", "onetapmanager", "One Tap Manager India"],
-      "url": "__BASE_URL__/",
-      "logo": { "@type": "ImageObject", "url": "__BASE_URL__/logo.png", "width": 512, "height": 512 },
-      "sameAs": ["__SAME_AS__"],
-      "description": "Operations and analytics software for small Indian sellers.",
-      "areaServed": { "@type": "Country", "name": "India" }
+     "@type": "Country",
+     "name": "United States"
     },
     {
-      "@type": "WebSite",
-      "@id": "__BASE_URL__/#website",
-      "url": "__BASE_URL__/",
-      "name": "One Tap Manager",
-      "alternateName": ["OneTapManager", "onetapmanager"],
-      "inLanguage": "en-IN",
-      "publisher": { "@id": "__BASE_URL__/#org" }
-    },
-    {
-      "@type": "SoftwareApplication",
-      "name": "One Tap Manager",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web browser",
-      "url": "__BASE_URL__/in",
-      "inLanguage": ["en-IN", "hi-IN", "ta-IN", "kn-IN"],
-      "featureList": ["Sales analytics from a CSV or Excel file", "Customer win-back messages on WhatsApp and email", "Low stock alerts and supplier purchase orders", "GST tax invoices and a monthly tax file for your accountant", "AI product photos from your own product photo", "Instagram week planner and scheduler", "Customer review and complaint analysis", "Your own online store with no commission"],
-      "publisher": { "@id": "__BASE_URL__/#org" },
-      "offers": [
-        { "@type": "Offer", "name": "Free trial", "price": "0", "priceCurrency": "INR",
-          "description": "Every Pro Max feature for 14 days. No card needed." },
-        { "@type": "Offer", "name": "Pro", "price": "700", "priceCurrency": "INR",
-          "description": "Everything except AI image generation: analytics, win-back, stock and suppliers, GST invoices, Instagram planning, your own website." },
-        { "@type": "Offer", "name": "Pro Max", "price": "1299", "priceCurrency": "INR",
-          "description": "Everything in Pro, plus AI product photos and short product clips." }
-      ]
+     "@type": "Country",
+     "name": "India"
     }
-  ]
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "__BASE_URL__/#website",
+   "url": "__BASE_URL__/",
+   "name": "One Tap Manager",
+   "alternateName": [
+    "OneTapManager",
+    "onetapmanager"
+   ],
+   "inLanguage": "en-IN",
+   "publisher": {
+    "@id": "__BASE_URL__/#org"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "One Tap Manager",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Web browser",
+   "url": "__BASE_URL__/in",
+   "inLanguage": "en-IN",
+   "publisher": {
+    "@id": "__BASE_URL__/#org"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Free trial",
+     "price": "0",
+     "priceCurrency": "INR",
+     "description": "Everything in Pro Max for 14 days. No card needed."
+    },
+    {
+     "@type": "Offer",
+     "name": "Pro",
+     "price": "700",
+     "priceCurrency": "INR",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "700",
+      "priceCurrency": "INR",
+      "billingDuration": "P30D"
+     },
+     "description": "Everything except AI product photos and clips."
+    },
+    {
+     "@type": "Offer",
+     "name": "Pro Max",
+     "price": "1299",
+     "priceCurrency": "INR",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "1299",
+      "priceCurrency": "INR",
+      "billingDuration": "P30D"
+     },
+     "description": "Everything in Pro, plus AI product photos and short product clips."
+    }
+   ]
+  },
+  {
+   "@type": "Service",
+   "name": "Repeat Customer Audit",
+   "provider": {
+    "@id": "__BASE_URL__/#org"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "India"
+   },
+   "description": "A done-for-you list of past customers who stopped buying from a Shopify store, with a message for each.",
+   "offers": {
+    "@type": "Offer",
+    "price": "4999",
+    "priceCurrency": "INR"
+   }
+  }
+ ]
 }
 </script>
-
-<style>
-.h1-brand { display:block; font-size:0.44em; line-height:1.25; letter-spacing:0; font-weight:700; color: var(--ink); margin-bottom:0.35em; }
-:root {
-  --paper: #F7F5EF;
-  --paper-2: #EFECE3;
-  --ink: #101828;
-  --ink-soft: #475467;
-  --line: #DCD8CC;
-  /* The accent is the indigo that was already in this palette. It replaced a
-     violet (#6D28D9) that was doing the same job, because purple accents and
-     purple gradients are the visual signature of a page nobody designed, and a
-     seller deciding whether to trust us with their sales file reads that
-     signature before they read a word. Indigo on warm paper is the palette a
-     printed ledger has, which is the right association for this product.
-     Contrast on --paper #F7F5EF: 8.9:1, so it passes for body text, not just
-     for headings. */
-  --accent: #1E3A8A;
-  --accent-ink: #16306F;
-  --indigo: #1E3A8A;
-  --marigold: #F5A623;
-  --card-dark: #111827;
-  --card-dark-border: #273449;
-  --card-text: #E5E7EB;
-  --card-muted: #9CA3AF;
-  --green: #34D399;
-  /* System stacks, on purpose. Nothing is fetched from a third party, so no
-     visitor's IP address reaches a font CDN before they have had any say, and
-     nothing blocks the first paint. The Indic families are the ones already
-     installed on Indian devices, kept so the Hindi copy renders properly. */
-  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Telugu", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; }
-a { color: inherit; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-
-/* pricing: the comparison and the usage plan */
-.stack-compare { max-width: 720px; margin: 0 auto 40px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px; }
-.stack-compare h3 { font-size: 20px; margin: 0 0 6px; }
-.stack-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 16px; line-height: 1.55; }
-.stack-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.stack-table td { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.stack-table td:last-child { text-align: right; font-family: var(--font-mono); font-size: 14px; white-space: nowrap; }
-.stack-table tr:last-child td { border-bottom: 0; }
-.stack-sum td { font-weight: 700; border-top: 2px solid var(--ink); padding-top: 14px; }
-.stack-ours td { font-weight: 700; color: var(--accent); font-size: 16px; }
-.stack-ours td:last-child { font-size: 17px; }
-.usage-plan { display: grid; grid-template-columns: 1.35fr .65fr; gap: 34px; align-items: start; max-width: 940px; margin: 44px auto 0; padding: 28px 30px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
-.usage-plan h3 { font-size: 22px; margin: 10px 0 12px; }
-.usage-plan p { font-size: 15px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.6; }
-.credit-packs { display: grid; gap: 10px; }
-.credit-pack { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
-.credit-pack.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.credit-pack b { font-size: 15px; }
-.credit-pack span { font-family: var(--font-mono); font-size: 18px; }
-.credit-pack i { font-style: normal; font-size: 12.5px; color: var(--ink-soft); }
-@media (max-width: 820px) { .usage-plan { grid-template-columns: 1fr; } }
-
-/* nav */
-.nav { position: sticky; top: 0; z-index: 10; background: rgba(247,245,239,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; max-width: 1120px; margin: 0 auto; }
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 18px; text-decoration: none; }
-/* Flat, not a gradient. A two-stop diagonal gradient on a logo mark and again on
-   the primary button is the tell of a template, and it is the first thing the
-   brief here ruled out. One solid ink colour reads as deliberate. */
-.brand-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--font-mono); font-size: 13px; }
-.nav-links { display: flex; gap: 26px; align-items: center; font-size: 14.5px; }
-.nav-links a { text-decoration: none; color: var(--ink-soft); }
-.nav-links a:hover { color: var(--ink); }
-/* BUG THIS FIXES: the rule above and .btn-primary have the same specificity, and
-   this one comes later in the stylesheet, so it won that tie and painted the
-   page's main call to action in #475467 on a #1E3A8A button. That is about
-   1.5:1, which is not "a bit low", it is unreadable, and it was the button
-   asking people to open the app. Stated explicitly so the tie cannot come
-   back. */
-.nav-links a.btn-primary { color: #fff; }
-.nav-links a.btn-primary:hover { color: #fff; }
-/* 8px corners, not pills. A fully rounded button is the other template tell, and
-   a rectangle with a small radius is what every interface a seller already trusts
-   (their bank, their billing app) uses. */
-.btn { display: inline-block; text-decoration: none; border-radius: 8px; padding: 11px 22px; font-weight: 600; font-size: 15px; border: 1px solid transparent; cursor: pointer; font-family: var(--font-body); }
-.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-.btn-primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
-.btn-ghost { border: 1.5px solid var(--ink); color: var(--ink); background: none; }
-.btn-ghost:hover { background: var(--ink); color: var(--paper); }
-/* A visible focus ring on everything that takes focus, so the page is usable
-   without a mouse. The default outline is removed by nothing here, but browsers
-   draw it thin on coloured backgrounds, so it is made explicit. */
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.skip-link { position: absolute; left: -9999px; }
-.skip-link:focus { left: 12px; top: 12px; z-index: 100; background: #fff; color: var(--ink); padding: 10px 14px; border: 2px solid var(--accent); border-radius: 8px; text-decoration: none; }
-
-
-/* where we sit */
-.cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 28px 0 22px; }
-.cmp-col { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: #fff; }
-.cmp-col p { font-size: 14px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 12px; }
-.cmp-col p b { color: var(--ink); }
-.cmp-h { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
-.cmp-us { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.cmp-us .cmp-h { color: var(--accent); }
-.cmp-line { border-left: 3px solid var(--accent); padding: 12px 18px; font-size: 15px;
-  line-height: 1.6; margin-bottom: 16px; }
-.cmp-honest { background: #f7f7f9; border-radius: 12px; padding: 16px 18px; font-size: 14px;
-  line-height: 1.6; color: var(--ink-soft); }
-.cmp-honest b { color: var(--ink); }
-@media (max-width: 860px) { .cmp { grid-template-columns: 1fr; } }
-
-/* hero */
-/* BUG THIS FIXES: this element is `class="wrap hero"`, and .hero used the
-   `padding` SHORTHAND, which reset the 24px side gutter .wrap had given it to
-   zero. On a desktop nothing showed, because the 1120px max-width kept the text
-   away from the edge anyway. On a phone the headline ran right up against both
-   edges of the screen, which is the one place it was certain to be read.
-   padding-block sets only the vertical padding, so the gutter survives. */
-.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding-block: 72px 80px; }
-.hero h1 { font-size: 46px; margin: 14px 0 18px; }
-.hero h1 em { font-style: normal; color: var(--accent); }
-.hero .hero-kw { font-family: var(--font-body); font-size: 16px; font-weight: 600; line-height: 1.45; letter-spacing: 0; color: var(--ink); max-width: 52ch; margin: 0 0 14px; }
-.hero p.lead { font-size: 18px; color: var(--ink-soft); max-width: 46ch; margin: 0 0 28px; }
-.hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.hero-note { font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
-
-/* signature: dark insight tickets floating on light paper */
-/* BUG THIS FIXES: the three cards were absolutely positioned at top: 0, 128px
-   and 258px, which only worked while each one happened to be under 128px tall.
-   Any copy edit, any narrower viewport, any font a device substitutes, and the
-   second card slid under the first with half its sentence hidden. It was doing
-   exactly that on the live page.
-
-   Now they are a flex column and each card takes the height its own text needs,
-   so they cannot collide whatever the copy says. The scattered look that made
-   the design worth having is kept with the rotations and the alternating
-   indents, which are decoration rather than layout. */
-.tickets { display: flex; flex-direction: column; gap: 14px; }
-.ticket {
-  width: 92%;
-  background: var(--card-dark); color: var(--card-text);
-  border: 1px solid var(--card-dark-border); border-radius: 14px;
-  padding: 18px 20px; box-shadow: 0 24px 48px -18px rgba(16,24,40,.45);
-}
-.ticket .t-tag { font-family: var(--font-mono); font-size: 11px; color: var(--marigold); letter-spacing: .1em; }
-/* Not a heading. These are illustrations beside the hero, not sections of
-   the document, and they sat at h4 directly under the h1, skipping two
-   levels. Someone navigating by heading was offered three entries that
-   lead nowhere. Same look, correct semantics. */
-.ticket .t-title { margin: 6px 0; font-size: 16px; font-weight: 700;
-  font-family: var(--font-display); line-height: 1.25; color: var(--card-text); }
-.ticket p { margin: 0; font-size: 13.5px; color: var(--card-muted); }
-.ticket .t-metric { font-family: var(--font-mono); color: var(--green); font-size: 13px; margin-top: 10px; }
-.ticket:nth-of-type(1) { transform: rotate(-1.6deg); align-self: flex-start; }
-.ticket:nth-of-type(2) { transform: rotate(1.2deg); align-self: flex-end; }
-.ticket:nth-of-type(3) { transform: rotate(-0.8deg); align-self: flex-start; margin-left: 5%; }
-/* The rotation is decoration. Anyone who has asked their system not to animate
-   or tilt things has asked for a reason, so it goes away for them. */
-@media (prefers-reduced-motion: reduce) {
-  .ticket { transform: none !important; }
-}
-
-/* sections */
-section { padding-block: 72px; }   /* the side gutter belongs to .wrap inside */
-.section-head { max-width: 640px; margin-bottom: 40px; }
-.section-head h2 { font-size: 32px; margin: 10px 0 10px; }
-.section-head p { color: var(--ink-soft); margin: 0; }
-.alt { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-
-/* problem strip */
-.miss { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.miss-card { border-left: 3px solid var(--marigold); padding: 4px 0 4px 18px; }
-.miss-card h3 { font-size: 17px; margin: 0 0 6px; }
-.miss-card p { font-size: 14.5px; color: var(--ink-soft); margin: 0 0 8px; }
-.miss-card p:last-child { margin-bottom: 0; }
-.miss-worth { font-size: 13.5px !important; border-top: 1px dashed var(--line);
-  padding-top: 8px; color: var(--ink) !important; }
-.tickets-label { font-size: 12px; color: var(--card-muted); margin: 0 0 10px; max-width: 46ch; line-height: 1.5; }
-
-/* features */
-.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-.feature { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-/* These used to be emoji. An emoji as an interface icon renders differently on
-   every device, cannot be styled, is read aloud by a screen reader as its own
-   long name in the middle of a heading, and looks like a placeholder nobody came
-   back to. Replaced with a drawn line icon in the accent colour, marked
-   aria-hidden because the heading beside it already says what the card is. */
-.feature .f-icon { width: 26px; height: 26px; color: var(--accent); }
-.feature .f-icon svg { width: 26px; height: 26px; display: block; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.feature h3 { font-size: 18px; margin: 10px 0 8px; }
-.feature p { font-size: 14.5px; color: var(--ink-soft); margin: 0; }
-.feature .f-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--accent); }
-.cmp-links { display: block; margin-top: 6px; }
-.cmp-links a, .faq-item p a { display: inline-block; padding: 10px 0; color: var(--accent); font-weight: 600; }
-.f-also { margin: 18px 0 0; font-size: 15px; color: var(--ink-soft); }
-.f-also a { color: var(--accent); font-weight: 600; display: inline-block; padding: 11px 0; }
-
-/* how it works */
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
-.step { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-.step::before { counter-increment: step; content: counter(step, decimal-leading-zero); font-family: var(--font-mono); color: var(--accent); font-size: 13px; }
-.step h3 { font-size: 16px; margin: 8px 0 6px; }
-.step p { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
-
-/* story wall */
-.stories-note {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: #fff; border: 1px dashed var(--marigold); border-radius: 8px;
-  padding: 7px 16px; font-size: 13.5px; color: var(--ink-soft); margin-top: 14px;
-}
-.stories { columns: 3; column-gap: 18px; margin-top: 36px; }
-.story { break-inside: avoid; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; }
-.story .s-chip { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 2px 9px; display: inline-block; }
-.story p.s-body { margin: 12px 0 12px; font-size: 15px; }
-.story .s-who { font-size: 13px; color: var(--ink-soft); }
-.story .s-lang { font-family: var(--font-mono); font-size: 11px; color: var(--marigold); float: right; }
-
-/* pricing */
-.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: 22px; justify-content: center; }
-.plans-3 { grid-template-columns: repeat(3, minmax(0, 360px)); }
-@media (max-width: 1024px) { .plans-3 { grid-template-columns: 1fr; } }
-.plan { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 30px; position: relative; }
-.plan.pro { border: 2px solid var(--accent); box-shadow: 0 24px 48px -24px rgba(30,58,138,.30); }
-.plan .badge { position: absolute; top: -13px; left: 30px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 3px 12px; }
-.plan h3 { margin: 0 0 4px; font-size: 20px; }
-.plan .price { font-family: var(--font-display); font-size: 38px; font-weight: 800; margin: 10px 0 2px; }
-.plan .price span { font-size: 15px; font-weight: 500; color: var(--ink-soft); font-family: var(--font-body); }
-.plan ul { list-style: none; padding: 0; margin: 20px 0 26px; }
-.plan li { padding: 7px 0; font-size: 14.5px; border-bottom: 1px dashed var(--line); }
-.plan li::before { content: "✓  "; color: var(--green); font-weight: 700; }
-/* A minus sign, not an em dash: the row means "not included", and the screen
-   reader should say something sensible rather than a dash used as punctuation. */
-.plan li.no::before { content: "\2212  "; color: var(--line); }
-.plan li.no { color: #98A2B3; }
-.plan .btn { width: 100%; text-align: center; }
-
-/* footer */
-footer { border-top: 1px solid var(--line); padding: 36px 0 48px; font-size: 13.5px; color: var(--ink-soft); }
-.foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-/* Every link in the footer gets a real tap target, not just the legal row.
-   These are the links people go looking for on a phone. */
-.foot a { color: var(--accent-ink); display: inline-block; padding: 10px 6px; }
-.foot .foot-links { margin: -10px -6px; }
-/* A 22px-tall link is a miss on a phone, and these are the links somebody goes
-   looking for when they want to know what happens to their data. Padding gives
-   them a 40px target without changing how the row looks. */
-.foot-legal { display: flex; gap: 2px; flex-wrap: wrap; align-items: center;
-  margin: -10px 0; }
-.foot-legal a { display: inline-block; padding: 10px 8px; }
-
+<!-- MARKERS are filled by core/public_site.py: prices, contact details, header,
+     footer and sign-up form live there once, so no page can disagree. -->
+<style>{{CSS}}
+.hero { padding: 56px 0 60px; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 52px; align-items: start; }
+.hero h1 { font-size: 45px; line-height: 1.12; letter-spacing: -.022em; }
+.lead { font-size: 19px; margin: 20px 0 0; color: var(--ink); max-width: 36em; }
+.facts { margin: 22px 0 0; padding: 0; list-style: none; }
+.facts li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 17px; }
+.facts li:last-child { border-bottom: 1px solid var(--line); }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+.say { margin: 16px 0 0; font-size: 16px; color: var(--ink-soft); overflow-wrap: anywhere; }
+.sec { padding: 60px 0; border-top: 1px solid var(--line); }
+.sec.tint { background: var(--tint); }
+.sec h2 { font-size: 31px; letter-spacing: -.018em; max-width: 24em; }
+.sec > .wrap > p, .sec .col > p { max-width: 40em; margin: 14px 0 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 28px; align-items: start; }
+.two h3, .jobs h3, .faq h3 { font-size: 19px; }
+.two ul, .two ol { margin: 12px 0 0; padding-left: 22px; }
+.two li { margin: 0 0 10px; }
+.jobs { margin: 26px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+.jobs li { border-top: 1px solid var(--line); padding: 18px 0; }
+.jobs p { margin: 6px 0 0; color: var(--ink-soft); }
+.f-more { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; }
+.sheet, .shot { margin: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); }
+.sheet { padding: 20px 22px; }
+.sheet figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sheet figcaption span { color: var(--ink-soft); }
+.sheet .lead-fig { font-size: 19px; line-height: 1.4; font-weight: 600; margin: 16px 0 12px; }
+.sheet .small { margin: 8px 0 0; }
+.sheet .small a { display: inline-flex; align-items: center; min-height: 44px; }
+.sheet table.money { font-size: 15px; }
+.shot { overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { font-size: 15px; color: var(--ink-soft); padding: 12px 16px; border-top: 1px solid var(--line); }
+.faq-list { margin-top: 24px; max-width: 760px; }
+.faq-item { border-top: 1px solid var(--line); padding: 18px 0; }
+.faq-item p { margin: 6px 0 0; color: var(--ink-soft); }
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; padding-top: 40px; }
-  .hero h1 { font-size: 34px; }
-  /* On a phone the tilt costs legibility for nothing, and the cards need the
-     full width. */
-  .ticket { width: 100%; transform: none !important; margin-left: 0 !important; }
-  .miss, .features, .steps { grid-template-columns: 1fr; }
-  .stories { columns: 1; }
-  .plans { grid-template-columns: 1fr; }
-  .nav-links a:not(.btn) { display: none; }
+  .hero { padding: 34px 0 44px; } .hero .wrap, .two, .jobs { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap { gap: 34px; } .two { gap: 30px; }
+  .hero h1 { font-size: 34px; } .sec { padding: 44px 0; } .sec h2 { font-size: 26px; } .lead { font-size: 18px; }
 }
-@media (min-width: 901px) and (max-width: 1100px) { .stories { columns: 2; } }
-
-/* ============================================================================
-   POLISH LAYER — refined, restrained scroll motion for the marketing page.
-   The .pol-reveal class is ONLY added by JavaScript, and only to sections that
-   are off-screen when the page loads, so with no JS (or reduced motion) every
-   section is fully visible and nothing here can ever hide content.
-   ============================================================================ */
-.pol-reveal { opacity: 0; transform: translateY(20px);
-  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.32,.72,0,1);
-  will-change: opacity, transform; }
-.pol-reveal.pol-in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .pol-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-}
+@media (max-width: 480px) { .acts .btn { width: 100%; } }
 </style>
-<style>
-/* iOS design language for the public page. Same tokens as the app (Smart CafeX/ios.css),
-   so the site and the workspace read as one product. Content and structure are unchanged. */
-:root {
-  --paper: #f5f5f7; --paper-2: #ffffff; --ink: #1d1d1f; --ink-soft: #55555b; --line: rgba(60,60,67,.14);
-  --accent: #0062c9; --accent-ink: #004fa3; --indigo: #0062c9; --marigold: #ff9f0a;
-  --card-dark: #1c1c1e; --card-dark-border: #2c2c2e; --card-text: #f5f5f7; --card-muted: #a1a1a6; --green: #30d158;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, Roboto, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Bengali", sans-serif;
-  --shadow-card: 0 0 0 .5px rgba(0,0,0,.04), 0 2px 10px rgba(0,0,0,.05);
-  --ease: cubic-bezier(.2,.8,.2,1); --spring: cubic-bezier(.34,1.56,.64,1);
-}
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #0c0c0f; --paper-2: #141416; --ink: #f5f5f7; --ink-soft: #a9a9b0; --line: rgba(255,255,255,.12);
-          --accent: #6cb3ff; --accent-ink: #94c8ff; --card-dark: #1c1c1e; --shadow-card: 0 0 0 .5px rgba(255,255,255,.07); }
-  .stack-compare, .feature, .step, .story, .plan, .cmp-col, .stories-note, .credit-pack, .usage-plan { background: #1c1c1e !important; }
-  .cmp-honest { background: #141416 !important; }
-  .btn-primary, .plan .badge { background: #0a72e0 !important; border-color: #0a72e0 !important; color: #fff !important; }
-  .nav { background: rgba(22,22,24,.72) !important; }
-  .brand-mark { color: #fff; }
-}
-body { font-size: 17px; line-height: 1.5; letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { letter-spacing: -.035em; font-weight: 700; }
-.eyebrow { font-family: var(--font-body); font-weight: 600; letter-spacing: .06em; font-size: 13px; }
-
-.nav { background: rgba(245,245,247,.72); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
-.nav-inner { padding-block: 12px; }
-.brand { font-weight: 700; letter-spacing: -.02em; }
-.brand-mark { border-radius: 10px; background: linear-gradient(160deg, #4aa3ff, #0a63d8); font-family: var(--font-body); font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(0,60,160,.35); }
-
-.btn { border-radius: 999px; padding: 12px 24px; font-weight: 600; letter-spacing: -.01em; transition: background .2s var(--ease), transform .3s var(--spring); }
-.btn:active { transform: scale(.96); }
-.btn-primary { background: #0071e3; border-color: #0071e3; }
-.btn-primary:hover { background: #0064cc; border-color: #0064cc; }
-.btn-ghost { border: 0; background: rgba(118,118,128,.12); color: var(--accent); }
-.btn-ghost:hover { background: rgba(118,118,128,.2); color: var(--accent-ink); }
-
-.hero { padding-block: 88px 96px; }
-.hero h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 700; letter-spacing: -.045em; line-height: 1.04; }
-.hero p.lead { font-size: 21px; line-height: 1.4; color: var(--ink-soft); }
-section { padding-block: 96px; }
-.section-head h2 { font-size: clamp(30px, 4.2vw, 46px); letter-spacing: -.04em; }
-.section-head p { font-size: 19px; }
-.alt { background: var(--paper-2); border: 0; }
-
-.feature, .step, .story, .plan, .cmp-col, .stack-compare, .usage-plan {
-  border: 0; border-radius: 24px; box-shadow: var(--shadow-card); background: #fff;
-}
-.feature { padding: 30px; transition: transform .35s var(--spring), box-shadow .25s; }
-.feature:hover { transform: translateY(-4px); box-shadow: 0 2px 6px rgba(0,0,0,.05), 0 16px 36px rgba(0,0,0,.10); }
-.feature .f-icon { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(160deg, #4aa3ff, #0a63d8); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); margin-bottom: 6px; }
-.feature .f-icon svg { width: 25px; height: 25px; stroke-width: 1.8; }
-.feature:nth-child(4n+2) .f-icon { background: linear-gradient(160deg, #5ad39a, #1f9a5f); }
-.feature:nth-child(4n+3) .f-icon { background: linear-gradient(160deg, #ffb340, #e07b00); }
-.feature:nth-child(4n+4) .f-icon { background: linear-gradient(160deg, #ff7ab0, #d62e78); }
-.feature h3 { font-size: 21px; }
-.step { border-radius: 22px; }
-.step::before { font-family: var(--font-body); font-weight: 700; }
-.miss-card { border-left-width: 0; padding-left: 0; }
-.ticket { border-radius: 22px; border: 0; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); }
-.plan.pro { border: 0; box-shadow: 0 0 0 2px var(--accent), 0 30px 60px -28px rgba(0,113,227,.45); }
-.plan .badge { border-radius: 999px; background: #0071e3; }
-.plan li { border-bottom-style: solid; border-color: var(--line); }
-.plan .price { letter-spacing: -.04em; }
-.story .s-chip { border-radius: 999px; font-family: var(--font-body); font-weight: 600; }
-.stories-note { border-radius: 999px; border-style: solid; border-color: var(--line); }
-.cmp-us { box-shadow: 0 0 0 2px var(--accent); }
-.cmp-honest { border-radius: 18px; }
-footer { border-top: 1px solid var(--line); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid rgba(0,113,227,.45); outline-offset: 3px; border-radius: 8px; }
-@media (max-width: 900px) { section { padding-block: 64px; } .hero { padding-block: 40px 56px; } .hero p.lead { font-size: 18px; } }
-</style>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <script src="/oops.js" defer></script>
 <script src="/consent.js" defer></script>
 </head>
 <body>
-
-<a class="skip-link" href="#main">Skip to the main content</a>
-
-<style>
-/* ==========================================================================
-   The story layer (October 2026). Written for a visitor who has never heard
-   of One Tap Manager: hook, their day as it is, what it costs, the team that
-   takes over, before and after, three steps, proof, price, no risk, decide.
-   Same tokens as the rest of the page. Mobile first: Instagram ad traffic.
-   ========================================================================== */
-.chapter { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.mini-cta { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.mini-cta span { font-size: 14px; color: var(--ink-soft); }
-/* chapter 1: the day */
-.day { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 760px; }
-.day li { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: baseline; background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow-card); }
-.day time { font-weight: 800; font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.day b { display: block; font-size: 17px; margin-bottom: 2px; }
-.day span { font-size: 15px; color: var(--ink-soft); }
-.day li.late { background: var(--card-dark); }
-.day li.late time, .day li.late span { color: var(--card-muted); }
-.day li.late b { color: #fff; }
-.truths { margin-top: 44px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.truth { border-left: 4px solid #D92D20; background: #fff; border-radius: 4px 16px 16px 4px; padding: 16px 18px; box-shadow: var(--shadow-card); }
-.truth b { display: block; font-size: 17px; margin-bottom: 4px; }
-.truth span { font-size: 15px; color: var(--ink-soft); line-height: 1.55; }
-.truths-end { margin-top: 22px; font-size: 18px; max-width: 760px; }
-/* chapter 2: the money */
-.miss.four { grid-template-columns: repeat(2, 1fr); gap: 26px 34px; }
-.addup { margin-top: 26px; background: var(--card-dark); color: var(--card-text); border-radius: 18px; padding: 20px 22px; font-size: 17px; line-height: 1.55; }
-.addup b { color: #fff; }
-.stat-line { margin-top: 18px; font-size: 15.5px; background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: var(--shadow-card); }
-/* chapter 3: the team */
-.team { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.member { background: #fff; border-radius: 20px; padding: 20px; box-shadow: var(--shadow-card); display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: start; }
-.member .av { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--accent); }
-.member .av svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.member h3 { font-size: 18px; margin: 0 0 4px; }
-.member p { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); line-height: 1.55; }
-.member .f-more { display: inline-flex; align-items: center; min-height: 44px; margin-left: 12px; font-size: 14px; font-weight: 600; color: var(--accent); }
-.member.you-card .f-more { color: #fff; }
-.member .you { display: inline-block; font-size: 13px; font-weight: 700; color: #067647; background: #ECFDF3; border-radius: 8px; padding: 3px 10px; }
-.member.max .av { background: var(--marigold); color: var(--ink); }
-.member.you-card { background: var(--accent); color: #fff; }
-.member.you-card .av { background: #fff; color: var(--accent); }
-.member.you-card p { color: #DCE6FA; }
-.team-note { margin-top: 16px; font-size: 15px; color: var(--ink-soft); }
-/* chapter 4: before and after */
-.ba { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 20px; box-shadow: var(--shadow-card); overflow: hidden; font-size: 15px; }
-.ba th { text-align: left; padding: 14px 16px; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
-.ba th.no { background: #FEF3F2; color: #B42318; }
-.ba th.yes { background: #ECFDF3; color: #067647; }
-.ba th.what { background: var(--paper); color: var(--ink-soft); }
-.ba td { padding: 13px 16px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
-.ba td:first-child { font-weight: 700; width: 22%; }
-.ba td.no { color: var(--ink-soft); }
-.ba td.yes { font-weight: 600; }
-.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 40px; counter-reset: s3; }
-.s3 { background: #fff; border-radius: 20px; padding: 22px; box-shadow: var(--shadow-card); }
-.s3::before { counter-increment: s3; content: counter(s3); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 800; margin-bottom: 10px; }
-.s3 b { display: block; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
-.s3 h3 { font-size: 18px; margin: 0 0 6px; }
-.s3 p { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.55; }
-/* proof */
-.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.why-card { background: #fff; border-radius: 20px; padding: 22px; box-shadow: var(--shadow-card); }
-.why-card h3 { font-size: 17.5px; margin: 0 0 6px; }
-.why-card p { font-size: 15px; color: var(--ink-soft); margin: 0; line-height: 1.55; }
-/* price */
-.bonus { max-width: 720px; margin: 0 auto 40px; background: #fff; border-radius: 20px; padding: 24px 28px; box-shadow: var(--shadow-card); }
-.bonus h3 { font-size: 20px; margin: 0 0 12px; }
-.bonus ol { margin: 0; padding-left: 22px; }
-.bonus li { padding: 8px 0; font-size: 15px; border-bottom: 1px solid var(--line); }
-.bonus li:last-child { border-bottom: 0; }
-.bonus li span { color: var(--ink-soft); }
-.stack-year { font-size: 14px; color: var(--ink-soft); margin: 14px 0 0; text-align: right; }
-.people { max-width: 720px; margin: -22px auto 40px; font-size: 15px; color: var(--ink-soft); text-align: center; }
-.plans-2 { grid-template-columns: repeat(2, minmax(0, 420px)); }
-.trial-strip { max-width: 860px; margin: 0 auto 28px; text-align: center; font-size: 17px; background: #fff; border-radius: 16px; padding: 16px 20px; box-shadow: var(--shadow-card); }
-/* risk */
-.risk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.risk-card { background: #fff; border-radius: 20px; padding: 22px; box-shadow: var(--shadow-card); border-left: 4px solid var(--green); }
-.risk-card h3 { font-size: 17.5px; margin: 0 0 6px; }
-.risk-card p { font-size: 15px; color: var(--ink-soft); margin: 0; line-height: 1.55; }
-.risk-card a { color: var(--accent); font-weight: 600; display: inline-block; padding: 8px 0 0; }
-.risk-sum { margin-top: 22px; text-align: center; font-size: 18px; }
-/* the decision */
-.paths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 920px; margin: 0 auto; }
-.path { border-radius: 20px; padding: 24px; }
-.path h3 { font-size: 20px; margin: 0 0 10px; }
-.path ul { margin: 0; padding-left: 20px; }
-.path li { padding: 4px 0; font-size: 15.5px; line-height: 1.5; }
-.path.stay { background: #fff; box-shadow: var(--shadow-card); color: var(--ink-soft); }
-.path.stay h3 { color: var(--ink); }
-.path.go { background: var(--accent); color: #fff; }
-.path.go li { color: #EEF2FF; }
-.path.go .btn { margin-top: 16px; background: #fff; color: var(--accent); border-color: #fff; width: 100%; text-align: center; }
-/* sticky call to action on phones, so the button is always one thumb away */
-.sticky-cta { display: none; }
-@media (max-width: 1024px) { .why, .risk { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 900px) {
-  .truths, .miss.four, .team, .why, .risk, .steps3, .paths, .plans-2 { grid-template-columns: 1fr; }
-  .day li { grid-template-columns: 76px 1fr; gap: 12px; padding: 14px 16px; }
-  .ba { font-size: 14px; }
-  .ba th, .ba td { padding: 11px 10px; }
-  .ba td:first-child { width: 26%; }
-  .sticky-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; gap: 12px; align-items: center;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid var(--line);
-    -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); }
-  .sticky-cta .btn { flex: 1; text-align: center; min-height: 48px; }
-  .sticky-cta span { font-size: 12.5px; color: var(--ink-soft); line-height: 1.3; max-width: 120px; }
-  body { padding-bottom: 84px; }
-}
-@media (prefers-color-scheme: dark) {
-  .day li, .truth, .stat-line, .member, .ba, .s3, .why-card, .bonus, .risk-card, .path.stay, .trial-strip { background: #1c1c1e !important; }
-  .day li.late, .addup { background: #0c0c0f !important; }
-  .ba th.what { background: #141416; }
-  .ba th.no { background: #3a1512; color: #FDA29B; }
-  .ba th.yes { background: #0b2e1f; color: #75E0A7; }
-  .member .you { background: #0b2e1f; color: #75E0A7; }
-  .member.you-card, .path.go { background: #0a4fae !important; }
-  .sticky-cta { background: rgba(22,22,24,.94); }
-}
-</style>
-
-<nav class="nav">
-  <div class="nav-inner">
-    <a class="brand" href="/in"><span class="brand-mark">1T</span> One Tap Manager</a>
-    <div class="nav-links">
-      <a href="#offer">Your team</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Price</a>
-      <a href="#risk">No risk</a>
-      <a href="#faq">Questions</a>
-      <a href="/guides">Guides</a>
-      <a href="/hi" lang="hi" hreflang="hi">हिंदी</a>
-      <a href="/" hreflang="en-US">US site ($)</a>
-      <a class="btn btn-primary" href="/smart">Open the app</a>
-    </div>
-  </div>
-</nav>
-
-<!-- HOOK. The dream outcome (a team that makes the shop more money), the
-     mechanism (it does the work, you tap), and the offer in one line. Written
-     for someone who has never heard of us. -->
-<header class="wrap hero" id="main">
-  <div>
-    <span class="eyebrow">For anyone who sells online in India · with a website or without one</span>
-    <h1><span class="h1-brand">One Tap Manager</span> Get a 7-person team that brings your shop more money. <em>They do all the work. You just tap.</em></h1>
-    <!-- The words a seller searches for, in plain text. -->
-    <h2 class="hero-kw">One app that runs your online shop for you, end to end: it brings old customers back, keeps your bestsellers in stock, gives you your own website, plans your Instagram, makes your product photos and writes your GST bills.</h2>
-    <p class="lead">Big brands do not sell better products than you. They sell with a team.
-      <b>One Tap Manager is that team.</b> Every morning it shows you the three jobs that
-      will make you money today, already done. You check, and you tap.</p>
-    <div class="hero-ctas">
-      <button class="btn btn-primary" onclick="openSignup('free')">Start your 14-day free trial</button>
-      <a class="btn btn-ghost" href="#day">See how it works</a>
-    </div>
-    <p class="hero-note"><b>₹0 for 14 days, no card.</b> Then ₹1,299 a month for the whole team.
-      No auto-debit, a full refund within 7 days of any payment, and 0% commission on your sales.</p>
-  </div>
-  <div class="tickets" aria-label="Examples of what One Tap Manager tells a seller to do">
-    <p class="tickets-label">Examples of what your team brings you each morning, made up and using
-      round numbers, because we would rather show you the shape than invent a customer.</p>
-    <div class="ticket">
-      <div class="t-tag">EXAMPLE · CUSTOMERS</div>
-      <p class="t-title">38 buyers have not come back in 45 days</p>
-      <p>They spent ₹1.4 lakh with you. A WhatsApp message for each of them is already written.
-        Tap send, and we count how many come back.</p>
-      <div class="t-metric">written for you · one tap</div>
-    </div>
-    <div class="ticket">
-      <div class="t-tag">EXAMPLE · STOCK</div>
-      <p class="t-title">Your bestseller runs out in 3 days</p>
-      <p>Your best-selling kurti in M is almost gone. The order to your supplier is already filled
-        in. Tap send.</p>
-      <div class="t-metric">order 40 · one tap</div>
-    </div>
-    <div class="ticket">
-      <div class="t-tag">EXAMPLE · WEBSITE</div>
-      <p class="t-title">3 orders came in while you slept</p>
-      <p>Two by UPI, one cash on delivery. Stock updated, GST bills written. Nobody had to reply “price?”.</p>
-      <div class="t-metric">your own website · 0% commission</div>
-    </div>
-  </div>
-</header>
-
-<!-- CHAPTER 1. Their day as it is, and the things nobody says out loud. -->
-<section class="alt" id="day">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="chapter">Chapter 1 · Your day today</span>
-      <h2>You are not running a shop. The shop is running you.</h2>
-      <p>Does this sound like your day?</p>
-    </div>
-    <ol class="day">
-      <li><time>7:10 am</time><div><b>23 unread messages before tea</b><span>“price?”, “size M?”, “available?”. You reply one by one.</span></div></li>
-      <li><time>11:00 am</time><div><b>Your bestseller sold out yesterday</b><span>You find out when a customer asks for it. She buys somewhere else.</span></div></li>
-      <li><time>3:30 pm</time><div><b>Packing orders. No post today. Again.</b><span>Instagram shows your shop to fewer people every week you go quiet.</span></div></li>
-      <li><time>9:00 pm</time><div><b>Writing bills by hand</b><span>Your family eats dinner without you.</span></div></li>
-      <li class="late"><time>12:40 am</time><div><b>Still replying “price?”</b><span>Tomorrow, the same day starts again.</span></div></li>
-    </ol>
-
-    <div class="truths">
-      <div class="truth"><b>If you stop, your shop stops.</b><span>You are the website, the stock room, the
-        photographer and the accountant. One sick week, and sales fall.</span></div>
-      <div class="truth"><b>Your old customers are forgetting you.</b><span>They bought once and nobody followed
-        up. Someone else's message reached them first.</span></div>
-      <div class="truth"><b>A shop with worse products is growing faster.</b><span>Not because they are better.
-        Because they follow up, restock and post on time, every time.</span></div>
-      <div class="truth"><b>Your whole business lives in one phone.</b><span>Every customer, every order, every
-        payment screenshot. Lose the phone, and you start again from zero.</span></div>
-    </div>
-    <p class="truths-end"><b>None of this is your fault.</b> One person is doing the work of seven.
-      Big brands have the seven people. Now you can too.</p>
-    <div class="mini-cta"><button class="btn btn-primary" onclick="openSignup('free')">Hand the work to your team</button><span>14 days free · no card</span></div>
-  </div>
-</section>
-
-<!-- CHAPTER 2. What it costs. Labelled worked examples with the arithmetic
-     shown, plus one sourced figure. -->
-<section id="opportunity">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="chapter">Chapter 2 · What it is costing you</span>
-      <h2>The money is already in your shop. It leaves quietly.</h2>
-      <p>Not because you are doing anything wrong, but because one person cannot watch
-        everything at once. Here is what walks out of a small shop every month.</p>
-    </div>
-    <div class="miss four">
-      <div class="miss-card">
-        <h3>The customers who just stop coming</h3>
-        <p>They do not complain. They simply do not come back, and you find out months later.
-          Getting one back costs a message. Finding a new one costs an ad.</p>
-        <p class="miss-worth">If 40 past buyers who spent ₹3,000 each are sitting
-          uncontacted, that is <b>₹1.2 lakh</b> of goodwill you already paid for.</p>
-      </div>
-      <div class="miss-card">
-        <h3>The bestseller that was out of stock</h3>
-        <p>Every day your best item is not on the shelf is a sale that goes to somebody
-          else, and a customer who learns you run out.</p>
-        <p class="miss-worth">One popular item, out for six days a month, at ₹900 a
-          sale and two sales a day: <b>₹10,800 a month</b>, gone without a trace.</p>
-      </div>
-      <div class="miss-card">
-        <h3>The “price?” that went cold</h3>
-        <p>Every DM that waits hours for a price is a buyer who found it somewhere else.
-          A website link answers “price?”, “size?” and “available?” in one tap, at 2 am too.</p>
-        <p class="miss-worth">If 4 buyers a week give up waiting, at ₹900 an order:
-          4 × 4 weeks × ₹900 = <b>₹14,400 a month</b> you never see.</p>
-      </div>
-      <div class="miss-card">
-        <h3>The week you did not post</h3>
-        <p>The brands growing on Instagram are not more talented. They are more regular.
-          Four posts a week is the whole trick, and it is the first thing to go when you are busy.</p>
-        <p class="miss-worth">Posting is the cheapest customer you will ever get.
-          <b>Skipping it costs nothing today and everything in a year.</b></p>
-      </div>
-    </div>
-    <p class="addup"><b>Add it up:</b> ₹10,800 + ₹14,400 = <b>₹25,200 a month</b> walking out of the
-      door, plus <b>₹1.2 lakh</b> of old customers you already paid to win. Your team costs ₹1,299.</p>
-    <p class="stat-line"><b>Why old customers matter most:</b> repeat buyers are about 21% of a typical
-      online shop's customers, but they bring in about 44% of its revenue (source: Gorgias, repeat
-      customer rate benchmarks).</p>
-    <p class="stack-note" style="margin-top:14px;">The ₹ figures above are worked examples
-      with the arithmetic shown, not results from a customer. We are new and would rather
-      you check our maths than trust our marketing.</p>
-  </div>
-</section>
-
-<!-- CHAPTER 3. The team. Each role does the job end to end; the seller's part
-     is one tap. Pro Max has all seven; Pro has all but the photographer. -->
-<section class="alt" id="offer">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="chapter">Chapter 3 · Meet your team</span>
-      <h2>Done for you, end to end. Your only job is one tap.</h2>
-      <p>Seven jobs a big brand pays people to do. Each one arrives finished. You look, and you tap.</p>
-    </div>
-    <div class="team">
-      <div class="member"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span><div>
-        <h3>The one who brings customers back</h3>
-        <p>Finds every buyer who stopped coming, ranked by what they spent, and writes each one a
-          WhatsApp message with their favourite item in it.</p>
-        <span class="you">You: tap send</span>
-        <a class="f-more" href="/features/win-back">Customer win-back</a></div></div>
-      <div class="member"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 8 12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8 12 12.5 20.5 8"/><path d="M12 12.5v8"/></svg></span><div>
-        <h3>The one who keeps stock</h3>
-        <p>Knows how fast each item sells and how long your supplier takes. Warns you before you run
-          out and fills in the order, sent from your own email.</p>
-        <span class="you">You: tap send</span>
-        <a class="f-more" href="/features/stock-reorder">Low stock alerts</a></div></div>
-      <div class="member"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 14h4"/></svg></span><div>
-        <h3>The one who builds your website</h3>
-        <p>Your own shop online from 3 product photos. Buyers order and pay by UPI, cash on delivery
-          or card, without asking “price?”. Your own link or domain, 0% commission.</p>
-        <span class="you">You: add 3 photos</span>
-        <a class="f-more" href="/features/online-store">Online store</a></div></div>
-      <div class="member"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.2"/><path d="M10.6 5.4h2.8"/><circle cx="12" cy="18" r="1"/></svg></span><div>
-        <h3>The one who runs your Instagram</h3>
-        <p>Plans 2 to 7 posts a week as one story, writes every caption and picks the times.
-          Diwali, Navratri and festival posts are ready before the festival.</p>
-        <span class="you">You: tap approve</span>
-        <a class="f-more" href="/features/instagram-planner">Instagram planner</a></div></div>
-      <div class="member max"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h3l1.4-2h7.2L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span><div>
-        <h3>The photographer</h3>
-        <p>Upload five photos you are proud of. It works out what your brand looks like, then turns
-          your plain product photo into brand-quality pictures and short clips.</p>
-        <span class="you">You: upload once</span>
-        <a class="f-more" href="/features/ai-product-photos">AI product photos</a></div></div>
-      <div class="member"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-1.8-3 1.8-3-1.8L6 21z"/><path d="M9 8h6"/><path d="M9 12h6"/></svg></span><div>
-        <h3>The accountant</h3>
-        <p>A proper GST bill for every order, with the right rate, and one file a month that your
-          CA files from. Nobody types anything twice.</p>
-        <span class="you">You: nothing</span>
-        <a class="f-more" href="/features/gst-invoices">GST invoices</a></div></div>
-      <div class="member"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20V11"/><path d="M11 20V5"/><path d="M16 20v-7"/><path d="M21 20v-4"/></svg></span><div>
-        <h3>The manager</h3>
-        <p>Reads every order, customer and stock count overnight. Every morning, the 3 jobs that make
-          you money today, already done. Ask it anything about your shop.</p>
-        <span class="you">You: read 3 lines</span>
-        <a class="f-more" href="/features/sales-analytics">Sales analytics</a></div></div>
-      <div class="member you-card"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 15.5a1.5 1.5 0 0 1 2.4-1.8L9 16"/></svg></span><div>
-        <h3>And you</h3>
-        <p>Check what your team did, and tap. Then go and do the things that only you can do,
-          or simply go home on time.</p></div></div>
-    </div>
-    <p class="team-note">All seven are in <b>Pro Max, ₹1,299 a month</b>. Pro, ₹700 a month, has
-      everyone except the photographer. Your 14 free days include the whole team.</p>
-  </div>
-</section>
-
-<!-- CHAPTER 4. Before and after, then the three steps. -->
-<section id="how">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="chapter">Chapter 4 · Your shop, before and after</span>
-      <h2>Same shop. Same products. A completely different month.</h2>
-    </div>
-    <table class="ba">
-      <thead><tr><th class="what" scope="col">Job</th><th class="no" scope="col">Today</th><th class="yes" scope="col">With your team</th></tr></thead>
-      <tbody>
-        <tr><td>“price?” DMs</td><td class="no">You reply one by one, till midnight</td><td class="yes">Your website answers. Buyers order and pay on their own</td></tr>
-        <tr><td>Old customers</td><td class="no">Forgotten</td><td class="yes">Each one gets a message, written for you</td></tr>
-        <tr><td>Bestsellers</td><td class="no">Sell out, you find out late</td><td class="yes">Reordered before they run out</td></tr>
-        <tr><td>Instagram</td><td class="no">When you remember</td><td class="yes">A week planned, every caption written</td></tr>
-        <tr><td>Photos</td><td class="no">Phone photos on the bed</td><td class="yes">Brand-quality photos from the same photo</td></tr>
-        <tr><td>GST bills</td><td class="no">Typed by hand</td><td class="yes">Written for every order</td></tr>
-        <tr><td>Apps and bills</td><td class="no">Up to 9 tools, ₹12,400 a month</td><td class="yes">One app, ₹1,299 a month</td></tr>
-        <tr><td>Your day</td><td class="no">14 hours</td><td class="yes">A few taps in the morning</td></tr>
-      </tbody>
-    </table>
-
-    <div class="steps3">
-      <div class="s3"><b>30 seconds</b><h3>Start free</h3><p>An email and a password. No card, no bank
-        details. All 14 days, the whole team.</p></div>
-      <div class="s3"><b>About 15 minutes</b><h3>Show it your shop</h3><p>Add 3 products and your website is
-        live. Already selling somewhere? Upload your sales file, and it reads the rest.</p></div>
-      <div class="s3"><b>Every morning</b><h3>Tap</h3><p>Your team brings you the jobs that make money today,
-        already done. One tap each. That is the whole job.</p></div>
-    </div>
-    <div class="mini-cta"><button class="btn btn-primary" onclick="openSignup('free')">Start step 1 now</button><span>₹0 for 14 days · cancel any time</span></div>
-  </div>
-</section>
-
-<!-- PROOF. We have no customers to quote, so: results inside the free trial,
-     a practice shop, the seller's own numbers, and counting returns. -->
-<section class="alt" id="why">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="chapter">Why you can believe it</span>
-      <h2>You see it working before you pay a rupee</h2>
-      <p>A promise is easy to make. So here is how you check it yourself, inside the free 14 days.</p>
-    </div>
-    <div class="why">
-      <div class="why-card"><h3>Results inside the free trial</h3><p>Your website goes live and your first
-        win-back messages go out during the 14 free days. Judge it on your own orders, not on our word.</p></div>
-      <div class="why-card"><h3>A practice shop, in one tap</h3><p>Not ready to upload anything? Load a practice
-        shop with 90 days of sales, 726 orders from 359 shoppers, and see every screen working.</p></div>
-      <div class="why-card"><h3>It runs on your own sales</h3><p>Not generic tips. Every job it brings you is
-        built from your orders, your buyers and your stock.</p></div>
-      <div class="why-card"><h3>It shows you if it worked</h3><p>Every message is logged, and the app counts
-        the buyers who came back after it. You see the result, not a promise.</p></div>
-      <div class="why-card"><h3>Made for कपड़े, गहने, परफ़्यूम</h3><p>Built for clothing, jewellery and perfume
-        sellers, and it works in English, Hindi, Tamil and Kannada.</p></div>
-      <div class="why-card"><h3>Planned on research</h3><p>The Instagram planner is built on a 2023 Journal of
-        Marketing study of 1,641 measured effects across 95 million observations of what brand posts do.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- PRICE: the stack, the people it replaces, the bonuses, then the plans.
-     Five rows are the same figures as backend/core/pricing.py REPLACES
-     (₹7,600); the website, planner, GST and photo rows complete the team. -->
-<section id="pricing">
-  <div class="wrap">
-    <div class="section-head" style="text-align:center; margin-inline:auto;">
-      <span class="chapter">The price</span>
-      <h2>₹12,400 of tools. One team. You pay ₹1,299.</h2>
-      <p>This is what the same jobs cost when you put them together from separate apps.</p>
-    </div>
-
-    <div class="stack-compare">
-      <h3>What your team replaces, every month</h3>
-      <p class="stack-note">Typical listed monthly prices for each kind of tool as of September 2026,
-      gathered from the app listings and plan pages, before any percentage-of-sales charges, which we
-      do not have. A guide to the shape of the bill, not a quote: your own tools may cost more or less.</p>
-      <table class="stack-table">
-        <tbody>
-          <tr><td>Bringing quiet customers back</td><td>₹1,500</td></tr>
-          <tr><td>Stock tracking and reordering</td><td>₹2,500</td></tr>
-          <tr><td>Your own selling website (a store plan)</td><td>₹1,500</td></tr>
-          <tr><td>Instagram planner</td><td>₹1,500</td></tr>
-          <tr><td>AI product photos</td><td>₹1,500</td></tr>
-          <tr><td>GST billing</td><td>₹300</td></tr>
-          <tr><td>Sales reports and customer value</td><td>₹1,600</td></tr>
-          <tr><td>Order management</td><td>₹800</td></tr>
-          <tr><td>Reviews &amp; reputation</td><td>₹1,200</td></tr>
-          <tr class="stack-sum"><td>Nine tools, every month</td><td>₹12,400</td></tr>
-          <tr class="stack-ours"><td>One Tap Manager Pro Max: the whole team, in one app</td><td>₹1,299</td></tr>
-        </tbody>
-      </table>
-      <p class="stack-year">Over a year: ₹1,48,800 for the tools, ₹15,588 for One Tap Manager.
-        You keep <b>₹1,33,212</b>.</p>
-    </div>
-    <p class="people">And that is the price of tools. Hiring the people who do these jobs, a social media
-      manager, a photographer, someone to follow up customers and someone for the bills, costs far more
-      than ₹1,299 a week.</p>
-
-    <div class="bonus">
-      <h3>Also in the box, at no extra cost</h3>
-      <ol>
-        <li><b>14 days of the whole team, free.</b> <span>Every job, including the photographer, before you pay anything.</span></li>
-        <li><b>A practice shop with 90 days of sales.</b> <span>Try every screen before you upload anything.</span></li>
-        <li><b>Festival posts for the season.</b> <span>Diwali, Dhanteras, Navratri and more, ready to approve.</span></li>
-        <li><b>Your morning list by email.</b> <span>The 3 jobs to do today, every day.</span></li>
-        <li><b>Unlimited AI writing.</b> <span>Captions, product descriptions and customer messages, as many as you want.</span></li>
-      </ol>
-    </div>
-
-    <p class="trial-strip"><b>Start with 14 days free.</b> No card. You get the whole team. On day 15, pick a plan, or walk away and pay nothing.</p>
-    <div class="plans plans-2">
-      <div class="plan pro">
-        <div class="badge">OUR RECOMMENDATION</div>
-        <h3>Pro Max · the whole team</h3>
-        <div class="price">₹1,299 <span>/ month</span></div>
-        <div style="font-size:13px;color:var(--ink-soft);margin-top:2px;">All seven jobs. Less than ₹45 a day.</div>
-        <ul>
-          <li><b>Customers brought back</b>, a WhatsApp message written for each one</li>
-          <li><b>Stock that never runs out</b>, with the order to your supplier ready</li>
-          <li><b>Your own website</b>, UPI, cash on delivery and cards, 0% commission</li>
-          <li><b>Instagram planned</b>, every caption written, festival posts included</li>
-          <li><b>The photographer:</b> AI product photos and short clips from your own photo</li>
-          <li><b>GST bills</b> for every order, and one file a month for your CA</li>
-          <li><b>The manager:</b> your 3 jobs every morning, and answers in plain words</li>
-          <li>Unlimited AI writing</li>
-          <li data-chatgpt-plan hidden>Use your ChatGPT plan for AI writing (ChatGPT Plus or Pro) <a href="https://help.openai.com/articles/20001542" target="_blank" rel="noopener">Learn more about using your ChatGPT plan</a></li>
-        </ul>
-        <button class="btn btn-primary" onclick="openSignup('free')">Start 14 days free</button>
-      </div>
-      <div class="plan">
-        <h3>Pro · without the photographer</h3>
-        <div class="price">₹700 <span>/ month</span></div>
-        <div style="font-size:13px;color:var(--ink-soft);margin-top:2px;">Everything in Pro Max except AI photos and clips.</div>
-        <ul>
-          <li>Customers brought back</li>
-          <li>Stock and supplier orders</li>
-          <li>Your own website, 0% commission</li>
-          <li>Instagram planned and captioned</li>
-          <li>GST bills and the monthly file</li>
-          <li>Your morning list and the AI analyst</li>
-          <li class="no">AI product photos and clips</li>
-          <li data-chatgpt-plan hidden>Use your ChatGPT plan for AI writing (ChatGPT Plus or Pro) <a href="https://help.openai.com/articles/20001542" target="_blank" rel="noopener">Learn more about using your ChatGPT plan</a></li>
-        </ul>
-        <button class="btn btn-ghost" onclick="openSignup('free')">Start 14 days free</button>
-      </div>
-    </div>
-    <!-- OpenAI asks a partner's pricing to say which plans let you use your
-         ChatGPT plan. The lines above stay hidden until this server can
-         actually offer it, so nobody is sold a feature still awaiting approval. -->
-    <script>
-      fetch("/api/auth/providers").then(function (r) { return r.json(); }).then(function (p) {
-        if (!(p && p.chatgpt && p.chatgpt.plan_usage)) return;
-        document.querySelectorAll("[data-chatgpt-plan]").forEach(function (el) { el.hidden = false; });
-      }).catch(function () {});
-    </script>
-    <p class="stack-note" style="text-align:center; margin-top:18px;">Prices in rupees, for 30 days at a time.
-      Nothing renews on its own: each month you choose to pay again from the Account tab.</p>
-  </div>
-</section>
-
-<!-- RISK. Every line is already true: pricing.py (trial, no card), billing.py
-     (nothing renews on its own), core/legal.py refund_doc (7 days, no reason),
-     no commission anywhere in the code. -->
-<section class="alt" id="risk">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="chapter">No risk</span>
-      <h2>The only way to lose is to not try it</h2>
-      <p>Six promises, all of them in our policies, not just on this page.</p>
-    </div>
-    <div class="risk">
-      <div class="risk-card"><h3>₹0 for 14 days</h3><p>No card, no bank details, no UPI mandate. Sign up
-        with an email and start.</p></div>
-      <div class="risk-card"><h3>Results before you pay</h3><p>Your website and your first messages happen
-        inside the free 14 days, so you only pay for something you have already seen work.</p></div>
-      <div class="risk-card"><h3>No auto-debit, ever</h3><p>Nothing renews on its own. Each month you choose
-        to pay again. No surprise deductions from your account.</p></div>
-      <div class="risk-card"><h3>Full refund within 7 days</h3><p>Paid and changed your mind? Ask within 7
-        days of the payment and get all of it back. No reason needed.<br /><a href="/legal/refunds">Read the refund policy</a></p></div>
-      <div class="risk-card"><h3>0% commission</h3><p>Never a cut of your sales, at any size. Sell ₹10,000
-        or ₹10 lakh a month, the price stays the same.</p></div>
-      <div class="risk-card"><h3>Your data stays yours</h3><p>Stop any time and nothing is deleted. Ask for
-        your data back, or deleted, whenever you like.</p></div>
-    </div>
-    <p class="risk-sum"><b>21 days with nothing to lose:</b> 14 days free, then 7 more days to ask for your money back.</p>
-  </div>
-</section>
-
-<!-- THE DECISION. Two paths, stated plainly. Fear of staying the same is
-     the story's stake; the decline is never shamed in the interface. -->
-<section id="decide">
-  <div class="wrap">
-    <div class="section-head" style="text-align:center; margin-inline:auto;">
-      <span class="chapter">The end of the story is yours</span>
-      <h2>A month from now, your shop will look like one of these</h2>
-    </div>
-    <div class="paths">
-      <div class="path stay">
-        <h3>You wait</h3>
-        <ul>
-          <li>The same 23 messages before tea</li>
-          <li>Old customers buying from someone else</li>
-          <li>Your bestseller sold out, again</li>
-          <li>Bills at 9 pm, “price?” at midnight</li>
-          <li>Next month, exactly like this month</li>
-        </ul>
-      </div>
-      <div class="path go">
-        <h3>You tap once today</h3>
-        <ul>
-          <li>Your website takes orders while you sleep</li>
-          <li>Old customers hear from you, and come back</li>
-          <li>Stock reordered before it runs out</li>
-          <li>Instagram posted every week, bills already done</li>
-          <li>Evenings with your family</li>
-        </ul>
-        <button class="btn" onclick="openSignup('free')">Start 14 days free</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ. Real questions a small Indian seller asks before signing up. Every
-     answer is repeated verbatim in the FAQPage schema below (both are built
-     from one list), because schema that says something the page does not is
-     spam. No em dashes: the house rule is commas and full stops. -->
-<style>
-  .faq { padding: 8px 0 4px; }
-  .faq h2 { font-size: 30px; margin: 8px 0 24px; }
-  .faq-list { display: grid; gap: 14px; max-width: 820px; }
-  .faq-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; }
-  .faq-item h3 { font-size: 18px; margin: 0 0 8px; }
-  .faq-item p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
-  .faq-item p a { color: var(--accent); font-weight: 600; }
-  @media (prefers-color-scheme: dark) { .faq-item { background: #1c1c1e; } }
-</style>
-<section class="faq" id="faq" aria-labelledby="faqHeading">
-  <div class="wrap">
-    <span class="eyebrow">Questions</span>
-    <h2 id="faqHeading">Questions sellers ask before they start</h2>
-    <div class="faq-list">
-      <div class="faq-item">
-        <h3>What is One Tap Manager?</h3>
-        <p>One Tap Manager is an app that runs a small Indian online shop for you, end to end, like a team. It brings back customers who stopped buying with a WhatsApp message written for each one, warns you before your bestsellers run out and fills in the order, gives you your own selling website with 0% commission, plans your Instagram, makes product photos and writes a GST bill for every website order. Every morning it shows you the three jobs that make you money today, already done, and you tap to approve.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Is One Tap Manager the same as other One Tap apps?</h3>
-        <p>One Tap Manager is not related to the other apps called One Tap or OneTap, or to Google One Tap sign-in. It is the shop manager for small Indian sellers, at onetapmanager.com (one word in the address, three words in the name).</p>
-      </div>
-      <div class="faq-item">
-        <h3>Do I need a website already?</h3>
-        <p>No, it works either way. Add 3 products, with a photo, a name and a price, choose a look, add your UPI ID, and your website is live at onetapmanager.com/yourshop, or on your own domain. Share the link on WhatsApp and in your Instagram bio, and buyers order there instead of asking the price in your DMs. If you already sell on Shopify, Amazon, WooCommerce or Wix, connect it or upload a sales file instead.</p>
-      </div>
-      <div class="faq-item">
-        <h3>How do my customers pay on my website?</h3>
-        <p>By UPI straight to your own UPI ID, by cash on delivery, with an optional small advance to confirm the order, or by card, netbanking and wallets through your own Razorpay account. The money goes to you, never through us.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Do you take a commission on my sales?</h3>
-        <p>No. One Tap Manager is a flat monthly price. There is no commission, no per-order fee and no percentage of your sales, however much you sell.</p>
-      </div>
-      <div class="faq-item">
-        <h3>How much does One Tap Manager cost?</h3>
-        <p>Every account starts with 14 days free, with the whole team and no card. After that, Pro Max is ₹1,299 a month and includes every job, including AI product photos and short product clips. If you do not need photos, Pro is ₹700 a month. We never take a percentage of your sales.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Will I be auto-debited after the trial?</h3>
-        <p>No. Nothing renews on its own. When the trial ends, the app asks you to choose a plan, and each paid month runs for 30 days. After that, you choose to pay again from the Account tab. There is no mandate and no surprise deduction.</p>
-      </div>
-      <div class="faq-item">
-        <h3>What if I pay and it is not for me?</h3>
-        <p>Ask for a refund within 7 days of the payment and you get all of it back. No reason needed. The refund goes back the way you paid, and the full policy is on our <a href="/legal/refunds">refunds page</a>.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Is there a free plan?</h3>
-        <p>There is a 14-day free trial with every feature, and no card is needed to start it. There is no free plan after the trial: to keep using the app, you choose Pro Max or Pro. Your data is kept either way.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Do I need a card or bank details to start?</h3>
-        <p>No. You sign up with just an email and a password and the 14-day trial starts right away. You only add a payment method when you choose a plan.</p>
-      </div>
-      <div class="faq-item">
-        <h3>How long does it take to set up?</h3>
-        <p>Your website takes about 15 minutes: 3 products, a look and your UPI ID. If you already have orders, export them as a CSV or Excel file from your billing app and drop it in. One Tap Manager works out which column is the date, the amount, the customer and the product, you confirm any it had to guess, and the first answers are on screen in about two minutes.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Do I need any technical or accounting skill to use it?</h3>
-        <p>No. Everything is written in plain sentences rather than charts you have to decode, and each job comes with the work already done. If you can read a WhatsApp message, you can use it.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Who is One Tap Manager for?</h3>
-        <p>Anyone in India who sells clothes, jewellery, perfume or similar products online, with a website or without one: on Instagram, WhatsApp, Amazon, Shopify or their own site. It is built for one owner running the whole business, not a team of analysts.</p>
-      </div>
-      <div class="faq-item">
-        <h3>How is it different from my billing or accounting app?</h3>
-        <p>A billing app records what already happened. One Tap Manager reads those records and tells you what to do next, then does most of it for you: the reorder, the win-back message, the week of posts. It works alongside your billing app rather than replacing it.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Can it run my Instagram for me?</h3>
-        <p>It plans a whole week as one story rather than seven unrelated posts, writes the captions, picks the times and includes posts for festivals like Diwali and Navratri. On Pro Max it also makes the pictures from your own product photos. You approve, and it schedules them.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Will it tell me when to reorder stock?</h3>
-        <p>Yes, on both Pro Max and Pro. It learns how fast each item sells and how long each supplier takes, warns you before you run out, and hands you the purchase order for that supplier already filled in.</p>
-      </div>
-      <div class="faq-item">
-        <h3>Is my data safe and private?</h3>
-        <p>Your sales data is yours. Third-party credentials and your uploaded data are encrypted, and the exact companies that store data for us, Render, Supabase and Razorpay, are named in the <a href="/legal/privacy">privacy policy</a> rather than hidden behind vague wording. You can ask for your data back or deleted at any time.</p>
-      </div>
-    </div>
-  </div>
-</section>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is One Tap Manager?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "One Tap Manager is an app that runs a small Indian online shop for you, end to end, like a team. It brings back customers who stopped buying with a WhatsApp message written for each one, warns you before your bestsellers run out and fills in the order, gives you your own selling website with 0% commission, plans your Instagram, makes product photos and writes a GST bill for every website order. Every morning it shows you the three jobs that make you money today, already done, and you tap to approve."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is One Tap Manager the same as other One Tap apps?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "One Tap Manager is not related to the other apps called One Tap or OneTap, or to Google One Tap sign-in. It is the shop manager for small Indian sellers, at onetapmanager.com (one word in the address, three words in the name)."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need a website already?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No, it works either way. Add 3 products, with a photo, a name and a price, choose a look, add your UPI ID, and your website is live at onetapmanager.com/yourshop, or on your own domain. Share the link on WhatsApp and in your Instagram bio, and buyers order there instead of asking the price in your DMs. If you already sell on Shopify, Amazon, WooCommerce or Wix, connect it or upload a sales file instead."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do my customers pay on my website?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "By UPI straight to your own UPI ID, by cash on delivery, with an optional small advance to confirm the order, or by card, netbanking and wallets through your own Razorpay account. The money goes to you, never through us."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do you take a commission on my sales?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. One Tap Manager is a flat monthly price. There is no commission, no per-order fee and no percentage of your sales, however much you sell."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How much does One Tap Manager cost?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Every account starts with 14 days free, with the whole team and no card. After that, Pro Max is ₹1,299 a month and includes every job, including AI product photos and short product clips. If you do not need photos, Pro is ₹700 a month. We never take a percentage of your sales."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Will I be auto-debited after the trial?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Nothing renews on its own. When the trial ends, the app asks you to choose a plan, and each paid month runs for 30 days. After that, you choose to pay again from the Account tab. There is no mandate and no surprise deduction."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What if I pay and it is not for me?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Ask for a refund within 7 days of the payment and you get all of it back. No reason needed. The refund goes back the way you paid, and the full policy is on our refunds page."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is there a free plan?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "There is a 14-day free trial with every feature, and no card is needed to start it. There is no free plan after the trial: to keep using the app, you choose Pro Max or Pro. Your data is kept either way."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need a card or bank details to start?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. You sign up with just an email and a password and the 14-day trial starts right away. You only add a payment method when you choose a plan."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How long does it take to set up?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Your website takes about 15 minutes: 3 products, a look and your UPI ID. If you already have orders, export them as a CSV or Excel file from your billing app and drop it in. One Tap Manager works out which column is the date, the amount, the customer and the product, you confirm any it had to guess, and the first answers are on screen in about two minutes."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Do I need any technical or accounting skill to use it?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Everything is written in plain sentences rather than charts you have to decode, and each job comes with the work already done. If you can read a WhatsApp message, you can use it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Who is One Tap Manager for?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Anyone in India who sells clothes, jewellery, perfume or similar products online, with a website or without one: on Instagram, WhatsApp, Amazon, Shopify or their own site. It is built for one owner running the whole business, not a team of analysts."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How is it different from my billing or accounting app?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A billing app records what already happened. One Tap Manager reads those records and tells you what to do next, then does most of it for you: the reorder, the win-back message, the week of posts. It works alongside your billing app rather than replacing it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can it run my Instagram for me?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It plans a whole week as one story rather than seven unrelated posts, writes the captions, picks the times and includes posts for festivals like Diwali and Navratri. On Pro Max it also makes the pictures from your own product photos. You approve, and it schedules them."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Will it tell me when to reorder stock?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, on both Pro Max and Pro. It learns how fast each item sells and how long each supplier takes, warns you before you run out, and hands you the purchase order for that supplier already filled in."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is my data safe and private?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Your sales data is yours. Third-party credentials and your uploaded data are encrypted, and the exact companies that store data for us, Render, Supabase and Razorpay, are named in the privacy policy rather than hidden behind vague wording. You can ask for your data back or deleted at any time."
-      }
-    }
-  ]
-}
-</script>
-
-<!-- FINAL CTA -->
-<section class="alt">
-  <div class="wrap" style="text-align:center;">
-    <h2 style="font-size:30px;">Your team can start today. Your first rupee is due on day 15.</h2>
-    <p style="color:var(--ink-soft); max-width:56ch; margin:10px auto 26px;">Put your website live,
-      bring your first old customers back and plan your first week of posts, all inside the free 14 days.
-      If your team does not earn its keep, you pay nothing.</p>
-    <button class="btn btn-primary" onclick="openSignup('free')">Start your 14-day free trial</button>
-    <p class="hero-note" style="margin-top:14px;">No card · no auto-debit · full refund within 7 days of any payment · 0% commission</p>
-  </div>
-</section>
-
-<div class="sticky-cta">
-  <button class="btn btn-primary" onclick="openSignup('free')">Start 14 days free</button>
-  <span>No card. ₹1,299 a month after, only if you want.</span>
+{{HEADER}}
+<main id="main">
+<div class="hero" id="audit"><div class="wrap">
+<div>
+<h1>We find the customers who stopped buying from your Shopify store</h1>
+<p class="lead">The Repeat Customer Audit is done for you. Send us your order export and you get back a list of
+past customers who have gone quiet, what each one spent, and a message for each, ready to send.</p>
+<ul class="facts">
+<li><b>{{AUDIT_PRICE}}</b>, founding price, for Indian Shopify brands</li>
+<li>Ready in <b>{{AUDIT_DAYS}} working days</b></li>
+<li>Works from your order export. <b>No logins.</b></li>
+<li>Full refund if the orders do not come. <a href="#refund">See the terms</a></li>
+</ul>
+<div class="acts"><a class="btn btn-primary" href="{{AUDIT_MAILTO}}">Email us about an audit</a>
+<a class="btn btn-ghost" href="/sample-audit">See a sample audit</a></div>
+<p class="say">Write to <a href="{{AUDIT_MAILTO}}">{{EMAIL}}</a> or message
+<a href="{{INSTAGRAM_URL}}" target="_blank" rel="noopener">{{INSTAGRAM}}</a> on Instagram.</p>
 </div>
+{{SAMPLE_CARD}}
+</div></div>
 
-<footer>
-  <div class="wrap foot">
-    <div><b>One Tap Manager</b> (onetapmanager.com) · Shop manager and operations software for small Indian sellers · © 2026 One Tap Manager</div>
-    <div>Every ₹ figure on this page that is not a price is a worked example, labelled as one. There
-      are no customer quotes here, because we do not have customers yet. The day in Chapter 1 is a
-      typical day, not a real seller's.</div>
-    <!-- The legal pages are linked from the footer of every page, which is where a
-         shopper and a regulator both look first. Rule 3(1)(a) of the IT Rules
-         requires them to be published; putting them behind a menu is how a site
-         technically publishes and practically hides them. -->
-    <nav class="foot-legal" aria-label="Legal and support">
-      <a href="/legal/privacy">Privacy</a> ·
-      <a href="/legal/terms">Terms</a> ·
-      <a href="/legal/refunds">Refunds</a> ·
-      <a href="/legal/cookies">Cookies</a> ·
-      <a href="/legal/grievance">Complaints</a> ·
-      <!-- consent.js renders the "Cookie settings" control in here. -->
-      <span data-cookie-settings></span>
-    </nav>
-    <nav class="foot-links" aria-label="Features"><b>Features:</b> <a href="/features/sales-analytics">Sales analytics</a> · <a href="/features/win-back">Customer win-back</a> · <a href="/features/stock-reorder">Low stock alerts</a> · <a href="/features/gst-invoices">GST invoices</a> · <a href="/features/ai-product-photos">AI product photos</a> · <a href="/features/instagram-planner">Instagram planner</a> · <a href="/features/review-analysis">Review analysis</a> · <a href="/features/online-store">Online store</a> · <a href="/pricing">Pricing</a></nav>
-    <nav class="foot-links" aria-label="Who it is for"><b>For:</b> <a href="/for/clothing-sellers">Clothing sellers and boutiques</a> · <a href="/for/jewellery-sellers">Jewellery sellers</a> · <a href="/for/perfume-sellers">Perfume and attar sellers</a> · <a href="/for/instagram-sellers">Instagram sellers</a> · <a href="/hi" lang="hi">हिंदी</a></nav>
-    <nav class="foot-links" aria-label="Guides"><b>Guides:</b> <a href="/about">What is One Tap Manager?</a> · <a href="/compare/shopify-apps">Shopify alternative</a> · <a href="/compare/odoo">Odoo alternative</a> · <a href="/compare/billing-apps">Billing app or shop manager</a> · <a href="/guides/win-back-old-customers">Win back old customers</a> · <a href="/guides/when-to-reorder-stock">When to reorder stock</a> · <a href="/guides/sales-up-profit-down">Sales up, profit down</a> · <a href="/guides/gst-rate-clothes-jewellery-perfume">GST on clothes, jewellery and perfume</a> · <a href="/guides/analyse-sales-excel">Analyse sales in Excel</a> · <a href="/guides">All guides</a></nav>
-    <div class="foot-links"><a href="/smart">Open the app</a> · <a href="/" hreflang="en-US">US site ($)</a> · <a href="#faq">Common questions</a> · <a href="/legal">All legal pages</a></div>
-  </div>
-</footer>
+<section class="sec tint" id="how"><div class="wrap">
+<h2>How the audit works</h2>
+<div class="two">
+<div><h3>Step by step</h3><ol>
+<li>In Shopify, open Orders, choose Export, and save all orders as a CSV file. It takes a minute or two.</li>
+<li>Write to us with your store link. We reply with how to send the file.</li>
+<li>{{AUDIT_DAYS}} working days later you get the audit.</li>
+<li>You send the messages yourself, from your own WhatsApp or email, so replies come to you.</li></ol></div>
+<div><h3>What you get</h3><ul>
+<li>Every repeat customer who has gone quiet, with their last order date and what they spent</li>
+<li>Who to write to first</li>
+<li>A message for each one, about something they bought</li>
+<li>How much of your sales comes from repeat customers</li></ul></div>
+</div></div></section>
 
+<section class="sec" id="refund"><div class="wrap">
+<h2>The refund, in full</h2>
+<p>{{AUDIT_REFUND}}</p>
+<p>We count orders from the customers on your list, not your other sales. The same terms are on the
+<a href="/legal/refunds">refunds page</a>.</p>
+</div></section>
 
+<section class="sec tint" id="proof"><div class="wrap">
+<h2>Check our work before you pay</h2>
+<p>We are new and have no customer results to show yet. So we ran the audit on our practice shop and published
+all of it, and you can look through the app on the same demo data.</p>
+<div class="two"><div class="col"><h3>The sample audit</h3>
+<p>The same list, order and messages you would get for your own store.</p>
+<p><a class="btn btn-ghost" href="/sample-audit">Read the sample audit</a></p></div>
+{{PRACTICE_CARD}}</div>
+</div></section>
 
-<!-- SIGNUP MODAL -->
-<div class="su-backdrop" id="signupModal" style="display:none;">
-  <div class="su-card">
-    <button class="su-close" onclick="closeSignup()" aria-label="Close sign up">Close</button>
-    <span class="eyebrow" id="suEyebrow">14-DAY FREE TRIAL · NO CARD NEEDED</span>
-    <h3 id="suTitle">Create your One Tap Manager account</h3>
-    <p class="su-sub">Pick an email and create a password. You will use these same
-      details to log in to the app.</p>
-    <!-- A real form element, so Enter submits from any field and a password
-         manager recognises it. It used to be three loose inputs and an onclick,
-         which worked with a mouse and not much else. -->
-    <form id="suForm" novalidate>
-      <label for="suEmail">Email address
-        <input type="email" id="suEmail" name="email" placeholder="you@yourshop.com"
-               autocomplete="email" required aria-describedby="suEmailHint" />
-      </label>
-      <div class="su-hint" id="suEmailHint">We use this to sign you in and to send your
-        morning summary. Nothing else.</div>
-      <label for="suPassword">Create a password <span class="su-hint">(at least 6 characters)</span>
-        <input type="password" id="suPassword" name="password" placeholder="Choose a password"
-               autocomplete="new-password" minlength="6" required />
-      </label>
-      <label for="suPassword2">Confirm password <span class="su-hint">(typed twice, so a slip cannot lock you out)</span>
-        <input type="password" id="suPassword2" name="password2" placeholder="Type it again"
-               autocomplete="new-password" minlength="6" required />
-      </label>
-      <div class="su-hint" style="margin:8px 0 4px;">Your password is stored as a salted
-        hash, so we never hold the password itself.</div>
+<section class="sec" id="app"><div class="wrap">
+<h2>Prefer to do it yourself? There is an app</h2>
+<p>One Tap Manager is a web app for online sellers. It keeps the same list up to date every day and helps with
+stock, Instagram and GST invoices. The audit does not need the app, and the app does not need the audit.</p>
+<ul class="jobs">
+<li><h3>Customers who stopped buying</h3><p>A list by name with a WhatsApp or email message written for each. The app then counts who came back.</p><a class="f-more" href="/features/win-back">Bringing customers back</a></li>
+<li><h3>Stock to order again</h3><p>It works out how fast each item sells and fills in the order for your supplier.</p><a class="f-more" href="/features/stock-reorder">Low stock alerts</a></li>
+<li><h3>Sales in plain words</h3><p>What sold, which days are busy, and what changed from last month.</p><a class="f-more" href="/features/sales-analytics">Sales reports</a></li>
+<li><h3>GST invoices</h3><p>An invoice with the right rate for each order, and a monthly file for your accountant.</p><a class="f-more" href="/features/gst-invoices">GST invoices</a></li>
+<li><h3>Instagram, a week at a time</h3><p>Posts planned and captions written. You approve each one before it goes out.</p><a class="f-more" href="/features/instagram-planner">Instagram planner</a></li>
+<li><h3>Product photos</h3><p>New pictures made from your own product photo. This one is on Pro Max.</p><a class="f-more" href="/features/ai-product-photos">AI product photos</a></li>
+<li><h3>Reviews and complaints</h3><p>Reads your reviews and shows which problem to fix first.</p><a class="f-more" href="/features/review-analysis">Reviews and complaints</a></li>
+<li><h3>Your own online store</h3><p>A selling website with UPI, cash on delivery and cards. We take no share of your sales.</p><a class="f-more" href="/features/online-store">Online store</a></li>
+</ul>
+</div></section>
 
-      <!-- Consent, unticked, and separate from the account details.
-           Rule 4(9) of the Consumer Protection (E-commerce) Rules 2020 forbids
-           recording consent from a pre-ticked box, and the 2023 Dark Patterns
-           Guidelines treat a bundled "by continuing you agree" as the same
-           trick. So it is one explicit box, off by default, and the form does
-           not submit without it. The marketing opt-in below is a SEPARATE box,
-           because bundling the two would make the first one meaningless. -->
-      <label class="su-check" for="suAgree">
-        <input type="checkbox" id="suAgree" name="agree" />
-        <span>I have read the <a href="/legal/privacy" target="_blank" rel="noopener">privacy
-          policy</a> and agree to the <a href="/legal/terms" target="_blank" rel="noopener">terms
-          of use</a>.</span>
-      </label>
-      <label class="su-check" for="suMarketing">
-        <input type="checkbox" id="suMarketing" name="marketing" />
-        <span>Send me occasional product emails. Optional, and you can stop them
-          from any email or from Settings.</span>
-      </label>
+<section class="sec tint" id="pricing"><div class="wrap">
+<h2>What the app costs</h2>
+<p>Start with {{TRIAL_DAYS}} days of Pro Max, free and without a card. Then choose Pro at {{PRO}} a month or
+Pro Max at {{PROMAX}} a month.</p>
+{{PLANS}}
+<h3 style="margin-top:36px">What separate apps cost</h3>
+{{TOOLS_TABLE}}
+</div></section>
 
-      <button class="btn btn-primary su-submit" id="suSubmit" type="submit">Create account and open the app</button>
-      <div class="su-error" id="suError" style="display:none;" role="alert"></div>
-    </form>
-    <p class="su-foot">Already have an account? <a href="/smart">Log in from the app</a></p>
-  </div>
+<section class="sec faq" id="faq" aria-labelledby="faqHeading"><div class="wrap">
+<h2 id="faqHeading">Questions</h2>
+<div class="faq-list">
+<div class="faq-item"><h3>Who is the audit for?</h3><p>Indian brands that sell on Shopify and already have past customers. If most of your orders are first orders, there may be few people to write to, so tell us roughly how many orders you have when you write.</p></div>
+<div class="faq-item"><h3>Do you need my Shopify login?</h3><p>No. The audit works from the order file you export yourself. We never ask for a login.</p></div>
+<div class="faq-item"><h3>What does the audit cost?</h3><p>{{AUDIT_PRICE}}. That is the founding price. It is a one-time payment, separate from the app.</p></div>
+<div class="faq-item"><h3>When do I get my money back?</h3><p>{{AUDIT_REFUND}}</p></div>
+<div class="faq-item"><h3>Who sends the messages?</h3><p>You do, from your own number or email. Your customers know you, and their replies come to you.</p></div>
+<div class="faq-item"><h3>What do you do with my order file?</h3><p>We use it to make your audit. We do not sell it, share it with advertisers or write to your customers ourselves.</p></div>
+<div class="faq-item"><h3>How much does the app cost?</h3><p>Every account starts with {{TRIAL_DAYS}} days of Pro Max, free and without a card. After that, Pro is {{PRO}} a month and Pro Max is {{PROMAX}} a month. We never take a share of your sales.</p></div>
+<div class="faq-item"><h3>Will I be charged when the trial ends?</h3><p>No. You do not give a card to start, so nothing can be charged. {{BILLING}}</p></div>
+<div class="faq-item"><h3>Can I connect Shopify to the app?</h3><p>Yes. You can upload your order export, or connect the store so new orders come in on their own. Connecting takes a few steps in Shopify, and we set it up with you.</p></div>
+<div class="faq-item"><h3>Is One Tap Manager the same as other One Tap apps?</h3><p>No. It is not related to other apps called One Tap or OneTap, or to Google One Tap sign-in.</p></div>
 </div>
-
-<style>
-/* A scrollable flex column with auto vertical margins on the card: it
-   centers itself when there's room and, once content (or a phone keyboard
-   shrinking the viewport) makes it taller than the screen, the backdrop
-   scrolls instead of clipping the top of the card with no way back to it. */
-.su-backdrop { position: fixed; inset: 0; background: rgba(16,24,40,.55); backdrop-filter: blur(3px); z-index: 50; display: flex; flex-direction: column; align-items: center; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; box-sizing: border-box; }
-/* The signup card follows the colour tokens. It used to be hard-coded white
-   while dark mode turned the page's text light, so on a phone in dark mode the
-   title and labels were near-white on white and every field showed black text
-   on a near-black box: the one form a new seller has to fill in, unreadable. */
-.su-card { position: relative; background: var(--paper-2); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 30px 32px; width: 100%; max-width: 420px; box-shadow: 0 32px 64px -24px rgba(16,24,40,.4); margin: auto 0; flex: none; }
-.su-card h3 { font-size: 22px; margin: 8px 0 6px; }
-.su-sub { font-size: 14px; color: var(--ink-soft); margin: 0 0 18px; }
-.su-card label { display: block; font-size: 13.5px; font-weight: 600; margin: 12px 0 0; }
-.su-hint { font-weight: 400; color: var(--ink-soft); }
-.su-card input { width: 100%; margin-top: 5px; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--paper); color: var(--ink); }
-.su-card input::placeholder { color: var(--ink-soft); }
-.su-card input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
-.su-submit { width: 100%; margin-top: 20px; }
-.su-error { margin-top: 12px; font-size: 13.5px; color: #DC2626; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 9px 12px; }
-.su-foot { font-size: 13px; color: var(--ink-soft); margin: 16px 0 0; text-align: center; }
-/* A word, not a glyph. "✕" is read aloud as "multiplication x" by some screen
-   readers and as nothing at all by others, and the aria-label was carrying the
-   whole meaning. */
-.su-close { position: absolute; top: 12px; right: 14px; background: none; border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; padding: 4px 9px; color: var(--ink-soft); cursor: pointer; font-family: inherit; }
-.su-close:hover { color: var(--ink); border-color: var(--ink); }
-.su-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; font-weight: 400; margin: 12px 0 0; line-height: 1.5; color: var(--ink-soft); cursor: pointer; }
-.su-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-.su-check a { color: var(--accent-ink); }
-</style>
-
+<p style="margin-top:26px">Something else? Write to <a href="{{MAILTO}}">{{EMAIL}}</a>.</p>
+</div></section>
+</main>
+{{FOOTER}}
+{{SIGNUP}}
+<!--FAQ_SCHEMA-->
 <script>
-let suPlan = "free";
-// /smart's login card links here as /?signup=1, so someone who reached the
-// app before they had an account gets the signup form in one tap instead of a
-// login form with no way in. Run once the page has parsed, so the modal exists.
-document.addEventListener("DOMContentLoaded", function () {
-  try {
-    if (new URLSearchParams(location.search).get("signup") === "1"
-        && document.getElementById("signupModal")) openSignup("free");
-  } catch (e) { /* a bad query string must not break the page */ }
-});
-
-function openSignup(plan) {
-  suPlan = plan;
-  document.getElementById("suEyebrow").textContent = "14-DAY FREE TRIAL · NO CARD NEEDED";
-  document.getElementById("suTitle").textContent = "Start your 14-day free trial";
-  document.getElementById("suError").style.display = "none";
-  document.getElementById("signupModal").style.display = "flex";
-  document.getElementById("suEmail").focus();
-}
-function closeSignup() { document.getElementById("signupModal").style.display = "none"; }
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSignup(); });
-document.getElementById("signupModal").addEventListener("click", (e) => { if (e.target.id === "signupModal") closeSignup(); });
-// On a phone, the keyboard covers whichever field is focused unless we pull
-// it into view ourselves — scrollIntoView after a short delay so it runs
-// once the keyboard has finished animating in, not before.
-document.querySelectorAll("#suForm input").forEach((inp) => {
-  inp.addEventListener("focus", () => {
-    setTimeout(() => inp.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
-  });
-});
-// One submit handler on the form, so Enter works from every field rather than
-// from the two it happened to be wired to.
-document.getElementById("suForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  submitSignup();
-});
-
-async function submitSignup() {
-  const btn = document.getElementById("suSubmit");
-  const err = document.getElementById("suError");
-  const fail = (msg, focus) => {
-    err.textContent = msg;
-    err.style.display = "block";
-    if (focus) document.getElementById(focus).focus();
-  };
-  err.style.display = "none";
-  const email = document.getElementById("suEmail").value.trim();
-  const pw = document.getElementById("suPassword").value;
-  const pw2 = document.getElementById("suPassword2").value;
-  if (!email || email.indexOf("@") < 1) {
-    return fail("That does not look like an email address. Check it and try again.", "suEmail");
-  }
-  if (pw.length < 6) {
-    return fail("The password needs at least 6 characters.", "suPassword");
-  }
-  if (pw !== pw2) {
-    return fail("The two passwords are different. Type the same one in both boxes.", "suPassword2");
-  }
-  // Consent is checked here rather than with the `required` attribute so the
-  // message explains what is being agreed to instead of the browser's bare
-  // "please tick this box".
-  if (!document.getElementById("suAgree").checked) {
-    return fail("Please tick the box to say you have read the privacy policy and "
-                + "agree to the terms. We cannot create an account without that.",
-                "suAgree");
-  }
-  btn.disabled = true; btn.textContent = "Creating your account";
-  try {
-    const res = await fetch("/api/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: email,
-        password: pw,
-        // Recorded so there is an answer to "what did they agree to, and when",
-        // which is what demonstrable consent means. The marketing box is sent
-        // separately and is genuinely optional.
-        consent: { terms: true, privacy: true, at: new Date().toISOString() },
-        marketing_opt_in: document.getElementById("suMarketing").checked,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.detail || "Could not create the account");
-    // hand the session to the app so they land already logged in (shared
-    // localStorage keys, so they are logged in across Classic and Smart)
-    localStorage.setItem("cx_token", data.token);
-    localStorage.setItem("cx_email", data.email);
-    btn.textContent = "Account created, opening the app";
-    setTimeout(() => (window.location.href = "/smart"), 600);
-  } catch (e) {
-    btn.disabled = false; btn.textContent = "Create account and open the app";
-    fail(e.message);
-  }
-}
+fetch("/api/auth/providers").then(function (r) { return r.json(); }).then(function (p) {
+  if (!(p && p.chatgpt && p.chatgpt.plan_usage)) return;
+  document.querySelectorAll("[data-chatgpt-plan]").forEach(function (el) { el.hidden = false; });
+}).catch(function () {});
 </script>
-
-<script>
-/* Refined scroll reveals — progressive enhancement, failsafe, motion-safe.
-   Only sections below the fold at load are animated; anything already on screen
-   is left untouched (no flash). If IntersectionObserver is missing, motion is
-   reduced, or anything goes wrong, every section simply stays visible. */
-(function () {
-  try {
-    var mq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    if ((mq && mq.matches) || !('IntersectionObserver' in window)) return;
-    var targets = [].slice.call(document.querySelectorAll('section, header.hero'));
-    var revealed = [];
-    targets.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.9) return;   // already in/near view — leave it
-      el.classList.add('pol-reveal');
-      revealed.push(el);
-    });
-    if (!revealed.length) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('pol-in'); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    revealed.forEach(function (el) { io.observe(el); });
-    // Belt-and-suspenders: never leave anything hidden.
-    setTimeout(function () { revealed.forEach(function (el) { el.classList.add('pol-in'); }); }, 1800);
-  } catch (err) {
-    // On any failure, make sure nothing is left hidden.
-    [].slice.call(document.querySelectorAll('.pol-reveal')).forEach(function (el) { el.classList.add('pol-in'); });
-  }
-})();
-</script>
-
 </body>
 </html>
