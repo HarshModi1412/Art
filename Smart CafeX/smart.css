@@ -1627,12 +1627,6 @@ label .uic { margin: 0 4px 0 0; }
 .pt-chip svg { width: 13px; height: 13px; }
 .data-card-ico svg { width: 20px; height: 20px; }
 
-/* ----------------------------------------------------------
-   Today
-   Twelve tiles is a filing cabinet. This is the answer: what to
-   do this morning, ranked, each row one click from the doing.
-   ---------------------------------------------------------- */
-
 /* ---------- 1-on-1 onboarding call card ---------- */
 .onboard-call { display: flex; align-items: center; gap: 14px;
   background: linear-gradient(135deg, var(--surface-2), var(--surface));
@@ -1645,13 +1639,18 @@ label .uic { margin: 0 4px 0 0; }
 .oc-body { flex: 1; min-width: 0; }
 .oc-body h4 { margin: 0 0 4px; font-size: 0.9375rem; font-weight: 650; }
 .oc-body p { margin: 0; font-size: 0.78125rem; color: var(--muted); line-height: 1.5; }
-.onboard-call .btn { flex: none; white-space: nowrap; }
+.onboard-call .btn { flex: none; white-space: nowrap; text-decoration: none; }
 @media (max-width: 620px) {
   .onboard-call { flex-direction: column; align-items: stretch; text-align: center; gap: 10px; }
   .oc-icon { margin: 0 auto; }
   .onboard-call .btn { align-self: center; }
 }
 
+/* ----------------------------------------------------------
+   Today
+   Twelve tiles is a filing cabinet. This is the answer: what to
+   do this morning, ranked, each row one click from the doing.
+   ---------------------------------------------------------- */
 .today {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 18px 20px 16px; margin-bottom: 22px;
