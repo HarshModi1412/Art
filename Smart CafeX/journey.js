@@ -147,6 +147,9 @@ const JT = {
     card_next: "Next: {step}", card_continue: "Continue", card_hide: "Hide this",
     card_skipped: "{n} skipped step{s} left", card_finish: "Finish them",
     setup_guide: "Setup guide",
+    call_t: "Rather do this with a person?",
+    call_s: "Book a 1-on-1 call and we will set up your shop together. Pick a time, then press Save and Send.",
+    call_b: "Book a session", call_link: "Need a hand? Book a 1-on-1 session",
     step_shop: "Name your shop", step_products: "Add 3 products", step_site: "Put your shop online",
     step_payment: "Add your UPI ID", step_connect: "Connect your website",
     step_catalogue: "Add your products", step_brand: "Tell us about your brand",
@@ -283,6 +286,9 @@ const JT = {
     card_sub: "दुकान ऑनलाइन, आपकी पोस्ट, आपका स्टॉक। एक-एक छोटा कदम।",
     card_next: "अगला: {step}", card_continue: "जारी रखें", card_hide: "छिपाएँ",
     card_skipped: "{n} छोड़े गए कदम बाकी", card_finish: "पूरे करें",
+    call_t: "किसी के साथ मिलकर करना चाहेंगे?",
+    call_s: "1-on-1 कॉल बुक करें, हम साथ मिलकर आपकी दुकान सेट करेंगे। समय चुनें, फिर Save और Send दबाएँ।",
+    call_b: "सेशन बुक करें", call_link: "मदद चाहिए? 1-on-1 सेशन बुक करें",
     setup_guide: "सेटअप गाइड",
     step_shop: "दुकान का नाम रखें", step_products: "3 प्रोडक्ट जोड़ें", step_site: "दुकान ऑनलाइन करें",
     step_payment: "UPI ID जोड़ें", step_connect: "अपनी वेबसाइट जोड़ें",
@@ -427,6 +433,7 @@ function jShell() {
       </div>
       <div class="jr-body" id="jrBody"></div>
       <div class="jr-foot" id="jrFoot"></div>
+      <a class="jr-call" id="jrCall" href="${esc(setupCallUrl())}" target="_blank" rel="noopener"></a>
       <div class="jr-confirm" id="jrConfirm" hidden></div>
     </div>`;
   document.body.appendChild(back);
@@ -491,6 +498,7 @@ function jHeader(step, screen) {
   $("jrPrev").style.visibility = _jHist.length ? "visible" : "hidden";
   $("jrClose").setAttribute("aria-label", jt("finish_later"));
   $("jrPrev").setAttribute("aria-label", jt("back"));
+  $("jrCall").textContent = jt("call_link");
 }
 
 /* Paint a screen. `replace` does not push history (Back, reloads). */
@@ -1426,6 +1434,39 @@ function journeyCardHtml(ob) {
       <button class="btn primary" data-jhome="continue">${esc(T("card_continue"))}</button>
       <button class="btn ghost sm" data-jhome="hide">${esc(T("card_hide"))}</button></div>
   </section>`;
+}
+
+/* ---- the 1-on-1 setup call ---- */
+const SETUP_CALL_EMAIL = "onetapmanagerofficial@gmail.com";
+
+function setupCallUrl() {
+  const start = new Date();
+  start.setDate(start.getDate() + 1);
+  start.setHours(11, 0, 0, 0);
+  const end = new Date(start.getTime() + 30 * 60000);
+  const two = (n) => String(n).padStart(2, "0");
+  const stamp = (d) => `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}T${two(d.getHours())}${two(d.getMinutes())}00`;
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+    action: "TEMPLATE",
+    text: "One Tap Manager: 1-on-1 setup session",
+    details: "We will set up your shop together. Change the date and time to suit you, press Save, then Send the invitation.",
+    dates: `${stamp(start)}/${stamp(end)}`,
+    add: SETUP_CALL_EMAIL,
+  });
+}
+
+/* Only for a shop that is still being set up: once it is, the offer goes. */
+function setupCallCardHtml(ob, setup) {
+  const done = ob && ob.has_record
+    ? ob.finished && !(ob.skipped_left || []).length
+    : !!(setup && setup.complete);
+  if (done) return "";
+  const t = JT[ob && ob.lang === "hi" ? "hi" : "en"];
+  return `<section class="onboard-call" id="onboardCall">
+      <div class="oc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div class="oc-body"><h4>${esc(t.call_t)}</h4><p>${esc(t.call_s)}</p></div>
+      <a class="btn primary sm" id="bookOnboardBtn" href="${esc(setupCallUrl())}" target="_blank" rel="noopener">${esc(t.call_b)}</a>
+    </section>`;
 }
 
 function wireJourneyCard(ob) {
