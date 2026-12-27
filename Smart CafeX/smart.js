@@ -2330,6 +2330,15 @@ function renderHome(s) {
     ${journey}
     ${hasData ? guide : ""}
 
+    <section class="onboard-call" id="onboardCall">
+      <div class="oc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <div class="oc-body">
+        <h4>Need help getting started?</h4>
+        <p>Book a free 1-on-1 onboarding call. We will walk you through setting up your shop, uploading data, and getting your first insights.</p>
+      </div>
+      <a class="btn primary sm" id="bookOnboardBtn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=One+Tap+Manager+%E2%80%93+Onboarding+Call&details=1-on-1+onboarding+session+to+set+up+your+shop+on+One+Tap+Manager.+We+will+walk+you+through+uploading+data,+connecting+your+store,+and+reading+your+first+insights.&add=onetapmanagerofficial@gmail.com&duration=30" target="_blank" rel="noopener">Book a session</a>
+    </section>
+
     <!-- ONE card, not two.
          This used to be two stacked sections: "Your tasks: Nothing waiting on
          you", and under it "Today: Nothing to act on yet". On a phone that is
