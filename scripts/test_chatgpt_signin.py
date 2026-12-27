@@ -33,6 +33,7 @@ import time
 import urllib.parse
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 
 _TMP = tempfile.mkdtemp(prefix="siwctest_")
 os.environ["CAFEX_DATA_DIR"] = _TMP

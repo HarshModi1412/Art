@@ -54,7 +54,8 @@ def check(label, cond, extra=""):
 
 c = TestClient(app)
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LANDING = (ROOT / "backend/static/landing.html").read_text(encoding="utf-8")
+from backend.core import public_site  # noqa: E402
+LANDING = public_site.fill_home((ROOT / "backend/static/landing.html").read_text(encoding="utf-8"), "in")
 STORE_HTML = (ROOT / "Smart CafeX/storefront/store.html").read_text(encoding="utf-8")
 SMART_HTML = (ROOT / "Smart CafeX/smart.html").read_text(encoding="utf-8")
 CONSENT_JS = (ROOT / "Smart CafeX/storefront/consent.js").read_text(encoding="utf-8")
@@ -99,10 +100,14 @@ check("and every required detail is itemised", len(legal.missing()) == len(legal
 check("each one says WHY it is needed",
       all(len(m["why"]) > 30 for m in legal.missing()))
 _pg = legal_html.page("privacy")
-check("the page says plainly that it is unfinished", "not finished" in _pg)
+check("the page gives a reader the address to write to", legal.contact_email() in _pg)
 check("rather than printing a placeholder that looks like a name",
       "[" not in _pg.split("<main")[1][:2000] and "TODO" not in _pg)
-check("and it must not be published in that state", "must not be published" in _pg)
+check("and shows no note of ours about it being unfinished",
+      not any(w in _pg.lower() for w in ("not finished", "not configured", "must not be published")))
+check("sign-ups and payments are closed in that state", public_site.signups_open() is False)
+check("registering is refused with the reason",
+      c.post("/api/register", json={"email": "nobody@example.test", "password": "pw12345678"}).status_code == 503)
 
 _h = health.report()
 check("health treats an unnamed operator as a BLOCKER, not a warning",
@@ -260,11 +265,11 @@ for name, page in (("landing", LANDING), ("app shell", SMART_HTML),
 check("the landing page uses a system stack instead",
       "-apple-system" in LANDING and "BlinkMacSystemFont" in LANDING)
 check("and says why, so nobody re-adds the CDN later",
-      "System stacks, on purpose" in LANDING
-      and "reaches a font CDN" in LANDING)
+      "a font CDN" in (ROOT / "backend/core/public_site.py").read_text(encoding="utf-8"))
 _legal_page = legal_html.page("terms")
 check("the legal pages themselves load nothing external",
-      "googleapis" not in _legal_page and "http" not in _legal_page.split("<style>")[1])
+      "googleapis" not in _legal_page
+      and not re.search(r'(?:src="|url\(|<link rel="stylesheet" href=")https?:', _legal_page))
 
 # =========================================================================
 print("\n== the SEO that was broken ==")
@@ -299,7 +304,7 @@ check("with exactly one h1", _legal_page.count("<h1") == 1)
 check("and a meta description", 'name="description"' in _legal_page)
 check("headings are h1 then h2, with no level skipped",
       "<h3" not in _legal_page)
-check("there is a skip link for keyboard users", 'class="skip"' in _legal_page)
+check("there is a skip link for keyboard users", 'class="skip-link"' in _legal_page)
 
 # =========================================================================
 print("\n== a seller's shop gets its own legal pages, in its own name ==")

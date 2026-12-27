@@ -508,7 +508,7 @@ def refund_doc() -> list[tuple[str, list[str]]]:
             "reason needed. Cancel yourself, in the app, any time.",
             "The Repeat Customer Audit has its own refund terms, further down this page.")),
         ("How to cancel", _p(
-            "Open Settings and choose to cancel your plan. It takes the same "
+            "Open Account and choose to cancel your plan. It takes the same "
             "number of steps as subscribing did. You will not be asked to "
             "telephone anyone or to explain yourself.",
             "You keep access until the end of the 30 days you already paid for. "

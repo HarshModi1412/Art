@@ -9,6 +9,7 @@ os.environ.pop("LAUNCH_MODE", None)
 for k in ("SUPABASE_URL", "SUPABASE_KEY", "SUPABASE_SERVICE_KEY", "SUPABASE_SERVICE_ROLE_KEY"):
     os.environ.pop(k, None)
 sys.path.insert(0, os.getcwd())
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 from backend import main

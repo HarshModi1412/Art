@@ -148,7 +148,7 @@ def admin_reset_link(email: str, base_url: str) -> dict:
 
 def reset_seller(email: str, token: str, password: str) -> dict:
     email = (email or "").strip().lower()
-    if len(password or "") < 6:
+    if len(password or "") < 8:
         raise ResetError("Use a password of at least 8 characters.")
     _claim(email, SELLER_KEY, token)
     auth.set_password(email, password)
@@ -192,7 +192,7 @@ def reset_shopper(seller: str, token: str, password: str) -> dict:
     from backend.core import storefront
 
     seller = (seller or "").strip().lower()
-    if len(password or "") < 6:
+    if len(password or "") < 8:
         raise ResetError("Use a password of at least 8 characters.")
     entry = _claim(seller, SHOPPER_KEY, token)
     cid = entry.get("customer_id")

@@ -18,6 +18,7 @@ import time
 
 os.environ.setdefault("AUTOPLAN_SCHEDULER", "off")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 
 from fastapi.testclient import TestClient  # noqa: E402
 

@@ -84,19 +84,26 @@ def audit_card() -> str:
             f'<p class="small"><a href="/sample-audit">Read the whole sample audit</a></p></figure>')
 
 
+def _height(key: str) -> int:
+    """The real height, read from the PNG header, so the page never jumps."""
+    with open(os.path.join(_SHOTS, key + ".png"), "rb") as fh:
+        return int.from_bytes(fh.read(24)[20:24], "big")
+
+
 def shots() -> list[tuple[str, str, str]]:
     """(file, title, what it shows) for the screens that exist on disk."""
-    want = [("home", "Today", "The short list of jobs the app opens with."),
-            ("sales", "Sales", "What sold, which days are busy and what changed."),
-            ("customers", "Customers", "Who buys often, and who has stopped."),
-            ("stock", "Stock", "What is running low and what to order again.")]
+    want = [("home", "Today", "The home screen: what to do today, and the sales it was worked out from."),
+            ("sales", "Sales", "What sold, what changed since last month and what to do about it."),
+            ("customers", "Messages to past customers",
+             "Pick who to write to and the offer. You see every message before it is sent."),
+            ("products", "Kinds of product", "Which kinds of product bring in the money, and which do not.")]
     return [w for w in want if os.path.exists(os.path.join(_SHOTS, w[0] + ".png"))]
 
 
 def practice_card() -> str:
     f = figures()
     s = shots()
-    img = (f'<a href="/practice-shop"><img src="/static/practice/{s[0][0]}.png" width="1280" height="800" '
+    img = (f'<a href="/practice-shop"><img src="/static/practice/{s[0][0]}.png" width="1280" height="{_height(s[0][0])}" '
            f'loading="lazy" alt="The app open on the practice shop: {esc(s[0][2])}" /></a>') if s else ""
     return (f'<figure class="shot">{img}<figcaption>The app on its practice shop: {f["days"]} days of '
             f'demo sales, {f["orders"]} orders from {f["customers"]} customers. '
@@ -166,7 +173,7 @@ def practice_shop_body(home: str) -> str:
     f = figures()
     figs = "".join(
         f'<h2 id="{k}">{esc(t)}</h2><p>{esc(what)}</p><figure class="shot">'
-        f'<a href="/static/practice/{k}.png"><img src="/static/practice/{k}.png" width="1280" height="800" loading="lazy" '
+        f'<a href="/static/practice/{k}.png"><img src="/static/practice/{k}.png" width="1280" height="{_height(k)}" loading="lazy" '
         f'alt="{esc(t)} screen of the practice shop. {esc(what)}" /></a></figure>'
         for k, t, what in shots())
     return f"""<h1>The practice shop</h1>
@@ -175,6 +182,8 @@ def practice_shop_body(home: str) -> str:
 the real app. The shop is not.</p>
 <p>Every account can load the same practice shop with one button, so you can try each screen before you
 upload any orders of your own.</p>
+<p>The app counts someone as slipping away by how often they usually order. The sample audit uses a fixed
+{QUIET_DAYS} days, so its number is different.</p>
 {figs}
 <h2 id="try-it">Try it yourself</h2>
 <p>Start the free trial, then choose the sample shop when the app asks for your sales.</p>

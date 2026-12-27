@@ -35,6 +35,7 @@ import time
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 
 os.environ.setdefault("LAUNCH_MODE", "true")
 

@@ -149,7 +149,7 @@ def register(email: str, password: str, plan: str = "free") -> None:
     password_clean = (password or "").strip()
     if "@" not in email_clean or "." not in email_clean.split("@")[-1]:
         raise ValueError("Please enter a valid email address")
-    if len(password_clean) < 6:
+    if len(password_clean) < 8:
         raise ValueError("Use a password of at least 8 characters")
     if plan not in ("free", "pro", "promax"):
         plan = "free"

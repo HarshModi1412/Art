@@ -136,18 +136,15 @@ with sync_playwright() as pw:
 
     # Large text (18.66px bold or 24px) needs 3:1; everything else 4.5:1.
     for sel, label in [
-        (".nav-links a.btn-primary", "the main call to action in the nav"),
-        (".hero-ctas .btn-primary", "the hero's primary button"),
-        (".hero-ctas .btn-ghost", "the hero's secondary button"),
+        (".site-bar a.btn-primary", "the main call to action in the nav"),
+        (".hero .btn-primary", "the hero's primary button"),
+        (".hero .btn-ghost", "the hero's secondary button"),
         ("h1", "the headline"),
         (".hero p.lead", "the lead paragraph"),
-        (".hero-note", "the small print under the buttons"),
-        (".eyebrow", "the eyebrow label"),
-        (".miss-card p", "the body text in the opportunity cards"),
-        (".ticket p", "the body text on the dark example cards"),
-        (".ticket .t-tag", "the tag on the dark cards"),
-        (".foot a", "the footer links"),
-        (".stack-note", "the footnote under the price table"),
+        (".hero .say", "the small print under the buttons"),
+        (".sheet td", "the rows of the sample audit"),
+        ("footer a", "the footer links"),
+        (".plans + .small", "the note under the plans"),
     ]:
         r = page.evaluate(f"window.__contrast({sel!r})")
         if r is None:
@@ -179,11 +176,10 @@ with sync_playwright() as pw:
                        + " right=" + Math.round(r.right));
             }
           });
-          const hero = document.querySelector(".hero");
-          const cs = getComputedStyle(hero);
+          const box = document.querySelector("h1").getBoundingClientRect();
           return { scrollW: doc.scrollWidth, clientW: doc.clientWidth,
                    over: bad.slice(0, 5),
-                   padL: parseFloat(cs.paddingLeft), padR: parseFloat(cs.paddingRight) };
+                   padL: box.left, padR: doc.clientWidth - box.right };
         }""")
         check(f"on {name} ({width}px) the page does not scroll sideways",
               res["scrollW"] <= res["clientW"] + 1,
@@ -206,7 +202,7 @@ with sync_playwright() as pw:
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) return;              // hidden
         if (el.classList.contains("skip-link")) return;           // only on focus
-        if (el.closest("nav.nav")) return;                        // a text nav row
+        if (el.matches("p a, li a, td a, figcaption a")) return;  // a link inside a sentence
         if (r.height < 40) {
           bad.push((el.textContent || el.getAttribute("aria-label") || el.tagName)
                    .trim().slice(0, 30) + " h=" + Math.round(r.height));
@@ -217,8 +213,8 @@ with sync_playwright() as pw:
     # WCAG 2.2 SC 2.5.8 asks for 24px and the platform guidance for 44px. 40 is
     # the line drawn here because it is what a real finger needs once padding and
     # line-height are counted. The skip link is excluded (it exists only while
-    # focused, where it is reached by keyboard, not by thumb) and so is the
-    # desktop nav row, which collapses on a phone.
+    # focused, where it is reached by keyboard, not by thumb) and so is a link
+    # inside a sentence, which WCAG excludes too.
     check("every tappable thing is big enough for a thumb", not small, small[:6])
 
     first = page.evaluate("""() => {

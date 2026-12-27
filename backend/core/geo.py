@@ -1641,7 +1641,7 @@ _CSS = site.CSS + """
 .doc .plan ul { padding: 0; margin: 16px 0 22px; }
 .doc .plan li { margin: 0; }
 .doc table { margin: 0 0 12px; }
-.doc th { font-weight: 600; font-size: 15px; }
+.doc th { font-weight: 600; font-size: 15px; text-align: left; vertical-align: top; }
 .answer { border-left: 4px solid var(--accent); background: var(--tint); padding: 16px 18px; margin: 0 0 24px !important; font-size: 18px; }
 .answer p { margin: 0; }
 .crumbs { font-size: 15px; color: var(--ink-soft); margin: 0 0 10px !important; }

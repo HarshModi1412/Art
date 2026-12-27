@@ -18,6 +18,7 @@ which is why they are guarded here rather than trusted to stay fixed.
 Run: python3 scripts/test_gate1_and_ux.py
 """
 import os
+import re
 import pathlib
 import sys
 
@@ -53,7 +54,6 @@ JS = pathlib.Path("Smart CafeX/smart.js").read_text(encoding="utf-8")
 CSS = pathlib.Path("Smart CafeX/smart.css").read_text(encoding="utf-8")
 # Theme tokens live in ios.css (loaded after smart.css); component rules stay in smart.css.
 TOKENS = pathlib.Path("Smart CafeX/ios.css").read_text(encoding="utf-8")
-LANDING = pathlib.Path("backend/static/landing.html").read_text(encoding="utf-8")
 
 # =========================================================================
 print("\n== GATE 1 #1: a NaN is a missing number, not a 500 ==")
@@ -533,20 +533,20 @@ check("and one engine still just asks for a yes", "if (opts.length === 1)" in JS
 # =========================================================================
 print("\n== the landing page says what it is for ==")
 # =========================================================================
-check("the promise is the big-brand team, run by one person",
-      "the way a big brand runs theirs" in LANDING)
-check("and it names the three pillars, not just analytics",
-      "One Tap Manager is that team" in LANDING)
-check("there is a section on what NOT having it costs", 'id="opportunity"' in LANDING)
-check("with money attached", "miss-worth" in LANDING and "₹1.2 lakh" in LANDING)
-check("and the arithmetic shown, so a seller can check it",
-      "at ₹900 a\n          sale and two sales a day" in LANDING
-      or "two sales a day" in LANDING)
-check("every illustrative figure is labelled as illustrative",
-      "not results from a customer" in LANDING and "tickets-label" in LANDING)
-check("the hero example cards are labelled too", "EXAMPLE · STOCK" in LANDING)
-check("the AI that is genuinely new is on the page at all",
-      "works out what your brand looks like" in LANDING)
+LANDING = c.get("/in").text
+_say = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(
+    r"<!--.*?-->|<style.*?</style>|<script.*?</script>", "", LANDING, flags=re.S)))
+check("/in opens with the audit, for Shopify stores",
+      "We find the customers who stopped buying from your Shopify store" in _say)
+check("with its price, time and what we need", all(
+    t in _say for t in ("₹4,999", "5 working days", "No logins")))
+check("and the refund in full: the 7 days, the 30 days and the amount",
+      "within 7 days" in _say and "30 days" in _say and "full refund" in _say)
+check("the audit comes before the app", LANDING.index('id="audit"') < LANDING.index('id="app"'))
+check("the example is labelled as demo data", "Demo data" in _say)
+check("no promise of a team, a saved day or a family dinner",
+      not re.search(r"big brand|team of|14 hour|before tea|dinner|by hand|made up", _say, re.I))
+check("Odoo is not on the India page", "odoo" not in _say.lower())
 for word in ("RFM", "EOQ", "reorder point", "GSTR-1", "chart of accounts",
              "double-entry", "SKUs", "data model", "lifetime value"):
     check(f"'{word}' is gone — a first-time seller does not know it", word not in LANDING)

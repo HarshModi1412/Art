@@ -6855,47 +6855,24 @@ _FAVICON = (
     '</svg>')
 
 
-# The social card. Drawn as SVG rather than shipped as a photograph, for three
-# reasons that all matter here: there is no image to licence and no photograph of
-# a person who did not agree to appear in it; it is under 3KB, so the card renders
-# before a slow phone has finished the page; and it shows the product's actual
-# output rather than a stock desk with a laptop on it, which is what a seller
-# needs to see to know what this is. 1200x630 is the size every platform crops
-# from, so nothing important goes near the edges.
+# The picture shown when a link is shared. Words only: the page's own promise,
+# with no figures on it, because a card travels without the page that would
+# explain them. 1200x630 is the size every platform crops from.
+_OG_LINES = ("See who stopped buying,", "what to reorder and", "what to post this week.")
+_OG_SUB = "For small online shops. Works from the orders you already have."
 _OG_IMAGE = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" '
-    'role="img" aria-label="One Tap Manager: three cards telling a seller what to do today">'
-    '<rect width="1200" height="630" fill="#F7F5EF"/>'
-    '<rect x="0" y="0" width="1200" height="8" fill="#1E3A8A"/>'
+    'role="img" aria-label="One Tap Manager: ' + " ".join(_OG_LINES) + '">'
+    '<rect width="1200" height="630" fill="#ffffff"/>'
+    '<rect width="24" height="630" fill="#1E3A8A"/>'
     '<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif">'
-    '<rect x="72" y="66" width="46" height="46" rx="11" fill="#1E3A8A"/>'
-    '<text x="82" y="97" font-size="19" font-weight="700" fill="#ffffff">1T</text>'
-    '<text x="132" y="98" font-size="25" font-weight="700" fill="#101828">One Tap Manager</text>'
-    '<text x="72" y="184" font-size="52" font-weight="800" fill="#101828">Run your shop the way a</text>'
-    '<text x="72" y="244" font-size="52" font-weight="800" fill="#101828">big brand runs theirs.</text>'
-    '<text x="72" y="300" font-size="24" fill="#475467">It reads your sales and tells you the three things</text>'
-    '<text x="72" y="334" font-size="24" fill="#475467">worth doing this morning.</text>'
-    # Three cards, the same three the hero shows, so the card and the page agree.
-    '<g>'
-    '<rect x="72" y="396" width="330" height="150" rx="12" fill="#111827"/>'
-    '<text x="96" y="428" font-size="13" font-weight="700" fill="#F5A623" letter-spacing="1.4">STOCK</text>'
-    '<text x="96" y="462" font-size="20" font-weight="700" fill="#E5E7EB">4 things are about</text>'
-    '<text x="96" y="488" font-size="20" font-weight="700" fill="#E5E7EB">to run out</text>'
-    '<text x="96" y="521" font-size="14" fill="#34D399">order form already written</text>'
-    '</g><g>'
-    '<rect x="432" y="396" width="330" height="150" rx="12" fill="#111827"/>'
-    '<text x="456" y="428" font-size="13" font-weight="700" fill="#F5A623" letter-spacing="1.4">CUSTOMERS</text>'
-    '<text x="456" y="462" font-size="20" font-weight="700" fill="#E5E7EB">38 buyers have not</text>'
-    '<text x="456" y="488" font-size="20" font-weight="700" fill="#E5E7EB">come back</text>'
-    '<text x="456" y="521" font-size="14" fill="#34D399">the message is written</text>'
-    '</g><g>'
-    '<rect x="792" y="396" width="330" height="150" rx="12" fill="#111827"/>'
-    '<text x="816" y="428" font-size="13" font-weight="700" fill="#F5A623" letter-spacing="1.4">REVIEWS</text>'
-    '<text x="816" y="462" font-size="20" font-weight="700" fill="#E5E7EB">Sizing runs small is</text>'
-    '<text x="816" y="488" font-size="20" font-weight="700" fill="#E5E7EB">your top complaint</text>'
-    '<text x="816" y="521" font-size="14" fill="#34D399">3 pages to edit</text>'
-    '</g>'
-    '<text x="72" y="590" font-size="15" fill="#6b7280">Worked examples. Not customer results.</text>'
+    '<rect x="88" y="80" width="56" height="56" rx="6" fill="#1E3A8A"/>'
+    '<text x="101" y="117" font-size="25" font-weight="700" fill="#ffffff">1T</text>'
+    '<text x="164" y="119" font-size="32" font-weight="700" fill="#1b1d22">One Tap Manager</text>'
+    + "".join(f'<text x="88" y="{262 + i * 84}" font-size="72" font-weight="700" fill="#1b1d22">{t}</text>'
+              for i, t in enumerate(_OG_LINES))
+    + f'<text x="88" y="522" font-size="29" fill="#50555f">{_OG_SUB}</text>'
+    '<text x="88" y="566" font-size="29" fill="#1E3A8A">onetapmanager.com</text>'
     '</g></svg>')
 
 
@@ -6913,38 +6890,18 @@ def _og_png() -> bytes:
     from PIL import Image, ImageDraw
     from backend.core import ailabel
     W, H = 1200, 630
-    im = Image.new("RGB", (W, H), (247, 245, 239))
+    im = Image.new("RGB", (W, H), (255, 255, 255))
     d = ImageDraw.Draw(im)
     f = ailabel._font           # same font resolution, so no new font dependency
-
-    d.rectangle([0, 0, W, 8], fill=(30, 58, 138))
-    d.rounded_rectangle([72, 66, 118, 112], radius=11, fill=(30, 58, 138))
-    d.text((83, 79), "1T", font=f(19), fill=(255, 255, 255))
-    d.text((132, 78), "One Tap Manager", font=f(25), fill=(16, 24, 40))
-
-    d.text((72, 140), "Run your shop the way a", font=f(50), fill=(16, 24, 40))
-    d.text((72, 200), "big brand runs theirs.", font=f(50), fill=(16, 24, 40))
-    d.text((72, 278), "It reads your sales and tells you the three things",
-           font=f(23), fill=(71, 84, 103))
-    d.text((72, 312), "worth doing this morning.", font=f(23), fill=(71, 84, 103))
-
-    cards = [
-        ("STOCK", "4 things are about", "to run out", "order form already written"),
-        ("CUSTOMERS", "38 buyers have not", "come back", "the message is written"),
-        ("REVIEWS", "Sizing runs small is", "your top complaint", "3 pages to edit"),
-    ]
-    for i, (tag, l1, l2, metric) in enumerate(cards):
-        x = 72 + i * 360
-        d.rounded_rectangle([x, 396, x + 330, 546], radius=12, fill=(17, 24, 39))
-        d.text((x + 24, 416), tag, font=f(13), fill=(245, 166, 35))
-        d.text((x + 24, 444), l1, font=f(19), fill=(229, 231, 235))
-        d.text((x + 24, 470), l2, font=f(19), fill=(229, 231, 235))
-        d.text((x + 24, 508), metric, font=f(14), fill=(52, 211, 153))
-
-    # Said on the card itself, not only on the page, because the card is what
-    # gets forwarded and the page is what does not.
-    d.text((72, 574), "Worked examples. Not customer results.",
-           font=f(15), fill=(107, 114, 128))
+    blue, ink, soft = (30, 58, 138), (27, 29, 34), (80, 85, 95)
+    d.rectangle([0, 0, 24, H], fill=blue)
+    d.rounded_rectangle([88, 80, 144, 136], radius=6, fill=blue)
+    d.text((116, 108), "1T", font=f(26), fill=(255, 255, 255), anchor="mm")
+    d.text((164, 108), "One Tap Manager", font=f(32), fill=ink, anchor="lm")
+    for i, line in enumerate(_OG_LINES):
+        d.text((88, 200 + i * 84), line, font=f(70), fill=ink)
+    d.text((88, 494), _OG_SUB, font=f(29), fill=soft)
+    d.text((88, 540), "onetapmanager.com", font=f(29), fill=blue)
 
     buf = io.BytesIO()
     im.save(buf, format="PNG", optimize=True)

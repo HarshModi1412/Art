@@ -61,12 +61,16 @@ for path in geo.paths():
     check(f"{path} has exactly one h1", h.count("<h1") == 1)
     check(f"{path} has a canonical tag", 'rel="canonical"' in h)
     check(f"{path} is indexable", 'content="index, follow' in h)
-    check(f"{path} shows a last-updated date", f'<time datetime="{geo.UPDATED}">' in h)
+    # The two index pages list links; the two proof pages show demo data. Neither
+    # is a dated answer to a question, so they carry no FAQ and no date line.
+    index_page, proof_page = path in ("/guides", "/features"), path in ("/sample-audit", "/practice-shop")
+    if not (index_page or proof_page):
+        check(f"{path} shows a last-updated date", f'<time datetime="{geo.UPDATED}">' in h)
     title = re.search(r"<title>(.*?)</title>", h, re.S).group(1)
     check(f"{path} title fits a search result", len(title.split(" | ")[0]) <= 70, title)
     check(f"{path} has a description",
           re.search(r'<meta name="description" content="[^"]{60,}"', h) is not None)
-    check(f"{path} opens with a direct answer", '<div class="answer">' in h)
+    check(f"{path} opens with a direct answer", index_page or 'class="answer"' in h)
     check(f"{path} has no em dash", EM not in h, h[max(0, h.find(EM) - 60):h.find(EM) + 20])
     check(f"{path} loads no script but its schema",
           len(re.findall(r"<script(?! type=\"application/ld\+json\")", h)) == 0)
@@ -79,7 +83,10 @@ for path in geo.paths():
         graph, types = [], set()
         check(f"{path} schema parses", False, e)
     check(f"{path} schema names the organisation", "Organization" in types)
-    if path != "/guides":
+    if proof_page:
+        check(f"{path} says it is demo data at the top",
+              "demo data" in h.split("<h1", 1)[1][:700].lower())
+    if not (index_page or proof_page):
         check(f"{path} schema has WebPage, breadcrumbs and FAQ",
               {"WebPage", "BreadcrumbList", "FAQPage"} <= types, types)
         faq = next((g for g in graph if g["@type"] == "FAQPage"), {"mainEntity": []})
@@ -159,6 +166,7 @@ print("\n== Hindi page and hreflang ==")
 hi = c.get("/hi").text
 check("/hi is Hindi", '<html lang="hi-IN">' in hi)
 main._LANDING_CACHE.clear()
+c.cookies.clear()
 land = c.get("/").text
 land_in = c.get("/in").text
 for code, path in geo.HREFLANG:
@@ -166,13 +174,13 @@ for code, path in geo.HREFLANG:
     check(f"/hi carries hreflang {code}", f'hreflang="{code}"' in hi)
     check(f"/ carries hreflang {code} -> {path}", tag in land, tag)
     check(f"/in carries hreflang {code} -> {path}", tag in land_in, tag)
-check("/ is the US page", '<html lang="en-US">' in land and "$12.99" in land and "₹" not in land.split("regionNote")[0])
+check("/ is the US page", '<html lang="en-US">' in land and "$12.99" in land and "₹700" not in land and "₹1,299" not in land)
 check("/in is the India page", '<html lang="en-IN">' in land_in and "₹1,299" in land_in)
 check("/in is its own canonical", '<link rel="canonical" href="http://testserver/in" />' in land_in)
 check("/ is its own canonical", '<link rel="canonical" href="http://testserver/" />' in land)
-check("the US home links the India home", 'href="/in"' in land)
+check("the US home links the India home", 'href="/in?region=in"' in land)
 check("the India home links the Hindi page", 'href="/hi"' in land_in)
-check("the India home links back to the US home", 'href="/" hreflang="en-US"' in land_in)
+check("the India home links back to the US home", 'href="/?region=us" hreflang="en-US"' in land_in)
 check("the sitemap lists /in", "/in</loc>" in c.get("/sitemap.xml").text)
 check("only /hi carries hreflang among the guides",
       all('hreflang="hi-IN"' not in c.get(p).text for p in geo.paths() if p != "/hi"))
@@ -213,6 +221,7 @@ check("claims no profiles while none are set", "Official profiles" not in r.text
 print("\n== sameAs from BRAND_PROFILES ==")
 check("empty by default", geo.profiles() == [])
 main._LANDING_CACHE.clear()
+c.cookies.clear()
 land = c.get("/").text
 org = ld_blocks(land)[0]["@graph"][0]
 check("landing schema still parses with an empty list", org.get("sameAs") == [])
@@ -230,6 +239,7 @@ os.environ.pop("BRAND_PROFILES")
 main._LANDING_CACHE.clear()
 
 print("\n== landing links the guides ==")
+c.cookies.clear()            # /in is remembered, and / would follow it
 land = c.get("/").text + c.get("/in").text
 check("the two home pages link every guide between them",
       all(f'href="{p}"' in land for p in geo.paths()))

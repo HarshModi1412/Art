@@ -22,6 +22,7 @@ TMP = tempfile.mkdtemp(prefix="cafex_e2e_")
 os.environ["CAFEX_DATA_DIR"] = TMP
 os.environ.setdefault("LAUNCH_MODE", "true")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 
 from fastapi.testclient import TestClient
 from backend.main import app

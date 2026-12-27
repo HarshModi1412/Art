@@ -188,6 +188,8 @@ def tools_table() -> str:
 # ---------------------------------------------------------------------------
 # styles
 # ---------------------------------------------------------------------------
+# System fonts only. No page asks a font CDN for anything, so no visitor's address
+# is sent to a third party and nothing waits on one. Do not add one.
 CSS = """
 :root { --paper: #ffffff; --tint: #f4f3ef; --ink: #1b1d22; --ink-soft: #50555f; --line: #d9d8d2;
   --accent: #1E3A8A; --accent-ink: #162c69; --fill: #1E3A8A; --good: #1d6b43; }
@@ -234,7 +236,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .menu { display: none; position: relative; }
 .menu summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; font-weight: 600; font-size: 15px; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu nav { position: absolute; right: 0; top: 52px; width: min(300px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; box-shadow: 0 10px 24px rgba(0,0,0,.16); }
+.menu nav { position: absolute; right: 0; top: 52px; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; box-shadow: 0 10px 24px rgba(0,0,0,.16); }
 .menu nav a { display: flex; align-items: center; min-height: 46px; padding: 6px 18px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .menu nav a:hover { background: var(--tint); }
 .menu nav a[aria-current] { font-weight: 700; }
@@ -324,7 +326,7 @@ def header(region: str = "us", here: str = "", lang: str = "en", main_id: str = 
     mail = f'<a href="{esc(mailto())}">{esc(contact_email())}</a>'
     insta = f'<a class="insta" href="{INSTAGRAM_URL}" rel="me noopener" target="_blank">Instagram {INSTAGRAM_HANDLE}</a>'
     reg = region_links(region, here)
-    return f"""<a class="skip-link skip" href="#{main_id}">{esc(skip)}</a>
+    return f"""<a class="skip-link" href="#{main_id}">{esc(skip)}</a>
 <header class="site-head">
 <div class="site-util"><div class="wrap">{mail}{insta}<nav class="region" aria-label="Country and currency">{reg}</nav></div></div>
 </header>
