@@ -32,6 +32,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 
 from fastapi.testclient import TestClient  # noqa: E402
 from backend.main import app  # noqa: E402
@@ -265,7 +266,7 @@ for name, page in (("landing", LANDING), ("app shell", SMART_HTML),
 check("the landing page uses a system stack instead",
       "-apple-system" in LANDING and "BlinkMacSystemFont" in LANDING)
 check("and says why, so nobody re-adds the CDN later",
-      "a font CDN" in (ROOT / "backend/core/public_site.py").read_text(encoding="utf-8"))
+      "System stacks, on purpose" in LANDING and "reaches a font CDN" in LANDING)
 _legal_page = legal_html.page("terms")
 check("the legal pages themselves load nothing external",
       "googleapis" not in _legal_page

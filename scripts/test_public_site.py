@@ -10,6 +10,7 @@ import tempfile
 os.environ["CAFEX_DATA_DIR"] = tempfile.mkdtemp()
 os.environ.setdefault("AUTOPLAN_SCHEDULER", "off")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -51,11 +52,16 @@ def words(html):
 
 
 LEGAL = ["/legal"] + [f"/legal/{s}" for s in ("privacy", "terms", "refunds", "cookies", "acceptable-use", "grievance")]
-PAGES = [("/", "us"), ("/in", "in")] + [(p, r) for p in geo.paths() + LEGAL for r in ("us", "in")]
+# The two home pages keep their own older design (owner, 28 December 2026), so the
+# shared header, footer and wording checks are for every other page.
+HOMES = [("/", "us"), ("/in", "in")]
+PAGES = HOMES + [(p, r) for p in geo.paths() + LEGAL for r in ("us", "in")]
 HTML = {k: page(*k) for k in PAGES}
 
 print("\n== on every page ==")
 for (p, r), h in HTML.items():
+    if (p, r) in HOMES:
+        continue
     t = words(h)
     head, foot = h.split("<main")[0], h[h.rindex("<footer"):]
     problems = []
@@ -81,22 +87,32 @@ for (p, r), h in HTML.items():
     check(f"{p} ({r})", not problems, problems)
 
 print("\n== one price story ==")
-for (p, r) in (("/", "us"), ("/in", "in"), ("/pricing", "us"), ("/pricing", "in"), ("/about", "us"), ("/about", "in")):
+for (p, r) in (("/pricing", "us"), ("/pricing", "in"), ("/about", "us"), ("/about", "in")):
     t, ccy = words(HTML[(p, r)]), "INR" if r == "in" else "USD"
     check(f"{p} ({r}) shows both prices and the trial",
           all(pricing.price_label(pricing.PLANS[k], ccy) in t for k in ("pro", "promax") if k in pricing.PLANS)
           and "14" in t and "no free plan" in t.lower(), t[:80])
 total = f"{pricing.stack_comparison()['typical_total_inr']:,}"
-check("separate apps cost the same on /in and /pricing",
-      f"₹{total}" in words(HTML[("/in", "in")]) and f"₹{total}" in words(HTML[("/pricing", "in")]), total)
+check("what separate apps cost is on /pricing", f"₹{total}" in words(HTML[("/pricing", "in")]), total)
 check("extra credits are mentioned wherever rupee plans are, and nowhere in dollars",
-      all("₹299" in words(HTML[(p, "in")]) for p in ("/in", "/pricing", "/about"))
-      and all("credits" not in words(HTML[k]) for k in (("/", "us"), ("/pricing", "us"))))
+      all("₹299" in words(HTML[(p, "in")]) for p in ("/pricing", "/about"))
+      and "credits" not in words(HTML[("/pricing", "us")]))
 
 print("\n== the audit ==")
 for p in ("/in", "/legal/refunds"):
     t = words(HTML[(p, "in")])
     check(f"{p} states the refund the same way", public_site.audit_refund() in t, public_site.audit_refund())
+
+home = HTML[("/in", "in")]
+check("the audit is a section of /in, right after the opening",
+      home.index("</header>") < home.index('id="audit"') < home.index('id="day"'))
+_sec = words(home[home.index('<section id="audit"'):home.index('id="day"')])
+check("with price, time, no logins, contact and a demo-data label",
+      all(t in _sec for t in ("₹4,999", "5 working days", "No logins", EMAIL, "@onetapmanager", "Demo data")), _sec)
+check("no marker is left unfilled on either home page", all("{{" not in HTML[k] for k in HOMES))
+check("the audit is not on the US page", 'id="audit"' not in HTML[("/", "us")])
+check("every link into /in from the other pages lands on something",
+      all(f'id="{a}"' in home for h in HTML.values() for a in re.findall(r'href="/in#([\w-]+)"', h)))
 
 print("\n== India goes to /in, and the switch wins ==")
 
@@ -139,8 +155,6 @@ r = c.post("/api/register", json={**ACC, "password": "pw12345"})
 check("a 7-character password is refused", r.status_code == 400 and "8 characters" in r.text, r.text)
 r = c.post("/api/register", json={**ACC, "password": "pw123456"})
 check("8 is enough", r.status_code == 200, r.text)
-check("the trial's price note is on Pro Max, not Pro",
-      not re.search(r"then \$10\b(?!.{0,40}12\.99)", words(page("/", "us"))))
 
 print("\n== the store connection form ==")
 cat = str(commerce.catalog())

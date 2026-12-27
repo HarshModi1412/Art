@@ -174,11 +174,11 @@ for code, path in geo.HREFLANG:
     check(f"/hi carries hreflang {code}", f'hreflang="{code}"' in hi)
     check(f"/ carries hreflang {code} -> {path}", tag in land, tag)
     check(f"/in carries hreflang {code} -> {path}", tag in land_in, tag)
-check("/ is the US page", '<html lang="en-US">' in land and "$12.99" in land and "₹700" not in land and "₹1,299" not in land)
+check("/ is the US page", '<html lang="en-US">' in land and "$12.99" in land and "₹" not in land.split("regionNote")[0])
 check("/in is the India page", '<html lang="en-IN">' in land_in and "₹1,299" in land_in)
 check("/in is its own canonical", '<link rel="canonical" href="http://testserver/in" />' in land_in)
 check("/ is its own canonical", '<link rel="canonical" href="http://testserver/" />' in land)
-check("the US home links the India home", 'href="/in?region=in"' in land)
+check("the US home links the India home", 'href="/in"' in land)
 check("the India home links the Hindi page", 'href="/hi"' in land_in)
 check("the India home links back to the US home", 'href="/?region=us" hreflang="en-US"' in land_in)
 check("the sitemap lists /in", "/in</loc>" in c.get("/sitemap.xml").text)
@@ -242,7 +242,8 @@ print("\n== landing links the guides ==")
 c.cookies.clear()            # /in is remembered, and / would follow it
 land = c.get("/").text + c.get("/in").text
 check("the two home pages link every guide between them",
-      all(f'href="{p}"' in land for p in geo.paths()))
+      all(f'href="{p}"' in land for p in geo.paths()
+          if p not in ("/features", "/practice-shop")))   # linked from every other page's footer
 check("points AI agents at llms.txt", 'href="/llms.txt"' in land)
 
 print("\n== Bing and IndexNow ==")

@@ -309,7 +309,7 @@ def region_links(region: str, here: str = "") -> str:
 def _nav(region: str, lang: str) -> list[tuple[str, str, str]]:
     t = (lambda s: _HI.get(s, s)) if lang == "hi" else (lambda s: s)
     items = [("/in#audit", t("The audit"), "")] if region == "in" else []
-    items += [("/in#app", t("The app"), "")] if region == "in" else []
+    items += [("/in#offer", t("The app"), "")] if region == "in" else []
     items += [("/features", t("Features"), ""), ("/pricing", t("Pricing"), ""),
               ("/guides", t("Guides"), "")]
     items += ([("/in", "English", ' lang="en"')] if lang == "hi"
@@ -448,5 +448,9 @@ def fill_home(page: str, region: str) -> str:
 
     def one(m):
         return vals[m.group(1)]()
+    if not signups_open():
+        # The page keeps its own sign-up form. While sign-ups are closed the form
+        # could only fail, so its panel is swapped for the message.
+        page = re.sub(r"<!--SIGNUP-->.*?<!--/SIGNUP-->", lambda _: "{{SIGNUP}}", page, flags=re.S)
     out = re.sub(r"\{\{([A-Z_]+)\}\}", one, page)
     return out.replace("<!--FAQ_SCHEMA-->", faq_schema(out))

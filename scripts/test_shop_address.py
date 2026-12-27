@@ -87,7 +87,7 @@ oc = re.search(r'rel="canonical" href="([^"]+)"', old.text).group(1)
 check("and it points search engines at the short address", oc.endswith(f"/{HANDLE}") and "/s/" not in oc, oc)
 
 print("\n== the app's own pages are never taken over ==")
-check("/ is still the landing page", "See who stopped buying" in c.get("/").text)
+check("/ is still the landing page", "run your shop the way a big brand" in c.get("/").text.lower())
 check("/legal is still the platform legal hub", c.get("/legal").status_code == 200 and brand not in c.get("/legal").text)
 check("/healthz untouched", c.get("/healthz").json().get("ok") is True)
 check("unknown word 404s rather than erroring", c.get("/wp-admin").status_code == 404)

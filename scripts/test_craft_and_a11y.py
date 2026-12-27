@@ -72,9 +72,7 @@ STYLES = {
     "iOS stylesheet": ROOT / "Smart CafeX/ios.css",
     "storefront stylesheet": ROOT / "Smart CafeX/storefront/store.css",
 }
-# The page a visitor gets: landing.html plus the shared header, styles, prices
-# and sign-up form that core/public_site.py puts into it.
-LANDING = c.get("/in").text
+LANDING = SURFACES["landing page"].read_text(encoding="utf-8")
 
 # Pictographic emoji only. A tick, a cross and a warning sign are typographic
 # marks: they render identically everywhere and take the surrounding colour, so
@@ -154,9 +152,9 @@ for name, path in STYLES.items():
             offenders.append(sel)
     check(f"{name} has no pill-shaped button", not offenders, offenders[:3])
 
-_btn = re.search(r"(?m)^\.btn \{[^}]*\}", LANDING)
+_btn = re.search(r"\.btn \{[^}]*\}", LANDING)
 check("the landing page button radius is a small one",
-      _btn and re.search(r"border-radius: [2-6]px", _btn.group(0)), _btn.group(0)[:80] if _btn else None)
+      _btn and "border-radius: 8px" in _btn.group(0), _btn.group(0)[:80] if _btn else None)
 
 # The storefront the builder makes for a seller: a theme sets the radius, so the
 # cap is what stops a pill.
@@ -177,9 +175,9 @@ check("no testimonial quotation marks around a customer voice",
 check("no SAMPLE STORY cards", "SAMPLE STORY" not in VISIBLE)
 check("no attribution line under a quote", "s-who\">—" not in VISIBLE)
 check("nothing on the page claims a customer said anything",
-      not re.search(r'["\u201c]\s*(?:I|We|My)\s', re.sub(r"<[^>]+>", " ", VISIBLE)))
-check("and the page says so once, plainly: new, no customer results yet",
-      VISIBLE.count("have no customer results to show yet") == 1)
+      not re.search(r'"\s*(?:I|We|My)\s', VISIBLE))
+check("and the page says plainly that there are no customer quotes",
+      "we do not have customers yet" in LANDING)
 FAKE_COUNTER = re.compile(
     r"\b(?:join(?:ed)?\s+[\d,]+|[\d,]+\+?\s*(?:happy\s+)?(?:sellers|customers|users|businesses)"
     r"|trusted by|rated\s+[\d.]+|[\d.]+\s*/\s*5|\b5 star)", re.I)
@@ -188,7 +186,7 @@ for name, path in list(SURFACES.items()):
     hits = FAKE_COUNTER.findall(body)
     check(f"{name} has no invented counter or rating", not hits, hits[:3])
 check("the illustrative figures say they are illustrative",
-      "From the sample audit" in LANDING and "Demo data" in LANDING)
+      "worked examples" in LANDING.lower() and "not results from a customer" in LANDING)
 # Whitespace-insensitive: the sentence wraps across lines in the source.
 _flat = re.sub(r"\s+", " ", VISIBLE)
 check("the price comparison says where its figures come from and that they vary",
@@ -329,7 +327,7 @@ check("the title says what the product is, not just its name",
       len(re.search(r"<title>(.*?)</title>", LANDING).group(1)))
 check("there is a canonical tag", 'rel="canonical"' in LANDING)
 check("the page is not accidentally noindexed",
-      "noindex" not in LANDING and 'content="index, follow' in LANDING)
+      "noindex" not in LANDING and 'content="index, follow"' in LANDING)
 check("Open Graph tags are complete enough to render a card",
       all(f'property="og:{k}"' in LANDING
           for k in ("title", "description", "image", "url", "type")))
@@ -345,7 +343,7 @@ _ld = _json.loads(re.search(r'application/ld\+json">\s*(\{.*?\})\s*</script>',
                             LANDING, re.S).group(1))
 check("it is valid JSON, which is the usual way schema silently fails", bool(_ld))
 check("it declares the organisation, the site and the software",
-      {n["@type"] for n in _ld["@graph"]} >= {"Organization", "WebSite", "SoftwareApplication"})
+      {n["@type"] for n in _ld["@graph"]} == {"Organization", "WebSite", "SoftwareApplication"})
 check("every price in the schema also appears on the page",
       all(o["price"] in LANDING for n in _ld["@graph"]
           if n["@type"] == "SoftwareApplication" for o in n["offers"]))

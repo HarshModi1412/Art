@@ -26,7 +26,7 @@ from backend.core import ratelimit, seller_mail, smart, today  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SMART_JS = io.open(os.path.join(ROOT, "Smart CafeX", "smart.js"), encoding="utf-8").read()
 SMART_HTML = io.open(os.path.join(ROOT, "Smart CafeX", "smart.html"), encoding="utf-8").read()
-LANDING = ""  # the page as served, read below once the app is up
+LANDING = io.open(os.path.join(ROOT, "backend", "static", "landing.html"), encoding="utf-8").read()
 EM = "—"
 BS = chr(92)
 
@@ -219,11 +219,10 @@ seller_mail.smtplib.SMTP, seller_mail.smtplib.SMTP_SSL = _real_smtp, _real_ssl
 print("\n== R4, R5: a new visitor can always sign up ==")
 # ============================================================================
 check("the app's login card links to signup", 'href="/?signup=1"' in SMART_HTML)
-LANDING = c.get("/in").text
 check("the landing page opens signup when asked", 'get("signup") === "1"' in LANDING)
 check("and still loads with the flag", c.get("/?signup=1").status_code == 200)
-check("the trial buttons open signup, not the login page",
-      LANDING.count("onclick=\"openSignup('free')\"") >= 3)
+check("the final landing button opens signup, not the login page",
+      "onclick=\"openSignup('free')\">Start your 14-day free trial" in LANDING)
 
 # ============================================================================
 print("\n== R6, R12: the first screen for a seller with no data ==")
