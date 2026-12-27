@@ -136,7 +136,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "straight", "shape": "arch", "fill": "outline"},
         "fonts": {"heading": "cormorant", "body": "inter", "accent": "jost"},
         "site": {"heading_weight": 400, "heading_track": 2,
-                 "themes": {"jewellery": "jewellery", "*": "luxury"}, "fits": ["luxury", "jewellery", "basic"]},
+                 "themes": {"jewellery": "jharokha", "clothing": "runway", "home_decor": "rooms", "*": "label"},
+                 "fits": ["label", "jharokha", "runway", "rooms", "luxury", "jewellery", "basic"]},
         "studio": {"look": "clean", "voice": "luxury"},
         "palettes": [
             _p("stone", "Stone", "#F3F0EA", "#E7E2D9", "#1F1D1A", "#6E6253", "#A89D8E"),
@@ -188,7 +189,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "circle", "shape": "shield", "fill": "outline"},
         "fonts": {"heading": "playfair", "body": "lora", "accent": "jost"},
         "site": {"heading_weight": 500, "heading_track": 1,
-                 "themes": {"jewellery": "jewellery", "*": "luxury"}, "fits": ["luxury", "jewellery"]},
+                 "themes": {"fragrance": "label", "*": "jharokha"},
+                 "fits": ["jharokha", "label", "bazaar", "luxury", "jewellery"]},
         "studio": {"look": "luxe", "voice": "luxury"},
         "palettes": [
             _p("emerald", "Emerald", "#F6F1E7", "#ECE3D1", "#14261E", "#1F4D3A", "#9C7A45"),
@@ -240,7 +242,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "straight", "shape": "square", "fill": "outline"},
         "fonts": {"heading": "bodoni", "body": "inter", "accent": "intertight"},
         "site": {"heading_weight": 500, "heading_track": -1,
-                 "themes": {"*": "basic"}, "fits": ["basic", "fashion", "tech"]},
+                 "themes": {"clothing": "runway", "fragrance": "label", "*": "rooms"},
+                 "fits": ["runway", "rooms", "label", "daily", "basic", "fashion", "tech"]},
         "studio": {"look": "clean", "voice": "minimal"},
         "palettes": [
             _p("mono", "Mono", "#FFFFFF", "#F2F2F2", "#111111", "#111111", "#8A8A8A"),
@@ -292,7 +295,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "framed", "shape": "rounded", "fill": "solid"},
         "fonts": {"heading": "jost", "body": "figtree", "accent": "figtree"},
         "site": {"heading_weight": 600, "heading_track": -1,
-                 "themes": {"fragrance": "beauty", "*": "basic"}, "fits": ["basic", "beauty"]},
+                 "themes": {"clothing": "runway", "*": "daily"},
+                 "fits": ["daily", "rooms", "runway", "basic", "beauty"]},
         "studio": {"look": "bright", "voice": "warm"},
         "palettes": [
             _p("signal", "Signal red", "#FFFFFF", "#F5F3F0", "#161616", "#C8102E", "#E0A82E"),
@@ -344,7 +348,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "arch", "shape": "scallop", "fill": "solid"},
         "fonts": {"heading": "bricolage", "body": "dmsans", "accent": "spacegro"},
         "site": {"heading_weight": 800, "heading_track": -2,
-                 "themes": {"fragrance": "beauty", "jewellery": "beauty", "*": "basic"}, "fits": ["beauty", "basic"]},
+                 "themes": {"clothing": "bazaar", "*": "daily"},
+                 "fits": ["daily", "bazaar", "beauty", "basic"]},
         "studio": {"look": "bright", "voice": "playful"},
         "palettes": [
             _p("bubblegum", "Bubblegum", "#FFF4F8", "#FFE4EE", "#2B0F2E", "#C2185B", "#F2B705"),
@@ -396,7 +401,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "framed", "shape": "square", "fill": "solid"},
         "fonts": {"heading": "anton", "body": "intertight", "accent": "archivo"},
         "site": {"heading_weight": 400, "heading_track": 0,
-                 "themes": {"*": "fashion"}, "fits": ["fashion", "fitness"]},
+                 "themes": {"*": "runway"},
+                 "fits": ["runway", "fashion", "fitness"]},
         "studio": {"look": "editorial", "voice": "minimal"},
         "palettes": [
             _p("blackout", "Blackout", "#0E0E0E", "#1A1A1A", "#F2F2F2", "#D7FF3A", "#FF5A4F"),
@@ -448,7 +454,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "arch", "shape": "oval", "fill": "outline"},
         "fonts": {"heading": "cormorant", "body": "dmsans", "accent": "jost"},
         "site": {"heading_weight": 500, "heading_track": 1,
-                 "themes": {"jewellery": "jewellery", "*": "beauty"}, "fits": ["beauty", "jewellery"]},
+                 "themes": {"fragrance": "label", "home_decor": "rooms", "*": "jharokha"},
+                 "fits": ["jharokha", "label", "rooms", "beauty", "jewellery"]},
         "studio": {"look": "warm", "voice": "warm"},
         "palettes": [
             _p("blush", "Blush", "#FBF3F0", "#F3E3DD", "#3A2328", "#9A4A5B", "#D2B2A2"),
@@ -500,7 +507,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "circle", "shape": "circle", "fill": "outline"},
         "fonts": {"heading": "fraunces", "body": "worksans", "accent": "jost"},
         "site": {"heading_weight": 600, "heading_track": -1,
-                 "themes": {"*": "luxury"}, "fits": ["luxury", "basic"]},
+                 "themes": {"*": "rooms"},
+                 "fits": ["rooms", "bazaar", "label", "luxury", "basic"]},
         "studio": {"look": "warm", "voice": "warm"},
         "palettes": [
             _p("olive", "Olive and clay", "#F2EEE4", "#E6DFD0", "#2A2620", "#5E5D33", "#B5653F"),
@@ -553,7 +561,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "stacked", "shape": "arch", "fill": "outline"},
         "fonts": {"heading": "prata", "body": "newsreader", "accent": "jost"},
         "site": {"heading_weight": 400, "heading_track": 1,
-                 "themes": {"jewellery": "jewellery", "*": "luxury"}, "fits": ["luxury", "jewellery"]},
+                 "themes": {"clothing": "bazaar", "*": "jharokha"},
+                 "fits": ["jharokha", "bazaar", "luxury", "jewellery"]},
         "studio": {"look": "editorial", "voice": "warm"},
         "palettes": [
             _p("indigo_marigold", "Indigo and marigold", "#F6F1E6", "#EEE4D0", "#1B1F3B", "#2D3A8C", "#D99A14"),
@@ -606,7 +615,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "framed", "shape": "square", "fill": "outline"},
         "fonts": {"heading": "newsreader", "body": "inter", "accent": "spacemono"},
         "site": {"heading_weight": 400, "heading_track": 0,
-                 "themes": {"*": "basic"}, "fits": ["basic", "beauty"]},
+                 "themes": {"*": "label"},
+                 "fits": ["label", "rooms", "daily", "basic", "beauty"]},
         "studio": {"look": "clean", "voice": "minimal"},
         "palettes": [
             _p("kraft", "Kraft", "#EFE8DC", "#E2D7C4", "#1E1B17", "#5C4A32", "#9C8463"),
@@ -658,7 +668,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "straight", "shape": "circle", "fill": "outline"},
         "fonts": {"heading": "newsreader", "body": "worksans", "accent": "jost"},
         "site": {"heading_weight": 400, "heading_track": 0,
-                 "themes": {"*": "basic"}, "fits": ["basic"]},
+                 "themes": {"fragrance": "label", "*": "rooms"},
+                 "fits": ["rooms", "label", "jharokha", "basic"]},
         "studio": {"look": "clean", "voice": "minimal"},
         "palettes": [
             _p("linen", "Linen", "#F4F1EC", "#E9E4DC", "#2B2926", "#686055", "#A9A08F"),
@@ -710,8 +721,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "arch", "shape": "diamond", "fill": "solid"},
         "fonts": {"heading": "dmserif", "body": "figtree", "accent": "syne"},
         "site": {"heading_weight": 400, "heading_track": -1,
-                 "themes": {"fragrance": "beauty", "clothing": "fashion", "*": "luxury"},
-                 "fits": ["luxury", "beauty", "fashion"]},
+                 "themes": {"jewellery": "jharokha", "*": "bazaar"},
+                 "fits": ["bazaar", "jharokha", "runway", "luxury", "beauty", "fashion"]},
         "studio": {"look": "luxe", "voice": "playful"},
         "palettes": [
             _p("jewel", "Jewel box", "#FBF6EE", "#F1E6D6", "#1C1023", "#0F6B4F", "#B8185A"),
@@ -762,7 +773,8 @@ DIRECTIONS: list[dict] = [
         "logo": {"layout": "circle", "shape": "shield", "fill": "outline"},
         "fonts": {"heading": "librecaslon", "body": "lora", "accent": "instrsans"},
         "site": {"heading_weight": 400, "heading_track": 0,
-                 "themes": {"jewellery": "jewellery", "*": "luxury"}, "fits": ["luxury", "jewellery", "basic"]},
+                 "themes": {"jewellery": "jharokha", "clothing": "runway", "home_decor": "rooms", "*": "label"},
+                 "fits": ["label", "jharokha", "runway", "rooms", "luxury", "jewellery", "basic"]},
         "studio": {"look": "editorial", "voice": "luxury"},
         "palettes": [
             _p("navy", "Navy", "#F7F5F0", "#ECE8DF", "#141C2E", "#1F2F55", "#9E2B33"),
@@ -1250,7 +1262,7 @@ def site_accents(colours: dict, theme_id: str) -> dict:
     kit's accent, support, ink and ground that passes wins; if none does, that
     mode keeps the theme's own accent (empty string)."""
     from backend.core import sitebuilder
-    th = next((t for t in sitebuilder.THEMES if t["id"] == theme_id), sitebuilder.THEMES[0])
+    th = sitebuilder.theme(theme_id)
     out = {}
     for mode in ("light", "dark"):
         pal = th[mode]
@@ -1391,7 +1403,7 @@ def plan_apply(email: str, kit: dict, opts: dict | None = None) -> dict:
 
     theme_case = ""
     if site_ok:
-        th = next((t for t in sitebuilder.THEMES if t["id"] == post_theme), sitebuilder.THEMES[0])
+        th = sitebuilder.theme(post_theme)
         theme_case = th["layout"].get("case", "none")
     return {
         "rows": rows, "has_site": site_ok,

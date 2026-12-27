@@ -40,7 +40,9 @@ Object.assign(global, {
 
 let src = fs.readFileSync(STORE, "utf8")
   .replace(/^\(async function boot\(\)[\s\S]*$/m, "");   // skip the boot IIFE
-src += "\nmodule.exports = { viewCheckout, viewProduct, viewHome, viewShop, S };\n";
+src = src.replace(/const EDIT =/, "var EDIT =");
+src = fs.readFileSync(path.join(path.dirname(STORE), "designs.js"), "utf8") + "\n" + src;
+src += "\nmodule.exports = { viewCheckout, viewProduct, viewHome, viewShop, S, DESIGNS, edit: (v) => { EDIT = v; } };\n";
 const tmp = path.join(require("os").tmpdir(), "store_harness_" + process.pid + ".js");
 fs.writeFileSync(tmp, src);
 const M = require(tmp);
@@ -126,6 +128,62 @@ h = render(() => M.viewProduct("p1"));
 if (typeof h === "string") {
   must(h.includes("₹1,699"), "choosing a variant shows that variant's price");
   must(h.includes("Add to bag"), "and enables the buy button");
+}
+
+console.log("\n== the six designs that draw their own home page ==");
+{
+  const S = M.S, on = {};
+  ["highlights", "categories", "featured", "spotlight", "stats", "story", "gallery",
+    "manifesto", "testimonials", "newsletter", "drop"].forEach((k) => { on[k] = true; });
+  const evil = `<img src=x onerror="alert(1)">`;
+  const make = (n, over) => Array.from({ length: n }, (_, i) => ({
+    id: "d" + i, name: "Item " + i, category: ["Tops", "Bottoms", ""][i % 3], description: "Nice", price: 100 + i, mrp: i % 2 ? 300 : null,
+    in_stock: i !== 1, available: i === 2 ? 3 : null, image_url: "/p" + i + ".jpg", images: [], highlights: ["One"], variants: [], ...over }));
+  const cats = (ps) => ["Tops", "Bottoms"].filter((c) => ps.some((p) => p.category === c))
+    .map((name) => ({ name, image: "", count: ps.filter((p) => p.category === name).length }));
+  const full = { hero: { heading: "Hello there", sub: "Sub", cta_text: "Buy", align: "center" }, sections: on, copy: {},
+    story: { title: "Us", body: "Our words", image_url: "/s.jpg" }, manifesto: "We believe", highlights: [{ icon: "check", title: "Fast", text: "Very" }],
+    stats: [{ value: "11", label: "Makers" }], testimonials: [{ name: "A", text: "Good", rating: 5 }], gallery: [{ url: "/g.jpg", caption: "Cap" }] };
+  const base = S.site;
+  const show = (theme, ps, over) => {
+    S.style = { theme, layout: {}, motion: [] }; S.site = { ...base, ...over }; S.products = ps; S.route = { name: "home" };
+    S.data = { categories: cats(ps), products: ps, icons: {}, scarce: over.scarce || null };
+    return render(() => M.viewHome());
+  };
+  const ids = (html) => [...html.matchAll(/data-p="(d\d+)"/g)].map((m) => m[1]);
+  for (const t of Object.keys(M.DESIGNS)) {
+    const bad = [];
+    for (const n of [0, 1, 2, 3, 4, 6, 7, 8, 13]) {
+      for (const sections of [on, {}]) {
+        const ps = make(n), html = show(t, ps, { ...full, sections, scarce: { name: "Item 2", id: "d2", left: 3, of: 20 } });
+        if (typeof html !== "string") { bad.push(n + " products: " + html.__error); continue; }
+        if (/undefined|NaN|\[object/.test(html)) bad.push(n + " products: prints undefined");
+        const seen = ids(html), spot = (html.match(/dz-spot"[\s\S]*?data-p2="(d\d+)"/) || [])[1];
+        if (new Set(seen).size !== seen.length || (n > 3 && seen.includes(spot))) bad.push(n + " products: one is shown twice");
+        // Daily and Rooms show a shelf's first 12 or 7, the rest a grid of 12
+        const all = new Set([...seen, spot].filter(Boolean));
+        if (n <= 8 && all.size !== n) bad.push(`${n} products: ${all.size} shown`);
+      }
+    }
+    must(!bad.length, `${t}: any number of products, each shown once`, bad.slice(0, 3).join(" | "));
+
+    M.edit(true);
+    let html = show(t, make(8), { ...full, scarce: { name: "Item 2", id: "d2", left: 3, of: 20 } });
+    const want = ["brand", "hero", "products", "footer", ...Object.keys(on)].filter((k) => k !== "featured" || !["daily", "rooms"].includes(t));
+    const missing = want.filter((k) => !html.includes(`data-edit="${k}"`));
+    must(!missing.length, `${t}: every section can be clicked in the builder`, missing.join(", "));
+    html = show(t, make(8, {}).map((p, i) => ({ ...p, featured: i < 3 })), full);
+    must(html.includes(`data-edit="featured"`), `${t}: products the seller marked as featured get their section`);
+    html = show(t, make(8), { ...full, sections: {} });
+    const extra = Object.keys(on).filter((k) => html.includes(`data-edit="${k}"`));
+    must(!extra.length, `${t}: a section switched off is gone`, extra.join(", "));
+    M.edit(false);
+
+    html = show(t, make(8, { name: evil, category: "Tops", description: evil, image_url: "" }), { ...full, brand: evil, hero: { heading: evil, sub: evil },
+      story: { title: evil, body: evil }, manifesto: evil, testimonials: [{ name: evil, text: evil }], stats: [{ value: evil, label: evil }] });
+    must(typeof html === "string" && !html.includes("<img src=x"), `${t}: a seller's text is never run as code`);
+  }
+  S.site = base;
 }
 
 fs.unlinkSync(tmp);

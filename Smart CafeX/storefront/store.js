@@ -20,7 +20,7 @@
 /* Which shop this page is. Normally the address carries it (/s/<handle>), but
    on the seller's own domain the path is just "/" — so the server stamps the
    handle into the page and that wins. */
-const HANDLE = (window.__STORE_HANDLE__
+const HANDLE = (document.querySelector('meta[name="store-handle"]')?.content
   || decodeURIComponent(location.pathname.split("/s/")[1] || "").replace(/\/.*$/, ""));
 const LS_CART = "cs_cart_" + HANDLE;
 const LS_TOKEN = "cs_tok_" + HANDLE;
@@ -100,6 +100,9 @@ async function api(path, opts = {}) {
 }
 
 /* ------------------------------------------------------------------ theme */
+/* The seller's design when it is one of the six in designs.js, else null. */
+const design = () => (typeof DESIGNS === "undefined" ? null : DESIGNS[(S.style || {}).theme] || null);
+
 function applyTheme(style, site) {
   const root = document.documentElement;
   const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -109,6 +112,7 @@ function applyTheme(style, site) {
 
   root.setAttribute("data-mode", mode);
   root.setAttribute("data-theme-id", style.theme);
+  if (design()) root.setAttribute("data-dz", style.theme); else root.removeAttribute("data-dz");
   root.setAttribute("data-hero", L.hero || "split");
   root.setAttribute("data-grid", L.grid || "cards");
   root.setAttribute("data-cta", L.cta || "solid");
@@ -171,6 +175,10 @@ function saveCart() { store(LS_CART, S.cart); paintCartCount(); }
 function paintCartCount() {
   const n = cartCount(), b = el("cartN");
   if (b) { b.textContent = n; b.hidden = n === 0; }
+  document.querySelectorAll("[data-bag]").forEach((x) => {
+    x.hidden = n === 0;
+    x.innerHTML = `<span>${n} item${n === 1 ? "" : "s"} in your bag</span><b>View bag</b>`;
+  });
 }
 
 /* Resolve a cart key back to what it is: the product, the chosen cell, the
@@ -365,7 +373,7 @@ function bindBars() {
    downloads until the shopper shows interest. */
 function bindCardVideo() {
   if (prefersReduced()) return;
-  document.querySelectorAll(".card.has-vid").forEach((card) => {
+  document.querySelectorAll(".card.has-vid, .dz-card.has-vid").forEach((card) => {
     if (card._vid) return; card._vid = true;
     const v = card.querySelector(".card-vid");
     if (!v) return;
@@ -420,6 +428,14 @@ function readHash() {
   const [name, id] = h.split("/");
   S.route = { name, id };
 }
+/* A product shared by its own address, <shop>/p/<name>-<id>, opens on that
+   product. The address becomes the shop's, so Back and Home work as usual. */
+function readProductLink() {
+  const m = /^(.*)\/p\/(?:[^/]*-)?(\w+)\/?$/.exec(location.pathname);
+  if (!m || location.hash) return;
+  const found = S.products.some((p) => p.id === m[2]);
+  history.replaceState(null, "", (m[1] || "/") + location.search + (found ? `#product/${m[2]}` : ""));
+}
 
 /* ------------------------------------------------------------------ chrome */
 /** Mark a block as editable. In shopper mode this returns nothing at all. */
@@ -456,6 +472,7 @@ function header() {
 }
 
 function footer() {
+  const bar = design() && design().bagBar && ["home", "shop"].includes(S.route.name);
   const s = S.site, c = s.contact || {}, p = s.policies || {};
   const social = [
     c.instagram ? `<a href="https://instagram.com/${esc(String(c.instagram).replace(/^@/, ""))}" target="_blank" rel="noopener" aria-label="Instagram">${ic("instagram")}</a>` : "",
@@ -468,7 +485,7 @@ function footer() {
     p.returns ? `<li><a href="#" data-policy="returns" class="ul">Returns</a></li>` : "",
     p.privacy ? `<li><a href="#" data-policy="privacy" class="ul">Privacy</a></li>` : "",
   ].join("");
-  return `
+  return `${bar ? `<button class="dz-bagbar" data-bag hidden></button>` : ""}
   <footer class="ftr"${ed("footer", "Footer & contact")}><div class="wrap">
     <div class="ftr-word">${esc(s.brand || "Store")}</div>
     <div class="ftr-grid">
@@ -509,6 +526,7 @@ function priceLabel(p) {
 }
 
 function productCard(p, i = 0) {
+  if (design()) return dzCard(p);
   const off = p.mrp && p.price && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
   const img = p.image_url || (p.images || [])[0] || "";
   return `
@@ -569,6 +587,7 @@ function railSection(id, idx, eyebrow, title, cardsHtml, count, editKey, editLab
 
 /* ------------------------------------------------------------------ views */
 function viewHome() {
+  if (design()) return header() + `<main>${design().home()}</main>` + footer();
   const s = S.site, sec = s.sections || {}, hero = s.hero || {};
   // Sections used to be the same products over and over — Featured, Spotlight
   // and the grid all sliced the top of one list, so a ten-product catalogue
@@ -1633,6 +1652,9 @@ async function placeOrder() {
     if (r.order && r.order.coupon) { S.coupon = ""; store(LS_CODE, null); }
     await refreshCatalogue();
     el("app").innerHTML = viewDone(r.order);
+    // checkout is a long page on a phone: without this the shopper is left at
+    // the footer and never sees that the order went through
+    window.scrollTo(0, 0);
     bindView(); afterRender();
     history.pushState({ name: "done" }, "", location.pathname + location.search + "#done");
   } catch (e) {
@@ -1652,6 +1674,7 @@ async function refreshCatalogue() {
 /* ------------------------------------------------------------------ render */
 function render() {
   const r = S.route;
+  document.documentElement.setAttribute("data-route", r.name);
   let html;
   if (r.name === "shop") html = viewShop();
   else if (r.name === "product") html = viewProduct(r.id);
@@ -1744,6 +1767,7 @@ function bindView() {
     n.onclick = () => askCancel(n.dataset.cancel));
   document.querySelectorAll("[data-p]").forEach((n) => n.onclick = (e) => {
     if (e.target.closest("[data-add]")) return;
+    e.preventDefault();               // the name inside a card is a link
     go("product", { id: n.dataset.p });
   });
   document.querySelectorAll("[data-add]").forEach((n) => n.onclick = (e) => { e.stopPropagation(); addToCart(n.dataset.add); });
@@ -1757,6 +1781,7 @@ function bindView() {
     e.preventDefault(); go("product", { id: n.dataset.p2 });
   });
   const cb = el("cartBtn"); if (cb) cb.onclick = openCart;
+  document.querySelectorAll("[data-bag]").forEach((n) => n.onclick = openCart);
   const bg = el("burger"); if (bg) bg.onclick = openMobileNav;
   const ab = el("accBtn"); if (ab) ab.onclick = () => (S.customer ? go("orders") : openAuth());
   const lc = el("loginCta"); if (lc) lc.onclick = () => openAuth(() => loadMe(true));
@@ -1901,6 +1926,7 @@ function scrollToRegion(key) {
   const qIsDiscount = !!QS.get("code");
   if (qcode) store(LS_CODE, qcode);
   S.coupon = store(LS_CODE) || "";
+  readProductLink();
   readHash();
   el("boot").hidden = true; el("app").hidden = false;
   // The server put a plain-HTML copy of this page in the document so that a

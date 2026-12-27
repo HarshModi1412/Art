@@ -83,6 +83,7 @@ const JT = {
     bio_how: "Instagram: Edit profile, then Links, then paste.",
     copied: "Link copied.",
     p1_notlive_t: "Your shop is not online yet", p1_notlive_s: "It is on your task list.",
+    p1_ready_t: "Your shop is ready", p1_ready_s: "It is not on the internet yet. Its link will show in Website when it is.",
     put_online: "Put it online now",
     more_parts: "Two more parts",
     more_p2: "Let us make your Instagram posts", more_p2_s: "about 10 minutes",
@@ -219,6 +220,7 @@ const JT = {
     bio_how: "Instagram: Edit profile, फिर Links, फिर पेस्ट करें।",
     copied: "लिंक कॉपी हो गया।",
     p1_notlive_t: "आपकी दुकान अभी ऑनलाइन नहीं है", p1_notlive_s: "यह आपकी टास्क लिस्ट में है।",
+    p1_ready_t: "आपकी दुकान तैयार है", p1_ready_s: "यह अभी इंटरनेट पर नहीं है। जब होगी, इसका लिंक Website में दिखेगा।",
     put_online: "अभी ऑनलाइन करें",
     more_parts: "दो भाग और",
     more_p2: "हम आपकी Instagram पोस्ट बनाएँ", more_p2_s: "लगभग 10 मिनट",
@@ -626,7 +628,9 @@ async function jUpload(file, onFrac) {
   if (!r.image_url) throw new Error(jt("upload_failed"));
   return r.image_url;
 }
-function jPublicUrl() { return F().public_path ? location.origin + F().public_path : ""; }
+/* Where shops are: here, or where the Android app says (see shopHost in smart.js). */
+function jShopHost() { return F().hosting || { base: location.origin }; }
+function jPublicUrl() { return F().public_path && jShopHost().base ? jShopHost().base + F().public_path : ""; }
 async function jCopy(text) {
   try { await navigator.clipboard.writeText(text); toast(jt("copied")); }
   catch (e) { window.prompt("", text); }
@@ -831,7 +835,7 @@ const SCREENS = {
     return {
       title: jt("address_t"), sub: jt("address_s"),
       body: `<label class="jr-field" for="jrHandle"><span class="jr-sr">${esc(jt("address_t"))}</span>
-          <span class="jr-url"><span>${esc(location.host)}/</span>
+          <span class="jr-url"><span>${esc(jShopHost().base.replace(/^https?:\/\//, ""))}/</span>
           <input id="jrHandle" value="${esc(latin || F().handle ? sug : "")}" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false"
             placeholder="priya-kurtis" data-autofocus /></span>
           <small>${esc(jt("address_hint"))}</small></label>
@@ -1044,6 +1048,7 @@ const SCREENS = {
       };
     }
     const url = jPublicUrl();
+    if (!url) return { title: jt("p1_ready_t"), sub: jt("p1_ready_s"), body: more, ...nextBtns };
     return {
       title: jt("p1_done_t"), sub: jt("p1_done_s"),
       body: `<div class="jr-live">${sic("check")}<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url.replace(/^https?:\/\//, ""))}</a></div>

@@ -155,10 +155,10 @@ check("and it resolves to this shop", sitebuilder.resolve_domain(DOMAIN) == save
 check("www too, because customers type it", sitebuilder.resolve_domain("www." + DOMAIN) == saved["handle"])
 r = c.get("/", headers={"host": DOMAIN})
 check("a request on that domain serves the shop, not the landing page",
-      r.status_code == 200 and "__STORE_HANDLE__" in r.text and saved["handle"] in r.text,
+      r.status_code == 200 and 'name="store-handle"' in r.text and saved["handle"] in r.text,
       r.status_code)
 r = c.get("/", headers={"host": "testserver"})
-check("the app's own address still serves the app", r.status_code == 200 and "__STORE_HANDLE__" not in r.text)
+check("the app's own address still serves the app", r.status_code == 200 and 'name="store-handle"' not in r.text)
 r = c.get("/api/site/state", headers={**H, "host": DOMAIN})
 check("the API keeps working on a shop domain", r.status_code == 200, r.status_code)
 check("nonsense is refused", c.post("/api/site/save", headers=H,
@@ -209,7 +209,7 @@ check("the site builder asks for the domain and shows the DNS records",
 STORE = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                           "Smart CafeX", "storefront", "store.js"), encoding="utf-8").read()
 check("the storefront reads its handle from the page on a custom domain",
-      "__STORE_HANDLE__" in STORE)
+      'name="store-handle"' in STORE)
 
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)

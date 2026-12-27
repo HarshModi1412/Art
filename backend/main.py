@@ -5529,10 +5529,9 @@ def _site_state(email: str) -> dict:
         # here rather than in the browser because only the server knows which
         # words are routes the app answers on, and a handle that is one of
         # them is only reachable at /s/<handle>.
-        "public_path": ((f"/s/{site.get('handle')}"
-                         if sitebuilder.handle_reserved(site.get("handle"))
-                         else f"/{site.get('handle')}")
-                        if site.get("handle") else ""),
+        "public_path": sitebuilder.public_path(site.get("handle") or ""),
+        # Where shops are when that is not this address (the Android app), else null.
+        "hosting": publicurl.shop_host(),
     }
 
 
@@ -6324,12 +6323,8 @@ def _render_store(handle: str, request: Request, product_id: str = "") -> Respon
         raise HTTPException(404, "No store at this address.")
 
     site = sitebuilder.get_site(owner)
-    product = None
-    if product_id:
-        product = next((p for p in products.storefront_payload(owner)
-                        if p["id"] == product_id), None)
-    meta = sitebuilder.seo_meta(handle, site, product)
-    base = _public_base_url(request)
+    catalogue = products.storefront_payload(owner)
+    product = next((p for p in catalogue if p["id"] == product_id), None) if product_id else None
     # Three addresses reach a shop: the seller's own domain (the shop is at the
     # root), onetapmanager.com/<company> (the default public address, which the
     # router rewrites onto /s/ and marks with store_base), and /s/<handle>, which
@@ -6344,13 +6339,24 @@ def _render_store(handle: str, request: Request, product_id: str = "") -> Respon
     # settle. On the app's host that is the short /<company> form, unless the
     # handle collides with a route the app itself answers on, where /s/ is the
     # only address that reaches the shop.
-    public_path = ("" if on_own_domain
-                   else f"/s/{handle}" if sitebuilder.handle_reserved(handle)
-                   else f"/{handle}")
+    public_path = "" if on_own_domain else sitebuilder.public_path(handle)
+    html = store_page(handle, site, catalogue, product, _public_base_url(request),
+                      store_path, public_path)
+    return Response(content=html, media_type="text/html",
+                    headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+
+
+def store_page(handle: str, site: dict, catalogue: list[dict], product: dict | None,
+               base: str, store_path: str, public_path: str) -> str:
+    """One page of a shop, as a browser or a crawler gets it: the shop itself, or
+    one product. `store_path` is what links on the page start with, `public_path`
+    is the one address search engines should keep. Also used by the Android app,
+    which sends finished pages to where its shops are hosted."""
+    from html import escape
+    meta = sitebuilder.seo_meta(handle, site, product)
     url = (base + public_path) + (
         f"/p/{sitebuilder.product_slug(product)}" if product else "")
-
-    with open(index, encoding="utf-8") as fh:
+    with open(os.path.join(STORE_DIR, "store.html"), encoding="utf-8") as fh:
         html = fh.read()
     # An unpublished shop is still reachable by its owner with a preview token.
     # That page must never be indexed: a half-built shop in a search result is
@@ -6363,7 +6369,6 @@ def _render_store(handle: str, request: Request, product_id: str = "") -> Respon
     # crawler is handed is an empty div and a spinner, and every crawler that
     # does not run JavaScript (WhatsApp's link preview, Facebook's, Bing's) sees
     # nothing at all. See sitebuilder.storefront_jsonld for the full reasoning.
-    catalogue = products.storefront_payload(owner)
     try:
         ld = sitebuilder.storefront_jsonld(handle, site, catalogue, product,
                                           base, store_path or f"/s/{handle}")
@@ -6381,11 +6386,10 @@ def _render_store(handle: str, request: Request, product_id: str = "") -> Respon
         errors.record(e, where=f"storefront fallback for {handle}")
 
     # On the seller's own domain the path carries no handle, so the page says
-    # which shop it is. Harmless under /s/<handle>, where it agrees.
-    html = html.replace("</head>",
-                        f"<script>window.__STORE_HANDLE__={json.dumps(handle)};</script></head>", 1)
-    return Response(content=html, media_type="text/html",
-                    headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+    # which shop it is. Harmless under /s/<handle>, where it agrees. A tag and
+    # not a script, so a host can forbid scripts written into the page.
+    return html.replace("</head>",
+                        f'<meta name="store-handle" content="{escape(handle, quote=True)}" /></head>', 1)
 
 
 @app.get("/w/{token}/{code}")
@@ -6650,23 +6654,24 @@ def storefront_sitemap(handle: str, request: Request):
     owner = sitebuilder.resolve_handle(handle)
     if not owner or not sitebuilder.get_site(owner).get("published"):
         raise HTTPException(404, "No store at this address.")
+    return Response(content=store_sitemap(handle, products.storefront_payload(owner),
+                                          _public_base_url(request)),
+                    media_type="application/xml")
+
+
+def store_sitemap(handle: str, catalogue: list[dict], base: str) -> str:
     # The same address the canonical tag names, so the map and the pages agree.
-    base = (f"{_public_base_url(request)}/s/{handle}"
-            if sitebuilder.handle_reserved(handle)
-            else f"{_public_base_url(request)}/{handle}")
+    base += sitebuilder.public_path(handle)
     urls = ([base]
-            + [f"{base}/p/{sitebuilder.product_slug(p)}"
-               for p in products.storefront_payload(owner)]
+            + [f"{base}/p/{sitebuilder.product_slug(p)}" for p in catalogue]
             # The legal pages are real, indexable pages on the shop's own
             # address, so they belong in its map. They are also the pages a
             # shopper searches for by name when deciding whether to trust a shop
             # they have not bought from before.
             + [f"{base}/legal/{slug}" for slug in ("privacy", "terms", "refunds")])
     body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
-    return Response(
-        content=f'<?xml version="1.0" encoding="UTF-8"?>'
-                f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
-        media_type="application/xml")
+    return (f'<?xml version="1.0" encoding="UTF-8"?>'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>')
 
 
 # ---------------------------------------------------------------------------

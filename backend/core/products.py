@@ -703,6 +703,14 @@ def adjust_stock(email: str, product_id: str, delta: int,
     return updated
 
 
+def stock_of(email: str, product_id: str, variant_id: str | None = None) -> int | None:
+    """The count adjust_stock would move. None when there is nothing to count."""
+    p = next((p for p in _products_raw(_email(email)) if p["id"] == product_id), None)
+    if p and p.get("variants"):
+        p = next((v for v in p["variants"] if variant_id in (v.get("id"), v.get("key"))), None)
+    return _int(p.get("stock"), 0) if p else None
+
+
 def set_listed(email: str, product_id: str, listed: bool) -> list[dict]:
     """Flip a single product's 'show on my website' switch."""
     raw = next((p for p in _products_raw(_email(email)) if p["id"] == product_id), None)

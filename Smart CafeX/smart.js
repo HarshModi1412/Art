@@ -992,7 +992,8 @@ $("forgotLink").onclick = async (e) => {
   } catch (e2) { err.textContent = e2.message; err.hidden = false; }
 };
 
-if ($("accountBtn")) $("accountBtn").onclick = () => openAccount();
+if ($("accountBtn")) $("accountBtn").onclick = () => openAccount("");
+if ($("approvalsBtn")) $("approvalsBtn").onclick = () => openModule("approvals");
 
 $("logoutBtn").onclick = async () => {
   try { await api("/api/logout", { method: "POST" }); } catch {}
@@ -1005,6 +1006,7 @@ $("logoutBtn").onclick = async () => {
   // The cached screens hold this seller's figures. Signing out has to take
   // them with it, or the next person at this browser sees them.
   warmClear(); warmModClearAll();
+  forgetScreens();
   $("appShell").hidden = true; $("loginView").hidden = false;
   // Google remembers the last account and would sign them straight back in on
   // the next tap, which is not what "log out" means to anyone.
@@ -1016,9 +1018,19 @@ $("logoutBtn").onclick = async () => {
   setupChatGPTSignIn();
 };
 
+/* Nothing of this account may be on screen when the next one signs in, and that
+   one starts on Home, not on the page this one happened to leave from. */
+function forgetScreens() {
+  state.lastState = null; _currentModule = null; _apLater = [];
+  $("approvalList").innerHTML = ""; delete $("approvalList").dataset.deck;
+  history.replaceState(null, "", "#/");
+}
+
 function showShell() {
   $("loginView").hidden = true; $("appShell").hidden = false;
   $("tbUser").textContent = state.email || "";
+  const warm = warmRead();       // the number on the Approvals tab, before Home has loaded
+  if (warm) paintApprovalCount((warm.state.insights || []).filter(isDecision).length);
   const deep = deepLinkModule();
   if (deep) openModule(deep);
   else goHome();
@@ -1030,8 +1042,13 @@ $("homeBtn").onclick = goHome;
    connections aren't built out yet. Anyone can still type the hash; the
    module itself is what decides whether there's anything to show. */
 function deepLinkModule() {
-  const m = /^#\/module\/([a-z]+)$/.exec(location.hash);
+  const m = /^#\/module\/([a-z]+)(?:\/[a-z]+)?$/.exec(location.hash);
   return m ? m[1] : null;
+}
+/* A page inside a module: #/module/account/email. "" when there is none. */
+function deepLinkPane() {
+  const m = /^#\/module\/[a-z]+\/([a-z]+)$/.exec(location.hash);
+  return m ? m[1] : "";
 }
 /* Back and forward. `openModule`/`goHome` call routeTo, which writes the hash,
    which would fire this again and re-fetch — so a navigation that merely
@@ -1039,7 +1056,10 @@ function deepLinkModule() {
 function _syncRoute() {
   if (!state.token || $("appShell").hidden) return;
   const deep = deepLinkModule();
-  if (deep === _currentModule) return;
+  if (deep === _currentModule) {
+    if (deep === "account") showAccountPane(deepLinkPane());
+    return;
+  }
   if (deep) openModule(deep);
   else if (_currentModule) goHome();
 }
@@ -1148,7 +1168,9 @@ function watchTables() {
   });
   obs.observe(document.body, { childList: true, subtree: true });
 }
-function showRail(on) { document.querySelector(".shell-body").classList.toggle("no-rail", !on); }
+/* The approvals list keeps its own element, outside #view, because cards leave and
+   come back while the seller is on other screens. This swaps the two. */
+function showApprovalsPage(on) { document.querySelector(".shell-body").classList.toggle("ap-page", on); }
 
 // ---------- charts: image-like inline, interactive when maximized ----------
 // Inline charts render STATIC (like an image). A ⤢ button on each opens it
@@ -1854,7 +1876,7 @@ async function goHome() {
   rememberScroll(_currentModule);
   _currentModule = null;
   routeTo(null);
-  setCrumb(""); showRail(true);
+  setCrumb(""); showApprovalsPage(false); markTab(null);
 
   // Paint the last known home screen first. The seller is looking at their
   // app within a frame instead of at a loading skeleton.
@@ -2303,6 +2325,8 @@ function renderHome(s) {
     </div>
 
     <div id="cgptInvite"></div>
+    <button type="button" class="ap-entry" id="apEntry" hidden>
+      <i>${sic("check")}</i><span><b></b><span>Approve or pass, one card at a time</span></span>${sic("arrow-right")}</button>
     ${journey}
     ${hasData ? guide : ""}
 
@@ -2412,6 +2436,7 @@ function renderHome(s) {
   document.querySelectorAll("[data-clear]").forEach((el) => el.onclick = () => clearData(el.dataset.clear));
   document.querySelectorAll("[data-remap]").forEach((el) => el.onclick = () => remap(el.dataset.remap));
   $("ptChip").onclick = () => openProductTypePicker();
+  $("apEntry").onclick = () => openModule("approvals");
   $("taskAddBtn").onclick = addTask;
   $("taskInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") addTask();
@@ -2897,60 +2922,17 @@ function paintWorkStrip() {
     <span class="ws-txt">${esc(first.label)}${active > 1 ? ` · ${active - 1} more` : ""}</span>`;
 }
 
-/* ---------- the panel, on a phone ----------
-   Beside the workspace this is a column that costs no vertical space, so it
-   shows everything. Stacked under a phone screen the same panel measured
-   2,261px — nine cards below four groups of tiles, which is past where
-   anybody scrolls. So on a phone it arrives shut, showing the one number that
-   matters: how many decisions are waiting. Tapping it opens the list.
-
-   Shut once, per session: a seller who opens it has said they want it open,
-   and having it snap shut again on the next repaint would be the app arguing
-   with them. */
-let _apShut = null;
+/* ---------- how many decisions are waiting ----------
+   Shown wherever the way in is: the phone's tab bar, the top bar on a computer,
+   a line on Home, and under the page's own title. */
 function paintApprovalCount(n) {
-  const panel = $("approvalPanel"), chip = $("apCount");
-  if (!panel || !chip) return;
-  chip.textContent = n ? `${n} waiting` : "all clear";
-  chip.hidden = false;
-  const tb = $("tabBadge"); if (tb) tb.textContent = n ? String(n > 99 ? "99+" : n) : "";
-  if (_apShut === null) _apShut = true;      // first paint of the session
-  panel.classList.toggle("shut", _apShut);
-  const head = $("apHead");
-  if (head && !head.dataset.wired) {
-    head.dataset.wired = "1";
-    /* Beside the workspace this header is a heading, not a control — there is
-       nothing to fold. Announcing it as a button on a desktop would promise a
-       press that does nothing, so the role follows the layout and is kept in
-       step when the window is resized across the breakpoint. */
-    const narrow = window.matchMedia("(max-width: 900px)");
-    const syncRole = () => {
-      if (narrow.matches) {
-        head.setAttribute("role", "button");
-        head.setAttribute("tabindex", "0");
-        head.setAttribute("aria-expanded", String(!_apShut));
-      } else {
-        head.removeAttribute("role");
-        head.removeAttribute("tabindex");
-        head.removeAttribute("aria-expanded");
-      }
-    };
-    if (narrow.addEventListener) narrow.addEventListener("change", syncRole);
-    syncRole();
-    const flip = (e) => {
-      if (!narrow.matches) return;
-      // The History and Refresh buttons live in this header too.
-      if (e.target.closest(".ap-head-actions")) return;
-      _apShut = !_apShut;
-      panel.classList.toggle("shut", _apShut);
-      head.setAttribute("aria-expanded", String(!_apShut));
-    };
-    head.onclick = flip;
-    head.onkeydown = (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      if (e.target.closest(".ap-head-actions")) return;   // let the real buttons work
-      e.preventDefault(); flip(e);
-    };
+  const few = n ? String(n > 99 ? "99+" : n) : "";
+  for (const id of ["tabBadge", "topApBadge"]) if ($(id)) $(id).textContent = few;
+  if ($("apCount")) $("apCount").textContent = n ? `${n} waiting for you` : "Nothing waiting for you";
+  const home = $("apEntry");
+  if (home) {
+    home.hidden = !n;
+    home.querySelector("b").textContent = `${n} approval${n === 1 ? "" : "s"} waiting`;
   }
 }
 
@@ -2961,12 +2943,54 @@ function paintApprovalCount(n) {
    agree to things that are not there. */
 function isDecision(i) { return !i.summary && !i.notice; }
 
+function missedHtml(i) {
+  return `<div class="ap-missed" data-ins="${esc(i.id)}" role="note">
+      ${sic("alert")}
+      <span><b>${esc(i.headline || i.title)}.</b> ${esc(i.body || i.detail || "")}</span>
+      <button class="ap-missed-x" data-missed="${esc(i.id)}" aria-label="Dismiss this note">×</button>
+    </div>`;
+}
+function bindMissed(list) {
+  list.querySelectorAll("[data-missed]").forEach((b) => b.onclick = () => {
+    const id = b.dataset.missed;
+    const row = b.closest(".ap-missed");
+    if (row) row.remove();
+    if (state.lastState) state.lastState.insights = (state.lastState.insights || []).filter((x) => x.id !== id);
+    // put away on the server too, so it does not come back on the next load;
+    // a failure only means it shows again, so it is not worth a toast
+    api(`/api/smart/insight/${encodeURIComponent(id)}/decision`,
+        { method: "POST", json: { decision: "disapprove" } }).catch(() => {});
+  });
+}
+function failHtml(id) {
+  const f = _failed[id];
+  return !f ? "" : `<div class="ins-failed${f.unsure ? " unsure" : ""}">${sic("alert")}
+      <span><b>${f.unsure
+        ? `We could not confirm this, ${esc(ago(f.at))}.`
+        : `This did not go through ${esc(ago(f.at))}.`}</b>
+      ${esc(f.reason)}</span></div>`;
+}
+
+/* ---------- the page ----------
+   Its own screen on every size. Shows what is already known at once, then the
+   server's list. */
+async function openApprovals() {
+  setCrumb("Approvals");
+  const warm = state.lastState ? null : warmRead();
+  if (warm) state.lastState = warm.state;
+  if (state.lastState) renderApprovals(state.lastState.insights);
+  else $("approvalList").innerHTML = skeleton("cards");
+  const had = !!state.lastState;
+  const why = await refreshApprovals(true);
+  if (!why || _currentModule !== "approvals") return;
+  if (had) toast("Showing your last saved view. Could not reach the server just now.", 5000);
+  else $("approvalList").innerHTML = failed(why, () => openModule("approvals"));
+}
+
 function renderApprovals(insights) {
   const list = $("approvalList");
-  // Eleven places paint this panel, and any of them could be holding a list
-  // fetched before the seller's last tap. Filtering here rather than at each
-  // call site means a card can never flicker back for work already in flight.
   insights = withoutInFlight(insights);
+  paintApprovalCount(insights.filter(isDecision).length);
   /* Anything that failed comes first. A card the seller already decided and
      which then went wrong is more urgent than one they have not looked at, and
      it is the one thing in this panel they might otherwise never notice —
@@ -2978,9 +3002,9 @@ function renderApprovals(insights) {
       .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1])
       .map((p) => p[0]);
   }
+  if (_apSwipe) { renderDeck(insights); return; }
   const hist = (state.lastState && state.lastState.history) || { approved: [], dismissed: [] };
   const decidedCount = (hist.approved || []).length + (hist.dismissed || []).length;
-  paintApprovalCount((insights || []).filter(isDecision).length);
   if (!insights || !insights.length) {
     list.innerHTML = `<div class="ap-empty">${decidedCount ? "All caught up: nothing pending. Check <b>History</b> for what you've handled." : "No pending insights. Upload data or check back after new activity."}</div>`;
     return;
@@ -3018,12 +3042,7 @@ function renderApprovals(insights) {
        card each: they cannot be posted now, and as cards they sat on top of
        the posts that still can. */
     if (i.notice) {
-      return head + `
-      <div class="ap-missed" data-ins="${esc(i.id)}" role="note">
-        ${sic("alert")}
-        <span><b>${esc(i.headline || i.title)}.</b> ${esc(i.body || i.detail || "")}</span>
-        <button class="ap-missed-x" data-missed="${esc(i.id)}" aria-label="Dismiss this note">×</button>
-      </div>`;
+      return head + missedHtml(i);
     }
 
     // The week the Social Media Manager planned on its own: what it found and
@@ -3062,11 +3081,7 @@ function renderApprovals(insights) {
        seller's back, and it returned — so it has to say so itself, on the
        card, not in a toast that has long since gone. */
     const f = _failed[i.id];
-    const failBar = f ? `<div class="ins-failed${f.unsure ? " unsure" : ""}">${sic("alert")}
-        <span><b>${f.unsure
-          ? `We could not confirm this, ${esc(ago(f.at))}.`
-          : `This did not go through ${esc(ago(f.at))}.`}</b>
-        ${esc(f.reason)}</span></div>` : "";
+    const failBar = failHtml(i.id);
     return head + `
     <div class="ins-card mgr-card${f ? " has-failed" : ""}" data-ins="${esc(i.id)}" style="--mgr:${esc(i.manager_colour || "#5c6790")}">
       ${kind}
@@ -3091,16 +3106,7 @@ function renderApprovals(insights) {
   list.querySelectorAll("[data-reject]").forEach((b) => b.onclick = () => decide(b.dataset.reject, "disapprove"));
   list.querySelectorAll("[data-cancel]").forEach((b) => b.onclick = () => decide(b.dataset.cancel, "cancel"));
   list.querySelectorAll("[data-details]").forEach((b) => b.onclick = () => openDetails(b.dataset.details));
-  list.querySelectorAll("[data-missed]").forEach((b) => b.onclick = () => {
-    const id = b.dataset.missed;
-    const row = b.closest(".ap-missed");
-    if (row) row.remove();
-    if (state.lastState) state.lastState.insights = (state.lastState.insights || []).filter((x) => x.id !== id);
-    // put away on the server too, so it does not come back on the next load;
-    // a failure only means it shows again, so it is not worth a toast
-    api(`/api/smart/insight/${encodeURIComponent(id)}/decision`,
-        { method: "POST", json: { decision: "disapprove" } }).catch(() => {});
-  });
+  bindMissed(list);
   list.querySelectorAll("[data-apweek]").forEach((b) => b.onclick = () => {
     const card = insights.find((x) => x.id === b.dataset.apweek);
     if (card) approveWeek(card);
@@ -3925,7 +3931,9 @@ async function decide(id, decision) {
   // Content-post insights have their own detail popup; the panel actions
   // still go through the normal approve/dismiss flow below except the
   // content case which we route to its dedicated poster.
-  if (id && id.startsWith("content_") && decision === "approve") return saveContentToDevice(id);
+  // Its button says "Review the post", so it opens the post. The editor is where
+  // it is saved, posted or scheduled.
+  if (id && id.startsWith("content_") && decision === "approve") return openContentEditor(id);
   // Approving a planned post means "yes, and make it ready" — not just "set a
   // flag". It used to schedule a post with no picture on it, leaving the
   // seller to find that post again in the calendar, open it, generate the
@@ -3998,6 +4006,198 @@ async function decide(id, decision) {
       if (!$("historyDrawer").hidden) renderHistory();
     },
   });
+}
+
+// ---------- approvals as a deck of cards: right to approve, left to pass ----------
+/* The deck is what opens. The list, with its "Approve all", is one tap away, and
+   whoever picks it keeps it. */
+const AP_VIEW_KEY = "cx_ap_view";
+let _apSwipe = true;
+try { _apSwipe = localStorage.getItem(AP_VIEW_KEY) !== "list"; } catch (e) {}
+let _apLater = [];              // put to the back of the deck, in this order
+const _apGone = new Set();      // swiped away, answer still on its way
+let _apDragging = false;        // a repaint under a finger would drop the card
+let _apRepaint = false;
+
+function paintApprovalView() {
+  document.querySelectorAll("[data-apview]").forEach((b) =>
+    b.setAttribute("aria-pressed", String((b.dataset.apview === "swipe") === _apSwipe)));
+}
+function setApprovalView(view) {
+  _apSwipe = view !== "list";
+  try { localStorage.setItem(AP_VIEW_KEY, view); } catch (e) {}
+  paintApprovalView();
+  $("approvalList").innerHTML = "";
+  if (state.lastState) renderApprovals(state.lastState.insights);
+}
+
+function deckCards(insights) {
+  const back = (i) => _apLater.indexOf(i.id);
+  return insights.filter((i) => !i.notice && !_apGone.has(i.id))
+    .map((i, n) => [i, n]).sort((a, b) => back(a[0]) - back(b[0]) || a[1] - b[1]).map((p) => p[0]);
+}
+
+/* What each side of the card means. The weekly plan answers for every post in it,
+   so "left" there is not "cancel the week": it is "let me go one by one". */
+function deckWords(card) {
+  const id = String(card.id), f = _failed[id];
+  const yes = f ? (f.unsure ? "Check, then try again" : "Try again") : (card.cta || "Approve");
+  if (card.summary) return { yes, no: "One by one", decision: "later" };
+  if (id.startsWith("post_") || id.startsWith("po_")) return { yes, no: "Cancel", decision: "cancel" };
+  return { yes, no: "Not now", decision: "disapprove" };
+}
+
+function deckCardHtml(card, words) {
+  const chips = card.summary ? [card.occasion, ...(card.winners || []), ...(card.strugglers || [])].filter(Boolean)
+    .map((c) => `<span class="wk-chip">${esc(c)}</span>`).join("") : "";
+  const kind = card.summary ? `<span class="ins-kind plan">WEEKLY PLAN · ${esc(card.week_label || "")}</span>`
+    : card.kind_label ? `<span class="ins-kind ${card.kind === "reel" ? "reel" : "photo"}">${esc(card.kind_label)}</span>` : "";
+  const why = card.plan_reason || (card.purchase_order && card.reason) || "";
+  return `
+    <span class="deck-stamp yes" aria-hidden="true">Approve</span>
+    <span class="deck-stamp no" aria-hidden="true">${esc(words.no)}</span>
+    ${card.manager_name ? `<div class="deck-mgr">${sic(card.manager_icon || "spark")}<b>${esc(card.manager_name)}</b></div>` : ""}
+    ${kind}
+    ${failHtml(card.id)}
+    <h3>${esc(card.headline || card.title)}</h3>
+    <p>${esc(card.body || card.detail)}</p>
+    ${chips ? `<div class="wk-chips">${chips}</div>` : ""}
+    ${why ? `<div class="ins-why ${esc(card.signal || "")}">${esc(why)}</div>` : ""}
+    ${card.needs_from_you ? `<div class="ins-need">${sic(card.kind === "reel" ? "play" : "image")}<span>${esc(card.needs_from_you)}</span></div>` : ""}
+    <button type="button" class="btn ghost sm deck-more" data-deckmore>See details</button>`;
+}
+
+function renderDeck(insights) {
+  if (_apDragging) { _apRepaint = true; return; }
+  const list = $("approvalList");
+  const cards = deckCards(insights);
+  const notes = insights.filter((i) => i.notice);
+  const card = cards[0];
+  // The same card again (a refresh landed): leave it alone, someone is reading it.
+  const same = JSON.stringify([card, card && _failed[card.id], (cards[1] || {}).id, notes.map((i) => i.id)]);
+  if (list.dataset.deck === same && list.querySelector(".deck, .deck-done")) return;
+  list.dataset.deck = same;
+  const focused = list.contains(document.activeElement) ? document.activeElement.id : "";
+
+  const top = notes.map(missedHtml).join("");
+  if (!card) {
+    list.innerHTML = `${top}<div class="deck-done">${sic("check")}<b>All caught up</b>
+      <p>New ideas for your shop appear here. What you already decided is in History.</p></div>`;
+    bindMissed(list);
+    return;
+  }
+  const words = deckWords(card);
+  const colour = (c) => `style="--mgr:${esc(c.manager_colour || "#5c6790")}"`;
+  list.innerHTML = `${top}
+    <div class="deck">
+      ${cards[1] ? `<div class="deck-card under" inert ${colour(cards[1])}>${deckCardHtml(cards[1], deckWords(cards[1]))}</div>` : ""}
+      <article class="deck-card" id="deckTop" ${colour(card)}>${deckCardHtml(card, words)}</article>
+    </div>
+    <div class="deck-acts">
+      <button type="button" class="deck-no" id="deckNo"><i>${sic("close")}</i>${esc(words.no)}</button>
+      ${cards.length > 1 && !card.summary ? `<button type="button" class="deck-later" id="deckLater"><i>${sic("undo")}</i>Later</button>` : ""}
+      <button type="button" class="deck-yes" id="deckYes"><i>${sic("check")}</i>${esc(words.yes)}</button>
+    </div>
+    <p class="deck-hint">Swipe right to approve, left for “${esc(words.no.toLowerCase())}”.</p>`;
+  bindMissed(list);
+  list.querySelector("#deckTop [data-deckmore]").onclick = () => openDetails(card.id);
+  $("deckYes").onclick = () => deckDecide(card, "approve");
+  $("deckNo").onclick = () => deckDecide(card, words.decision);
+  if ($("deckLater")) $("deckLater").onclick = () => deckDecide(card, "later");
+  bindDeckDrag($("deckTop"), (right) => {
+    if (right && !confirmSwipe(card, words)) return false;
+    deckDecide(card, right ? "approve" : words.decision);
+    return true;
+  });
+  // Someone working through the deck by keyboard stays on the same button.
+  if (focused && $(focused)) $(focused).focus({ preventScroll: true });
+}
+
+/* These reach other people or answer for a whole week, and cannot be taken back.
+   A button says so in words before it is pressed; a thumb that slipped does not. */
+function confirmSwipe(card, words) {
+  const id = String(card.id);
+  if (id !== "winback_auto" && !id.startsWith("po_") && !card.summary) return true;
+  return confirm(`${words.yes}?\n\n${card.headline || card.title}`);
+}
+
+async function deckDecide(card, decision) {
+  const id = card.id;
+  const repaint = () => { if (state.lastState) renderApprovals(state.lastState.insights); };
+  if (_apGone.has(id)) return;
+  if (decision === "approve" && String(id).startsWith("content_")) return decide(id, decision);   // opens it, so it stays
+  throwCard(decision === "approve" ? 1 : decision === "later" ? 0 : -1);
+  _apGone.add(id);
+  // The next card is ready as this one leaves, not when the server answers.
+  const next = new Promise((go) => setTimeout(() => { repaint(); go(); }, 230));
+  if (decision === "later") {
+    _apLater = [..._apLater.filter((x) => x !== id), id];
+    _apGone.delete(id);
+    return next;
+  }
+  try {
+    await decide(id, decision);
+    if (decision === "disapprove") toastUndo("Moved to History.", async () => {
+      while (_jobs.some((j) => j.id === id)) await new Promise((go) => setTimeout(go, 150));
+      await api(`/api/smart/insight/${encodeURIComponent(id)}/decision`, { method: "POST", json: { decision: "reset" } });
+      await refreshApprovals(true);
+    });
+  } finally {
+    // Still in the list means it was not decided: they said no to "Cancel this
+    // order?", or the server could not be reached. So the card comes back.
+    _apGone.delete(id);
+    await next;
+    repaint();
+  }
+}
+
+function throwCard(way) {
+  const el = $("deckTop"); if (!el) return;
+  delete $("approvalList").dataset.deck;      // whatever comes next is drawn, even this card again
+  el.classList.remove("held");
+  el.classList.add("leaving");
+  el.style.transform = way ? `translateX(${way * 130}%) rotate(${way * 14}deg)` : "translateY(-60%) scale(.9)";
+}
+
+/* One set of pointer events for touch, pen and mouse. Up and down still scrolls
+   the page (touch-action: pan-y); sideways belongs to the card. */
+function bindDeckDrag(el, decideSide) {
+  let from = null, dx = 0;
+  const stamp = (side) => el.querySelector(".deck-stamp." + side);
+  const settle = () => {
+    from = null; _apDragging = false;
+    el.classList.remove("held");
+    if (!el.classList.contains("leaving")) {
+      el.style.transform = ""; stamp("yes").style.opacity = stamp("no").style.opacity = 0;
+    }
+    if (_apRepaint) { _apRepaint = false; if (state.lastState) renderApprovals(state.lastState.insights); }
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button || e.target.closest("button, a")) return;
+    from = { x: e.clientX, y: e.clientY, at: performance.now() }; dx = 0;
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!from) return;
+    dx = e.clientX - from.x;
+    if (!_apDragging) {
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(e.clientY - from.y) > Math.abs(dx)) { from = null; return; }
+      _apDragging = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("held");
+    }
+    el.style.transform = `translateX(${dx}px) rotate(${dx * 0.035}deg)`;
+    stamp("yes").style.opacity = Math.min(1, Math.max(0, dx / 90));
+    stamp("no").style.opacity = Math.min(1, Math.max(0, -dx / 90));
+  });
+  el.addEventListener("pointerup", () => {
+    if (!_apDragging) { from = null; return; }
+    const quick = Math.abs(dx) > 45 && Math.abs(dx) / (performance.now() - from.at) > 0.6;
+    _apDragging = false;
+    if (Math.abs(dx) > 100 || quick) decideSide(dx > 0);
+    settle();
+  });
+  el.addEventListener("pointercancel", settle);
 }
 
 // ---------- History drawer ----------
@@ -4495,7 +4695,7 @@ function thinData(rows, need, what, withKpis = true) {
 }
 
 function moduleShell(name, bodyHtml) {
-  setCrumb(name); showRail(false);
+  setCrumb(name);
   setView(`
     <div class="page-head">
       <h2>${esc(name)}</h2>
@@ -4544,15 +4744,21 @@ async function refreshCurrent() {
    have to press Back through twice. */
 function routeTo(id) {
   const want = id ? `#/module/${id}` : "#/";
-  if (location.hash === want) return;
+  // A page inside this module (#/module/account/email) is already the right place.
+  if (location.hash === want || (id && location.hash.startsWith(want + "/"))) return;
   if (id) history.pushState({ mod: id }, "", want);
   else history.replaceState({ mod: null }, "", want);
 }
 
 async function openModule(id) {
   rememberScroll(_currentModule);
+  if (id !== _currentModule) window.scrollTo(0, 0);      // a new page starts at its top
   _currentModule = id;
   routeTo(id);
+  showApprovalsPage(id === "approvals");
+  markTab(id);
+  if (id === "approvals") return openApprovals();
+  if (id === "account") return openAccountPage();
   if (id === "sales") return openSales();
   if (id === "inventory") return openInventory();
   if (id === "studio") return openStudio();
@@ -6804,18 +7010,80 @@ async function openMailAccount() {
 }
 
 /* ============================================================================
-   The Account tab. Everything the app asks a seller to set up once, in one
-   place: where they are, where and in what currency they sell, the address
-   their mail goes out from, their Instagram, their storefront payment gateway,
-   and (optionally) their own AI keys. One fetch, one screen. No secret is ever
-   shown back — only whether a thing is connected and its last four characters.
+   Account: a page, not a popup. Everything the app asks a seller to set up
+   once, in one place: where they are, where and in what currency they sell,
+   the address their mail goes out from, their Instagram, their storefront
+   payment gateway, and (optionally) their own AI keys. No secret is ever shown
+   back, only whether a thing is connected and its last four characters.
+
+   It used to put a full-screen "Opening your account…" over everything until
+   the server had answered. Now it opens on the tap like every other module:
+   the last saved copy first, the fresh one behind it.
+
+   On a computer the sections sit beside the one that is open. On a phone the
+   page is a list, and a section is a screen of its own (#/module/account/email)
+   that the back button leaves.
    ============================================================================ */
-let _account = null;
-async function openAccount() {
-  let d;
-  try { d = await withBusy("Opening your account…", "", () => api("/api/account")); }
-  catch (e) { return toast(e.message); }
-  _account = d;
+let _accDirty = false;          // something is typed that a repaint would lose
+
+/* From anywhere. `pane` opens one section, "" the start of the page, and
+   nothing leaves whichever section is already open. */
+function openAccount(pane) {
+  _accDirty = false;
+  if (pane !== undefined) {
+    const want = "#/module/account" + (pane ? "/" + pane : "");
+    if (_currentModule === "account" && $("accPage")) {
+      if (location.hash !== want) history.pushState({ mod: "account" }, "", want);
+      window.scrollTo(0, 0);
+      return showAccountPane(pane);
+    }
+    if (pane) history.pushState({ mod: "account" }, "", want);
+  }
+  return openModule("account");
+}
+
+async function openAccountPage() {
+  _accDirty = false;
+  _scrollAt.account = 0;      // the place it remembers was in some other section
+  await openCached("account", "Account", () => api("/api/account"), (d) => {
+    // The fresh copy can land while they are typing a key. Keep what they typed;
+    // the new figures are saved and show the next time the page opens.
+    if (_accDirty && $("accPage")) return;
+    renderAccount(d);
+  });
+}
+
+/* After a change: fetch, then repaint the section they are on. */
+async function reloadAccount() {
+  const d = await api("/api/account");
+  warmModWrite("account", d);
+  _accDirty = false;
+  if (_currentModule === "account") renderAccount(d);
+}
+
+function showAccountPane(id) {
+  const page = $("accPage"); if (!page) return;
+  const known = [...page.querySelectorAll("[data-pane]")].map((p) => p.dataset.pane);
+  const open = known.includes(id) ? id : "";
+  page.classList.toggle("open", !!open);          // a phone shows the list OR the section
+  const shown = open || known[0];                 // a computer always has one open
+  page.querySelectorAll("[data-pane]").forEach((p) => p.classList.toggle("active", p.dataset.pane === shown));
+  page.querySelectorAll("[data-nav]").forEach((b) => b.dataset.nav === shown
+    ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  setCrumb("Account");
+  if (shown === "whatsapp") fillWhatsAppPane();
+  // Drawn fresh each time, so it always shows the current connection.
+  if (shown === "email") renderMailGuide("accMailBox", { onDone: reloadAccount });
+  if (shown === "channels") {
+    const el = $("accChanStrip");
+    if (el && !el.dataset.loaded) { el.dataset.loaded = "1"; renderChannels("accChanStrip"); }
+  }
+  // consent.js moves its Cookie settings control into whichever slot is on screen.
+  if (window.cxCookieSettings) window.cxCookieSettings();
+}
+
+function renderAccount(d) {
+  _accDirty = false;
   const m = d.market || {};
   const opt = (list, val, labeler) => (list || []).map((x) =>
     `<option value="${esc(labeler(x).v)}"${labeler(x).v === val ? " selected" : ""}>${esc(labeler(x).t)}</option>`).join("");
@@ -7023,89 +7291,70 @@ async function openAccount() {
         <div class="chan-strip" id="accChanStrip"><div class="ap-empty">Loading channels…</div></div>
       </section>`;
 
-  // ---- left-hand nav: one row per settings area, with an inline icon ----
+  // ---- one row per section: its icon, its name, and where it stands ----
+  const trial = pl.trial || {};
+  const planNow = pl.launch_mode ? "Everything is open" : pl.is_paid ? pl.name
+    : trial.active ? `Free trial, ${trial.days_left} day${trial.days_left === 1 ? "" : "s"} left` : "Free trial ended";
+  const gateway = (pay.providers || {})[pay.active] || {};
+  const payNow = gateway.connected ? gateway.label : "";
   const NAV = [
-    ["store",     "Store",          '<path d="M4 4h16l-1 5H5L4 4Z"/><path d="M6 9v10h12V9"/><path d="M10 19v-5h4v5"/>'],
-    ["channels",  "Sales channels", '<path d="M3 6h18"/><path d="M6 6v13h12V6"/><path d="M9 10h6"/><path d="M9 14h6"/>'],
-    ["billing",   "Plan & Billing", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'],
-    ["payments",  "Payments",       '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="16.5" cy="12" r="1.2"/><path d="M3 9h13"/>'],
-    ["email",     "Email",          '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'],
-    ["instagram", "Instagram",      '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1"/>'],
-    ["whatsapp",  "WhatsApp",       '<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9 9.2c.3 1.9 2 3.6 3.9 3.9l1-.9 1.6.8"/>'],
-    ["api",       cg.enabled ? "ChatGPT & AI keys" : "API keys", '<circle cx="8" cy="12" r="3.4"/><path d="M11.2 12H20l-2.2 2.2M20 12l-2.2-2.2"/>'],
-    ["danger",    "Account",        '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/>'],
+    ["store",     "Store",          `${m.country_name || ""} · ${m.currency || ""}`, '<path d="M4 4h16l-1 5H5L4 4Z"/><path d="M6 9v10h12V9"/><path d="M10 19v-5h4v5"/>'],
+    ["channels",  "Sales channels", "Shopify, Amazon, WooCommerce, Wix", '<path d="M3 6h18"/><path d="M6 6v13h12V6"/><path d="M9 10h6"/><path d="M9 14h6"/>'],
+    ["billing",   "Plan & billing", planNow, '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'],
+    ["payments",  "Payments",       payNow || "Not connected", '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="16.5" cy="12" r="1.2"/><path d="M3 9h13"/>'],
+    ["email",     "Email",          email.connected ? email.address : "Not connected", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'],
+    ["instagram", "Instagram",      ig.connected ? "@" + (ig.username || "connected") : "Not connected", '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1"/>'],
+    ["whatsapp",  "WhatsApp",       "For your campaigns", '<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5Z"/><path d="M9 9.2c.3 1.9 2 3.6 3.9 3.9l1-.9 1.6.8"/>'],
+    ["api",       cg.enabled ? "ChatGPT & AI keys" : "AI keys", "Optional", '<circle cx="8" cy="12" r="3.4"/><path d="M11.2 12H20l-2.2 2.2M20 12l-2.2-2.2"/>'],
+    ["danger",    "Privacy & account", "Cookies, reset, delete", '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/>'],
   ];
-  const navHtml = NAV.map(([id, label, icon], i) =>
-    `<button type="button" data-nav="${id}"${i === 0 ? ' class="active"' : ""}>
-       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
-       <span>${label}</span></button>`).join("");
+  const PANES = {
+    store: marketHtml, channels: channelsHtml, billing: planHtml + creditsHtml, payments: paymentsHtml,
+    email: emailHtml, instagram: igHtml, api: apiHtml, danger: dangerHtml,
+    whatsapp: `<section class="acc-sec"><h4 style="margin-top:0;">WhatsApp for your campaigns</h4>
+      <div id="waSlot"><div class="ap-empty">Checking WhatsApp…</div></div></section>`,
+  };
 
-  openModal("Account", `
-    <style>
-      .acc2{display:flex;gap:0;min-height:440px}
-      .acc2-nav{flex:0 0 178px;display:flex;flex-direction:column;gap:2px;border-right:1px solid rgba(128,128,128,.18);padding-right:10px}
-      .acc2-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;color:var(--text,#e5e7eb);padding:9px 11px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.2}
-      .acc2-nav button svg{width:17px;height:17px;flex:none;opacity:.75}
-      .acc2-nav button:hover{background:rgba(128,128,128,.12)}
-      .acc2-nav button.active{background:rgba(128,128,128,.18);font-weight:600}
-      .acc2-nav button.active svg{opacity:1}
-      .acc2-body{flex:1 1 auto;min-width:0;padding:0 2px 4px 20px;max-height:64vh;overflow:auto}
-      .acc2-pane{display:none;max-width:600px}
-      .acc2-pane.active{display:block}
-      @media (max-width:640px){
-        .acc2{flex-direction:column}
-        .acc2-nav{flex:none;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid rgba(128,128,128,.18);padding:0 0 8px;margin-bottom:8px}
-        .acc2-nav button{width:auto;white-space:nowrap}
-        .acc2-body{padding:0;max-height:none}
-      }
-    </style>
-    <div class="acc2">
-      <nav class="acc2-nav">${navHtml}</nav>
-      <div class="acc2-body">
-        <div class="acc2-pane active" data-pane="store">${marketHtml}</div>
-        <div class="acc2-pane" data-pane="channels">${channelsHtml}</div>
-        <div class="acc2-pane" data-pane="billing">${planHtml}${creditsHtml}</div>
-        <div class="acc2-pane" data-pane="payments">${paymentsHtml}</div>
-        <div class="acc2-pane" data-pane="email">${emailHtml}</div>
-        <div class="acc2-pane" data-pane="instagram">${igHtml}</div>
-        <div class="acc2-pane" data-pane="whatsapp"><section class="acc-sec">
-          <h4 style="margin-top:0;">WhatsApp for your campaigns</h4>
-          <div id="waSlot"><div class="ap-empty">Checking WhatsApp…</div></div></section></div>
-        <div class="acc2-pane" data-pane="api">${apiHtml}</div>
-        <div class="acc2-pane" data-pane="danger">${dangerHtml}</div>
+  moduleShell("Account", `
+    <div class="acc-page" id="accPage">
+      <div class="acc-list">
+        <div class="acc-me">
+          <span class="acc-me-ico" aria-hidden="true">${esc((d.email || state.email || "?")[0].toUpperCase())}</span>
+          <span><b>${esc(d.email || state.email || "")}</b><span>${esc(planNow)}</span></span>
+        </div>
+        <nav class="acc-nav" aria-label="Account sections">${NAV.map(([id, label, note, icon]) => `
+          <button type="button" data-nav="${id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>
+            <span><b>${esc(label)}</b><span>${esc(note)}</span></span></button>`).join("")}
+        </nav>
+        <button type="button" class="acc-logout" data-acclogout>Log out</button>
       </div>
-    </div>
-    <div class="modal-actions"><button class="btn ghost" data-accx>Close</button></div>`, { wide: true });
+      <div class="acc-body">
+        <button type="button" class="acc-back" data-accback>${sic("arrow-left")}Account</button>
+        ${NAV.map(([id]) => `<div class="acc-pane" data-pane="${id}">${PANES[id]}</div>`).join("")}
+      </div>
+    </div>`);
 
-  // This screen was just rebuilt, which threw away the Cookie settings control
-  // along with the old DOM. consent.js puts it back into the slot above.
-  if (window.cxCookieSettings) window.cxCookieSettings();
-
-  // settings-style nav: show one pane at a time
-  (function () {
-    const navs = Array.from(document.querySelectorAll(".acc2-nav [data-nav]"));
-    const panes = Array.from(document.querySelectorAll(".acc2-pane"));
-    const body = document.querySelector(".acc2-body");
-    navs.forEach((b) => b.onclick = () => {
-      navs.forEach((n) => n.classList.toggle("active", n === b));
-      panes.forEach((p) => p.classList.toggle("active", p.dataset.pane === b.dataset.nav));
-      if (body) body.scrollTop = 0;
-      if (b.dataset.nav === "whatsapp") fillWhatsAppPane();
-      // The slot only becomes visible when its own pane opens, so re-home the
-      // control then: findSlot() prefers whichever slot is actually on screen.
-      if (window.cxCookieSettings) window.cxCookieSettings();
-      // The email guide is drawn fresh each time, so it always shows the
-      // current connection rather than the one from when Account opened.
-      if (b.dataset.nav === "email") renderMailGuide("accMailBox");
-      // Load the sales-channel connectors the first time that pane is opened.
-      if (b.dataset.nav === "channels") {
-        const el = $("accChanStrip");
-        if (el && !el.dataset.loaded) { el.dataset.loaded = "1"; renderChannels("accChanStrip"); }
-      }
-    });
-  })();
-
-  document.querySelector("[data-accx]").onclick = closeModal;
+  const page = $("accPage");
+  page.addEventListener("input", () => { _accDirty = true; });
+  page.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => {
+    const want = `#/module/account/${b.dataset.nav}`;
+    if (location.hash !== want) {
+      // On a phone a section is a step deeper, so Back returns to the list. On a
+      // computer it is a tab, and Back should leave Account.
+      const phone = window.matchMedia("(max-width: 900px)").matches;
+      history[phone ? "pushState" : "replaceState"]({ mod: "account", fromList: phone }, "", want);
+    }
+    window.scrollTo(0, 0);
+    showAccountPane(b.dataset.nav);
+  });
+  page.querySelector("[data-accback]").onclick = () => {
+    if (history.state && history.state.fromList) return history.back();
+    history.replaceState({ mod: "account" }, "", "#/module/account");
+    showAccountPane("");
+  };
+  page.querySelector("[data-acclogout]").onclick = () => $("logoutBtn").click();
+  showAccountPane(deepLinkPane());
 
   // when the selling country changes and the seller has not overridden the
   // currency, follow it — the same rule the server uses.
@@ -7119,14 +7368,16 @@ async function openAccount() {
 
   $("accSaveMarket").onclick = async () => {
     try {
-      _account = await withBusy("Saving…", "", () => api("/api/account/settings", { method: "POST", json: {
+      const saved = await withBusy("Saving…", "", () => api("/api/account/settings", { method: "POST", json: {
         country: $("accCountry").value, selling_country: $("accSelling").value,
         currency: $("accCcy").value } }));
-      toast("Saved. Your prices now show in " + ($("accCcy").value) + ".");
-      closeModal(); openAccount();
+      toast("Saved. Your prices now show in " + saved.market.currency + ".");
+      warmModWrite("account", saved);
+      _accDirty = false;
+      if (_currentModule === "account") renderAccount(saved);
     } catch (e) { toast(e.message, 7000); }
   };
-  if ($("accIg")) $("accIg").onclick = () => { closeModal(); openModule("instagram"); };
+  if ($("accIg")) $("accIg").onclick = () => openModule("instagram");
 
   // payment gateways
   document.querySelectorAll("[data-save]").forEach((b) => b.onclick = async () => {
@@ -7143,17 +7394,17 @@ async function openAccount() {
     try {
       await api(route, { method: "POST", json });
       toast(`${pid[0].toUpperCase() + pid.slice(1)} connected.`);
-      closeModal(); openAccount();
+      await reloadAccount();
     } catch (e) { toast(e.message, 7000); }
   });
   document.querySelectorAll("[data-use]").forEach((b) => b.onclick = async () => {
     try { await api("/api/site/gateway/provider", { method: "POST", json: { provider: b.dataset.use } });
-      closeModal(); openAccount(); } catch (e) { toast(e.message); }
+      await reloadAccount(); } catch (e) { toast(e.message); }
   });
   document.querySelectorAll("[data-disc]").forEach((b) => b.onclick = async () => {
     if (!confirm("Disconnect this gateway? Your storefront stops taking online payment through it.")) return;
     try { await api(`/api/site/gateway/disconnect?provider=${encodeURIComponent(b.dataset.disc)}`, { method: "POST" });
-      closeModal(); openAccount(); } catch (e) { toast(e.message); }
+      await reloadAccount(); } catch (e) { toast(e.message); }
   });
 
   // AI keys
@@ -7162,12 +7413,12 @@ async function openAccount() {
     const key = (document.querySelector(`[data-aikey="${id}"]`) || {}).value || "";
     if (!key.trim()) return toast("Paste a key first, or leave it blank to use ours.");
     try { await api("/api/account/ai-key", { method: "POST", json: { provider: id, api_key: key.trim() } });
-      toast("Saved. That AI now runs on your key."); closeModal(); openAccount(); }
+      toast("Saved. That AI now runs on your key."); await reloadAccount(); }
     catch (e) { toast(e.message, 7000); }
   });
   document.querySelectorAll("[data-airemove]").forEach((b) => b.onclick = async () => {
     try { await api(`/api/account/ai-key/${encodeURIComponent(b.dataset.airemove)}`, { method: "DELETE" });
-      toast("Removed. Back to ours."); closeModal(); openAccount(); } catch (e) { toast(e.message); }
+      toast("Removed. Back to ours."); await reloadAccount(); } catch (e) { toast(e.message); }
   });
 
   // ChatGPT
@@ -7178,7 +7429,7 @@ async function openAccount() {
       const r = await api("/api/account/chatgpt/retry", { method: "POST" });
       state.chatgpt = r.chatgpt;
       toast("The next piece of AI writing will try your ChatGPT plan again.", 5000);
-      closeModal(); openAccount();
+      await reloadAccount();
     } catch (e) { toast(e.message); }
   });
   if ($("accCgOff")) $("accCgOff").onclick = async () => {
@@ -7190,7 +7441,7 @@ async function openAccount() {
       toast(r.revoked ? "Done. One Tap Manager no longer uses your ChatGPT plan."
         : "Done here, but ChatGPT did not confirm it. To be sure, remove One Tap Manager in "
           + "ChatGPT: Settings, Security and login, Login connections.", 9000);
-      closeModal(); openAccount();
+      await reloadAccount();
     } catch (e) { toast(e.message, 6000); }
   };
 
@@ -7202,7 +7453,7 @@ async function openAccount() {
     try {
       const r = await api("/api/pay/cancel", { method: "POST", json: {} });
       toast(r.message || "Cancelled.", 6000);
-      closeModal(); openAccount();
+      await reloadAccount();
     } catch (e) { toast(e.message); }
   };
   if ($("accBuyCredits")) $("accBuyCredits").onclick = () => openBuyCredits(cr);
@@ -7342,7 +7593,8 @@ async function startCheckout(productId, successMsg, launchMsg) {
           }});
           closeModal();
           toast(successMsg || "Payment successful.", 5000);
-          openAccount();
+          await reloadAccount();
+          openAccount("billing");
         } catch (e) { toast(e.message, 6000); }
       },
     });
@@ -7403,6 +7655,7 @@ function confirmDelete() {
       try { localStorage.removeItem("cx_token"); localStorage.removeItem("cx_email"); } catch (e) {}
       resetSessionId();   // the old session belonged to the account we just deleted
       warmClear(); warmModClearAll();
+      forgetScreens();
       closeModal();
       if ($("appShell")) $("appShell").hidden = true;
       if ($("loginView")) $("loginView").hidden = false;
@@ -8714,7 +8967,7 @@ function wireMcDraft() {
   ["mcChWa", "mcChMail"].forEach((id) => { if ($(id)) $(id).addEventListener("change", plan); });
   plan();
   const ms = $("mcMailSetup");
-  if (ms) ms.onclick = (e) => { e.preventDefault(); openAccount(); };
+  if (ms) ms.onclick = (e) => { e.preventDefault(); openAccount("email"); };
   $("mcSend").onclick = async () => {
     const channels = [];
     if ($("mcChWa").checked) channels.push("whatsapp");
@@ -9600,8 +9853,9 @@ async function refreshApprovals(silent) {
     state.lastState = s;
     renderApprovals(s.insights);            // filters in-flight work itself
     prunePhantomFailures(s.insights);
+    warmWrite(s, (warmRead() || {}).pt);
     if (!silent) toast("Refreshed");
-  } catch (e) { if (!silent) toast(e.message); }
+  } catch (e) { if (!silent) toast(e.message); return e.message || "Could not load this."; }
 }
 
 /* A failure record outlives the card it belongs to, and insight ids repeat:
@@ -9620,6 +9874,9 @@ function prunePhantomFailures(insights) {
   if (changed) saveFailures();
 }
 $("refreshApprovals").onclick = () => refreshApprovals();
+$("apHome").onclick = () => goHome();
+document.querySelectorAll("[data-apview]").forEach((b) => b.onclick = () => setApprovalView(b.dataset.apview));
+paintApprovalView();
 
 // ---------- MODULE: Instagram connection ----------
 async function openInstagramModule() {
@@ -10322,9 +10579,30 @@ function shopPath() {
   return (_siteMeta && _siteMeta.public_path) || `/s/${_site.handle}`;
 }
 
+/* Shops are at this very address, except in the Android app: that runs on the
+   phone, so the server says where its shops are (`hosting`). The link is empty
+   until they are on the internet, and then no screen may show one. */
+function shopHost() { return (_siteMeta && _siteMeta.hosting) || { base: location.origin }; }
+function shopUrl() { return shopHost().base && shopPath() ? shopHost().base + shopPath() : ""; }
+function liveLine() {
+  const url = shopUrl(), note = shopHost().note;
+  return (url ? `Live at <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>` : "Published")
+    + (note ? `. ${esc(note)}` : "");
+}
+/* Keeps "Putting your shop online" honest: asks again until it is done. */
+function watchHosting() {
+  const el = $("siteLive");
+  if (!el || !shopHost().pending) return;
+  setTimeout(async () => {
+    if (!document.contains(el)) return;
+    try { _siteMeta.hosting = (await api("/api/site/state")).hosting; } catch (e) { return; }
+    el.innerHTML = liveLine();
+    watchHosting();
+  }, 3000);
+}
+
 function renderSite() {
   const live = _site.published && _site.handle;
-  const url = shopPath();
 
   const rail = STEPS.map((st, i) => {
     const done = i < stepIndex();
@@ -10340,8 +10618,8 @@ function renderSite() {
         <span class="site-dot ${live ? "live" : ""}"></span>
         <div>
           <b>${esc(_site.brand || "Your website")}</b>
-          <div class="muted tiny">${live
-            ? `Live at <a href="${esc(url)}" target="_blank" rel="noopener">${esc(location.origin + url)}</a>`
+          <div class="muted tiny"${live ? ' id="siteLive"' : ""}>${live
+            ? liveLine()
             : "Draft: only you can see it"}</div>
         </div>
       </div>
@@ -10357,6 +10635,7 @@ function renderSite() {
   $("sitePub").onclick = togglePublish;
   document.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => goStep(b.dataset.step));
   renderStep();
+  watchHosting();
 }
 
 async function goStep(id) {
@@ -10505,14 +10784,14 @@ function stepSetup() {
     </div>
 
     <div class="sup-sub">Web address</div>
-    <p class="muted tiny" style="margin:0 0 10px;">Your site always lives here. Pointing your own domain at it below does not take this address away.</p>
+    <p class="muted tiny" style="margin:0 0 10px;">Your site always lives here.${_siteMeta.hosting ? "" : " Pointing your own domain at it below does not take this address away."}</p>
     <div class="handle-row">
-      <span class="handle-pre">${esc(location.origin)}/</span>
+      <span class="handle-pre">${esc(shopHost().base)}/</span>
       <input id="siteHandle" value="${esc(_site.handle || "")}" placeholder="${esc((_siteMeta && _siteMeta.suggested_handle) || "your-company")}" />
       <span class="handle-state" id="handleState"></span>
     </div>
 
-    <div class="sup-sub">Your own domain <span class="muted tiny">optional</span></div>
+    ${_siteMeta.hosting ? "" : `<div class="sup-sub">Your own domain <span class="muted tiny">optional</span></div>
     <div class="sup-form-grid" style="grid-template-columns:1fr;">
       <label>Domain you own
         <input id="siteDomain" value="${esc(_site.custom_domain || "")}" placeholder="korastudio.com" /></label>
@@ -10533,7 +10812,7 @@ function stepSetup() {
         <button class="btn ghost sm" id="siteDomCheck" type="button">${sic("refresh")}Check it</button>
         <span class="muted tiny" id="siteDomState"></span>
       </div>
-    </div>
+    </div>`}
 
     <div class="sup-sub" id="setupLegal">Legal and contact details</div>
     <p class="muted tiny" style="margin:0 0 10px;">Every shop selling in India has to show who runs it
@@ -10601,12 +10880,13 @@ function setupGate() {
 
 /* ============================== STEP 2: THEME ============================ */
 function stepTheme() {
-  const cards = _siteMeta.themes.map((t) => {
+  const card = (t) => {
     const sel = _site.theme === t.id;
     const p = t.light;
     return `
       <div class="theme-card ${sel ? "sel" : ""}" data-theme-pick="${t.id}">
-        <div class="tc-mock" style="background:${p.bg};border-color:${p.border}">
+        ${t.own_layout ? `<img class="tc-shot" src="/smart-static/storefront/previews/${t.id}.webp?v=1" width="880" height="620" alt="A shop using the ${esc(t.label)} design, on a computer and a phone" />`
+        : `<div class="tc-mock" style="background:${p.bg};border-color:${p.border}">
           <div class="tc-row"><span class="tc-dot" style="background:${p.accent}"></span>
             <span class="tc-nav" style="background:${p.border}"></span><span class="tc-nav" style="background:${p.border}"></span></div>
           <div class="tc-title" style="color:${p.ink};font-family:${esc(fontStack(t.fonts.heading))};letter-spacing:${(t.layout.track || 0) / 100}em;text-transform:${t.layout.case === "upper" ? "uppercase" : "none"}">${esc(t.label)}</div>
@@ -10617,17 +10897,22 @@ function stepTheme() {
             <span style="background:${p.surface};border-color:${p.border};border-radius:${Math.min(8, t.layout.radius)}px"></span>
           </div>
           <div class="tc-btn" style="background:${p.accent};color:${p.accent_ink};border-radius:${Math.min(8, t.layout.radius)}px">Shop</div>
-        </div>
+        </div>`}
         <div class="tc-body">
           <div class="tc-head"><b>${esc(t.label)}</b>${sel ? `<span class="chan-pill live">Selected</span>` : ""}</div>
           <div class="muted tiny" style="margin:2px 0 7px;">${esc(t.genre)}</div>
           <p class="muted tiny">${esc(t.blurb)}</p>
-          <div class="motion-chips">${t.motion.map((m) => `<span>${esc(MOTION_LABEL[m] || m)}</span>`).join("")}</div>
+          ${t.own_layout ? "" : `<div class="motion-chips">${t.motion.map((m) => `<span>${esc(MOTION_LABEL[m] || m)}</span>`).join("")}</div>`}
         </div>
       </div>`;
-  }).join("");
-  return `<p class="muted" style="margin:6px 0 16px;">Each theme is a different website, its own layout, type scale and motion, not a colour swap. Pick the closest one; you can change every detail in the next step.</p>
-    <div class="theme-grid">${cards}</div>`;
+  };
+  const fresh = _siteMeta.themes.filter((t) => t.own_layout), older = _siteMeta.themes.filter((t) => !t.own_layout);
+  return `<p class="muted" style="margin:6px 0 16px;">Six designs, each with its own page layout. Pick the one made for what you sell. You can change the words, photos, colours and fonts in the next step.</p>
+    <div class="theme-grid big">${fresh.map(card).join("")}</div>
+    <details class="theme-older" ${older.some((t) => t.id === _site.theme) ? "open" : ""}>
+      <summary>Older designs (${older.length})</summary>
+      <div class="theme-grid">${older.map(card).join("")}</div>
+    </details>`;
 }
 
 const MOTION_LABEL = {
@@ -10834,7 +11119,7 @@ function gFeatured() {
       ${field("Label", "copy.feat_eyebrow", { ph: "Handpicked" })}
       ${field("Heading", "copy.feat_title", { ph: "Featured" })}
     </div>
-    <p class="muted tiny">The first ten products you have listed, in name order.</p>`;
+    <p class="muted tiny">The products you mark as featured in <b>Product Management</b>. If you have marked none, a few are chosen for you.</p>`;
 }
 
 function gStats() {
@@ -10884,7 +11169,7 @@ function gProducts() {
       ${field("Heading", "copy.all_title", { ph: "All products" })}
       ${field("Shop page heading", "copy.shop_title", { ph: "Everything we sell" })}
     </div>
-    ${field("Product layout", "style.card_style", { type: "select", options: [["", `Theme default (${t.layout.grid})`], ["cards", "Cards: square photos in a grid"], ["editorial", "Editorial: tall photos, no borders"], ["list", "List: a menu-style row per product"]] })}
+    ${field("Product layout", "style.card_style", { type: "select", options: [["", t.own_layout ? "The design's own" : `Theme default (${t.layout.grid})`], ["cards", "Cards: square photos in a grid"], ["editorial", "Editorial: tall photos, no borders"], ["list", "List: a menu-style row per product"]] })}
     <p class="muted tiny">Photos, prices and stock live in <b>Product Management</b>. ${fmt(_siteMeta.counts.listed)} product${_siteMeta.counts.listed === 1 ? "" : "s"} listed${_siteMeta.counts.no_image ? `, ${fmt(_siteMeta.counts.no_image)} still without a photo` : ""}.</p>
     <button class="btn ghost sm" id="edToProducts">Open Product Management →</button>`;
 }
@@ -11173,7 +11458,7 @@ async function renderGateway() {
 /* ============================= STEP 5: PUBLISH =========================== */
 function stepPublish() {
   const c = _siteMeta.counts;
-  const url = location.origin + shopPath();
+  const url = shopUrl();
   const checks = [
     [!!_site.brand, "Brand name set"],
     [!!_site.handle, "Web address chosen"],
@@ -11197,15 +11482,16 @@ function stepPublish() {
           : "You can still publish, the warnings above are things shoppers will notice."}</p>
       <div class="row" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
         <button class="btn ${_site.published ? "ghost" : "primary"}" id="pubBtn">${_site.published ? "Unpublish site" : "Publish my site"}</button>
-        ${_site.published ? `<a class="btn ghost" href="${esc(shopPath())}" target="_blank" rel="noopener">Visit site ↗</a>` : ""}
+        ${_site.published ? `<a class="btn ghost" href="${esc(url || shopPath())}" target="_blank" rel="noopener">${url ? "Visit site ↗" : "See it here"}</a>` : ""}
       </div>
     </div>
     <div class="card">
       <h4 style="margin:0 0 12px;">Your link</h4>
-      <div class="share-row"><input id="shareUrl" readonly value="${esc(url)}" /><button class="btn ghost sm" id="copyUrl">Copy</button></div>
-      <p class="muted tiny" style="margin-top:10px;">Share this anywhere: Instagram bio, WhatsApp, a QR code on your packaging.</p>
-      <div class="sup-sub">Custom domain</div>
-      <p class="muted tiny" style="margin:0;">Not set up yet. When you're ready to point your own domain here, say the word and we'll wire it up.</p>
+      ${url ? `<div class="share-row"><input id="shareUrl" readonly value="${esc(url)}" /><button class="btn ghost sm" id="copyUrl">Copy</button></div>
+      <p class="muted tiny" style="margin-top:10px;">Share this anywhere: Instagram bio, WhatsApp, a QR code on your packaging.</p>`
+      : `<p class="muted tiny" style="margin:0;">${esc(shopHost().note || "Choose a web address in Setup first.")}</p>`}
+      ${_siteMeta.hosting ? "" : `<div class="sup-sub">Custom domain</div>
+      <p class="muted tiny" style="margin:0;">Not set up yet. When you're ready to point your own domain here, say the word and we'll wire it up.</p>`}
     </div>
   </div>`;
 }
@@ -11280,6 +11566,8 @@ function wireStep() {
     _site.style.accent = ""; _site.style.accent_dark = "";
     _site.style.heading_font = ""; _site.style.body_font = "";
     _site.style.radius = null; _site.style.card_style = "";
+    _site.style.accent_font = ""; _site.style.pairing = "";
+    _site.style.heading_weight = null; _site.style.heading_track = null; _site.style.heading_scale = null;
     siteMark();
     // the recommended pairings depend on the theme, so re-rank them
     loadPairings().then(() => { if (_step === "editor") renderStep(); });
@@ -11439,7 +11727,7 @@ async function togglePublish() {
     const d = await api("/api/site/publish", { method: "POST", json: { published: want } });
     _siteMeta = d; _site = JSON.parse(JSON.stringify(d.site)); _siteDirty = false;
     renderSite();
-    toast(want ? `Live at ${location.origin}${shopPath()}` : "Site unpublished");
+    toast(!want ? "Site unpublished" : shopUrl() ? `Live at ${shopUrl()}` : "Site published");
   } catch (e) { toast(e.message, 5000); }
 }
 
@@ -14411,28 +14699,22 @@ function warmOnIntent() {
 
 /* ---------- tab bar (phone) ----------
    Three places a seller goes from any screen: Home, the approvals waiting on
-   them, and their Account. The tab bar is hidden by CSS above 900px, where the
-   approval panel is a column beside the workspace and Account is in the top bar. */
-(function wireTabbar() {
-  const bar = $("tabbar"); if (!bar) return;
-  const mark = (name) => bar.querySelectorAll("button").forEach((b) =>
-    name === b.dataset.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  bar.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-tab]"); if (!b) return;
-    const tab = b.dataset.tab;
-    if (tab === "home") { mark("home"); window.scrollTo({ top: 0, behavior: "smooth" }); goHome(); }
-    else if (tab === "account") { openAccount(); }
-    else if (tab === "approvals") {
-      mark("approvals");
-      const panel = $("approvalPanel");
-      _apShut = false; panel.classList.remove("shut");
-      const head = $("apHead"); if (head) head.setAttribute("aria-expanded", "true");
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
-  // Any move to a module or back home resets the highlighted tab.
-  window.addEventListener("hashchange", () => mark("home"));
-})();
+   them, and their Account. Above 900px CSS hides it and the same two pages are
+   in the top bar. */
+function markTab(id) {
+  const tab = id === "approvals" || id === "account" ? id : "home";
+  const mark = (b, on) => (on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  document.querySelectorAll("#tabbar [data-tab]").forEach((b) => mark(b, b.dataset.tab === tab));
+  if ($("approvalsBtn")) mark($("approvalsBtn"), id === "approvals");
+  if ($("accountBtn")) mark($("accountBtn"), id === "account");
+}
+$("tabbar").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  if (b.dataset.tab === "account") return openAccount("");
+  if (b.dataset.tab === "approvals") return openModule("approvals");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  goHome();
+});
 
 /* ---------- pointer-tracking glow on app tiles ----------
    Writes the cursor position into --mx/--my on whichever tile is under the

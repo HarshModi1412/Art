@@ -540,17 +540,71 @@ def place_order(seller: str, customer: dict, lines: list[dict],
     return order
 
 
+def import_customer(seller: str, record: dict) -> None:
+    """Add a shopper who joined where the shop is hosted, or update them. The
+    record is complete, password hash included."""
+    seller = _norm_email(seller)
+    rows = _customers(seller)
+    old = next((c for c in rows if c["id"] == record["id"]), None)
+    if old is None:
+        rows.append(dict(record))
+    else:
+        # An order carries the customer as they were when it was placed, which
+        # must not undo a password they have set since.
+        password = record.get("password") or old.get("password") or ""
+        old.update(record, password=password, password_set=bool(password),
+                   guest=not password)
+    _save_customers(seller, rows)
+
+
+def import_order(seller: str, order: dict, customer: dict) -> bool:
+    """Save an order placed where the shop is hosted (the Android app's shops run
+    on a web host, not on the phone). It was priced and checked there. False if it
+    is here already, so handing one in twice is safe.
+
+    The caller then runs import_stock for each line, and does what place_order does
+    after that: replenish.after_order and sync_sales. They are apart so that a phone
+    that loses its signal halfway can go on where it stopped (phone_shop.py)."""
+    seller = _norm_email(seller)
+    if get_order(seller, order["id"]):
+        return False
+    import_customer(seller, customer)
+    if order.get("coupon"):
+        from backend.core import discounts
+        discounts.record_use(seller, order["coupon"], order["order_no"],
+                             order["total"], order["discount"])
+    rows = _orders(seller)
+    rows.append(order)
+    _save_orders(seller, rows)
+    return True
+
+
+def import_stock(seller: str, item: dict, was: int | None) -> None:
+    """Take one line of an imported order out of stock. `was` is what
+    products.stock_of said before the first try: any other number now means that
+    a try was saved although its answer got lost. Raises when it can't be saved."""
+    seller = _norm_email(seller)
+    which = item["product_id"], item.get("variant_id") or None
+    if products.stock_of(seller, *which) == was:
+        products.adjust_stock(seller, which[0], -int(item["qty"]), variant_id=which[1])
+    _consume_materials(seller, [item], sign=-1)
+
+
 def _consume_stock(seller: str, items: list[dict], sign: int = -1) -> None:
     """Move product stock and, where a product is linked to inventory in Supply
     Management, the materials behind it. Never raises — a stock-keeping problem
     must not lose an order that a shopper already placed."""
-    from backend.core import supply
     for it in items:
         try:
             products.adjust_stock(seller, it["product_id"], sign * int(it["qty"]),
                                   variant_id=it.get("variant_id") or None)
         except Exception:  # noqa: BLE001
             pass
+    _consume_materials(seller, items, sign)
+
+
+def _consume_materials(seller: str, items: list[dict], sign: int = -1) -> None:
+    from backend.core import supply
     try:
         maps = supply.get_maps(seller)
     except Exception:  # noqa: BLE001

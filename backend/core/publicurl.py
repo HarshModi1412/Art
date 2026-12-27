@@ -55,6 +55,22 @@ def configured() -> str:
     return raw
 
 
+def shop_host() -> dict | None:
+    """Where shops are on the internet, when that is not where this app runs.
+
+    None on the website: shops share its address. The Android app replaces this
+    (phone_shop.py), because the app runs on a phone and its shops on a web
+    host: {"base": "https://shops.example.com", "note": ""}. An empty base means
+    shops are not on the internet yet, so no link to one may be shown or sent."""
+    return None
+
+
+def share_picture(url: str) -> str | None:
+    """A public address for one of this app's own pictures, when shops are hosted
+    elsewhere. None: it is public already, at this app's address."""
+    return None
+
+
 def is_local(host: str) -> bool:
     return (host or "").split(":")[0].lower() in _LOCAL
 

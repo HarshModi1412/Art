@@ -116,7 +116,7 @@ def contact_ctx(email: str) -> dict:
     WhatsApp number for it to open)."""
     from backend.core import chatlink, whatsapp
     out = {"founder": founder_name(email), "has_site": bool(store_link(email)), "chat_prefix": ""}
-    if not out["has_site"] and whatsapp._cfg(email).get("number"):  # noqa: SLF001
+    if not out["has_site"] and _base() and whatsapp._cfg(email).get("number"):  # noqa: SLF001
         try:
             out["chat_prefix"] = f"{_base()}/w/{chatlink.token(email)}/"
         except Exception as e:  # noqa: BLE001
@@ -134,7 +134,11 @@ def _symbol(email: str) -> str:
 
 
 def _base() -> str:
+    """Where customers can open links, or "" when shops are not online yet."""
     from backend.core import publicurl
+    host = publicurl.shop_host()
+    if host is not None:
+        return host["base"]
     return (publicurl.configured() or messaging.APP_URL).rstrip("/")
 
 
@@ -142,11 +146,11 @@ def store_link(email: str) -> str:
     """The seller's live shop, or "" when it is not published (a code that
     cannot be used online is still good to show in person)."""
     try:
-        from backend.core import sitebuilder
+        from backend.core import publicurl, sitebuilder
         site = sitebuilder.get_site(email) or {}
-        if not site.get("published") or not site.get("handle"):
+        if not site.get("published") or not site.get("handle") or not _base():
             return ""
-        if site.get("custom_domain"):
+        if site.get("custom_domain") and publicurl.shop_host() is None:
             return f"https://{site['custom_domain']}/"
         return f"{_base()}/s/{site['handle']}"
     except Exception:  # noqa: BLE001
@@ -154,8 +158,12 @@ def store_link(email: str) -> str:
 
 
 def absolute(url: str) -> str:
+    from backend.core import publicurl
     if not url or url.startswith("http"):
         return url or ""
+    shared = publicurl.share_picture(url)
+    if shared is not None:
+        return shared
     return f"{_base()}/{url.lstrip('/')}"
 
 

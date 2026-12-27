@@ -293,21 +293,21 @@ ok("todayHeadline" in JS and "(items || []).length + open.length" in JS,
 print("\nWhat a phone screen can actually hold")
 # =====================================================================
 
-ok('id="apCount"' in HTML and "paintApprovalCount" in JS,
-   "the approval panel shows how many decisions are waiting")
-ok(re.search(r"@media \(max-width: 900px\)\s*\{[^@]*?\.approvals\.shut #approvalList\s*\{[^}]*display:\s*none",
-             CSS, re.S),
-   "and arrives shut on a phone",
-   "Measured: nine cards, 2,261px, 35% of the whole Home screen, stacked "
-   "below four groups of tiles where nobody scrolls. Home went 6,573px -> "
-   "4,389px. Beside the workspace it costs no vertical space and stays open.")
-ok('@media (min-width: 901px) { .ap-count { display: none; } }' in CSS,
-   "the count is a phone thing only — the desktop column shows the cards")
-ok('e.target.closest(".ap-head-actions")' in JS,
-   "History and Refresh still work inside that header",
-   "They live in the same row as the toggle.")
-ok('window.matchMedia("(max-width: 900px)")' in JS,
-   "and the header is only announced as a button where it is one")
+ok('id="apCount"' in HTML and 'id="tabBadge"' in HTML and 'id="topApBadge"' in HTML
+   and "paintApprovalCount" in JS,
+   "how many decisions are waiting shows on every way in to Approvals")
+ok(re.search(r"\.approvals, \.shell-body\.ap-page > \.main \{ display: none; \}", CSS)
+   and 'if (id === "approvals") return openApprovals();' in JS,
+   "and Approvals is a page of its own, not a column or a stack under Home",
+   "Stacked under Home it was 2,261px, 35% of the screen, below four groups "
+   "of tiles where nobody scrolls.")
+ok('_apSwipe = localStorage.getItem(AP_VIEW_KEY) !== "list"' in JS,
+   "it opens as a deck of cards to swipe, unless the seller chose the list")
+ok(re.search(r"function renderDeck\(insights\) \{.*?failHtml|function deckCardHtml\(.*?failHtml\(card\.id\)", JS, re.S)
+   and "notes.map(missedHtml)" in JS,
+   "and a job that failed, or posts that were missed, show on the deck too")
+ok('if (id === "account") return openAccountPage();' in JS and 'withBusy("Opening your account' not in JS,
+   "Account is a page as well, with no full-screen wait in front of it")
 
 ok(re.search(r"\.btn\.tiny,\s*\.btn\.xs\s*\{[^}]*min-height:\s*44px", CSS),
    "no touch target is left at 36px",

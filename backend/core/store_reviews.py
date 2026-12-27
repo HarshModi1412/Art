@@ -107,6 +107,19 @@ def add(seller: str, customer: dict, product_id: str, rating, text: str) -> dict
     return public(rec)
 
 
+def import_review(seller: str, rec: dict) -> None:
+    """Take in a review written where the shop is hosted, checked there. The
+    caller runs sync() once after the last one."""
+    with _lock:
+        rows = list(_all(seller))
+        old = next((r for r in rows if r.get("id") == rec["id"]), None)
+        if old is None:
+            rows.append(dict(rec))
+        else:                           # whether it is hidden is the seller's choice
+            old.update(rec, hidden=bool(old.get("hidden")))
+        _save(seller, rows)
+
+
 def public(r: dict) -> dict:
     return {"id": r["id"], "name": r.get("name") or "A customer", "rating": r.get("rating"),
             "text": r.get("text") or "", "date": str(r.get("created_at") or "")[:10],

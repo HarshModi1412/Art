@@ -68,7 +68,11 @@ print("\n== 3. site state, themes, handle ==")
 r = c.get("/api/site/state", headers=H)
 must(r.status_code == 200, f"site state ({r.status_code})", r.text[:300])
 st = r.json()
-must(len(st["themes"]) == 8, f"8 themes offered (got {len(st['themes'])})")
+must(len(st["themes"]) == 14, f"14 designs offered (got {len(st['themes'])})")
+must([t["id"] for t in st["themes"] if t["own_layout"]] == ["runway", "jharokha", "label", "bazaar", "daily", "rooms"],
+     "the six designs with their own layout come first")
+must(all(os.path.exists(os.path.join("Smart CafeX", "storefront", "previews", t["id"] + ".webp"))
+         for t in st["themes"] if t["own_layout"]), "each of the six has a picture for the picker")
 must(len(st["fonts"]) >= 18, f"{len(st['fonts'])} fonts offered")
 must(st["counts"]["listed"] == 2, f"2 products listed (got {st['counts']['listed']})")
 
@@ -209,7 +213,7 @@ r = c.get("/api/channels", headers=H)
 ch = {x["id"]: x for x in r.json()["channels"]}
 # Flipkart/Myntra "yet to come" rows were removed -- they weren't offering the
 # seller anything to act on. Re-add cases here once those channels are real.
-must(set(ch) == {"site", "shopify", "amazon"}, f"3 channels (got {sorted(ch)})")
+must(set(ch) == {"site", "shopify", "woocommerce", "wix", "amazon"}, f"5 channels (got {sorted(ch)})")
 must(ch["site"]["status"] == "live" and ch["site"]["enabled"], "my site is live and counted")
 r = c.post("/api/channels/toggle", headers=H, json={"channel": "site", "enabled": False})
 must(r.status_code == 200, "toggle my site off")

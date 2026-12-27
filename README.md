@@ -57,14 +57,24 @@ uploads and marketplace connectors feed.
 
 ```
 backend/core/
-  sitebuilder.py   8 themes, 20 fonts, the site document, handle index
+  sitebuilder.py   6 designs + 8 older themes, fonts, the site document, handle index
   storefront.py    shopper accounts, cart pricing, orders, the sales mirror
 Smart CafeX/storefront/
   store.html/.css/.js   the public shop — one page app, theme-driven
+  designs.js/.css       the six designs that draw their own home page
 supabase/site.sql       migration (additive; safe to re-run)
 ```
 
-**Themes.** Eight, each a different website rather than a recolour — Studio,
+**Designs.** Six, each with its own page layout, made for a kind of shop: Runway
+(clothing), Jharokha (jewellery), Label (perfume and beauty), Bazaar (ethnic wear,
+gifts, snacks), Daily (food, big ranges) and Rooms (home, handmade). The palettes
+and fonts are `sitebuilder.DESIGNS`; the layouts are `storefront/designs.js` and
+their looks `storefront/designs.css`; the picker's pictures are in
+`storefront/previews/`. A new shop opens in the design made for its products
+(`_FIRST_DESIGN`). Each product appears once on a home page, and every section the
+seller can switch on is drawn: `scripts/test_storefront_render.js` checks both.
+
+**Older themes.** Eight more share one page layout and stay for shops already on them — Studio,
 Maison, Charge, Atelier, Lustre, Counter, Bloom and Obsidian — with their own
 layout, type scale, palette and motion: fade-up reveals, headline word-rise,
 mask reveals, vertical parallax, horizontal collection rails, pinned sections,
@@ -1941,4 +1951,9 @@ There is one interface at `/smart`; `/app` permanently redirects to it.
 - Translucent navigation bar, large titles, app-icon module tiles, inset-grouped cards.
 - Dialogs are sheets: they rise from the bottom on a phone. A three-tab bar (Home, Approvals,
   Account) replaces the crowded header on phones.
+- Approvals and Account are pages (`#/module/approvals`, `#/module/account/<section>`), not a
+  side column and a popup. Both paint the last saved copy at once and refresh behind it.
+  Approvals opens as a deck: right approves, left passes, Later puts a card at the back.
+  Anything that emails a supplier, messages customers or answers for a whole week asks first.
+  The list, with Approve all, is one tap away and is remembered (`cx_ap_view`).
 - Motion is short and springy, and collapses to a plain fade under `prefers-reduced-motion`.

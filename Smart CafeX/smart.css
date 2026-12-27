@@ -221,7 +221,7 @@ h1,h2,h3,h4 { margin: 0; color: var(--text); }
    late enough to read as lag. The app draws its own; this removes the
    duplicate. */
 .btn, button, .app-tile, .today-row, .task-item, .ins-card, .cal-post,
-.task-open, .ap-head, [role="button"], a {
+.task-open, .deck-card, [role="button"], a {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -328,19 +328,15 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .theme-switch button[aria-pressed="true"] { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
 
 /* ---------- shell layout ---------- */
-.shell-body { display: grid; grid-template-columns: 1fr 340px; align-items: start; }
+.shell-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .main { padding: 22px max(clamp(16px, 3vw, 30px), env(safe-area-inset-right, 0px))
                  calc(60px + env(safe-area-inset-bottom, 0px))
                  max(clamp(16px, 3vw, 30px), env(safe-area-inset-left, 0px));
         min-width: 0; }
-.approvals { position: sticky; top: 54px; height: calc(100vh - 54px); overflow-y: auto;
-  background: var(--surface); border-left: 1px solid var(--border); padding: 16px 15px; }
-.ap-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 0.90625rem; }
-.ap-head-actions { display: flex; gap: 6px; }
-.ap-sub { margin: 4px 0 12px; }
-
-.shell-body.no-rail { grid-template-columns: 1fr; }
-.shell-body.no-rail .approvals { display: none; }
+/* Approvals is a page of its own (ios.css has its styles). Its element stays in the
+   shell, so it is shown instead of .main rather than drawn into it. */
+.approvals, .shell-body.ap-page > .main { display: none; }
+.shell-body.ap-page > .approvals { display: block; }
 
 /* ---------- cards ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
@@ -944,8 +940,6 @@ td { color: var(--text-2); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
-  .shell-body { grid-template-columns: 1fr; }
-  .approvals { position: static; height: auto; border-left: none; border-top: 1px solid var(--border); }
 }
 @media (max-width: 720px) {
   .tb-brand span:not(.logo-chip) { display: none; }
@@ -1350,6 +1344,14 @@ td { color: var(--text-2); }
 .theme-card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; cursor: pointer; transition: border-color .18s, transform .18s, box-shadow .18s; }
 .theme-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
 .theme-card.sel { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+.theme-grid.big { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+@media (min-width: 1000px) { .theme-grid.big { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tc-shot { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
+.theme-older { margin-top: 24px; }
+.theme-older summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.theme-older summary::before { content: "+"; width: 22px; font-size: 1.25rem; font-weight: 500; }
+.theme-older[open] summary::before { content: "\2212"; }
+.theme-older[open] summary { margin-bottom: 10px; }
 .tc-mock { height: 154px; border-bottom: 1px solid; padding: 13px 15px; display: flex; flex-direction: column; gap: 9px; }
 .tc-row { display: flex; align-items: center; gap: 6px; }
 .tc-dot { width: 13px; height: 13px; border-radius: 4px; display: block; }
@@ -2725,45 +2727,6 @@ input:required:invalid, .fld.req input:placeholder-shown { border-color: var(--p
                   max(14px, env(safe-area-inset-left, 0px)); }
 }
 
-/* The approval panel is a 340px column beside the workspace. On a phone
-   there is no beside — it stacks underneath, where it is still reachable
-   but is not competing with the thing the seller opened. */
-@media (max-width: 900px) {
-  .shell-body { grid-template-columns: 1fr; }
-  .approvals { position: static; height: auto; max-height: none;
-    border-left: none; border-top: 1px solid var(--border); }
-
-  /* WHY IT ARRIVES SHUT.
-     "Stacks underneath" was true and still cost 2,261px — measured, nine
-     cards, 35% of the whole home screen — sitting below four groups of tiles
-     where nobody scrolls. A column beside the workspace can afford to show
-     everything at once because it costs no vertical space; the same column
-     stacked underneath cannot. So on a phone it arrives as one line saying
-     how many decisions are waiting, and opens when the seller wants them.
-     Nothing is hidden: the count is the point, and it is the honest summary
-     of what the panel contains. */
-  .approvals { padding-top: 4px; }
-  .ap-head {
-    padding: 14px 2px; margin: 0; cursor: pointer; gap: 10px;
-    min-height: 44px;
-  }
-  .ap-head::after {
-    content: "›"; margin-left: auto; font-size: 1.1875rem; color: var(--muted);
-    transition: transform .18s ease; flex: none;
-  }
-  .approvals:not(.shut) .ap-head::after { transform: rotate(90deg); }
-  .approvals.shut .ap-sub, .approvals.shut #approvalList { display: none; }
-  .approvals.shut .ap-head-actions { display: none; }
-  .ap-count {
-    background: var(--primary-soft); color: var(--primary);
-    border-radius: 99px; padding: 2px 9px; font-size: 0.75rem; font-weight: 700;
-    flex: none;
-  }
-}
-/* Beside the workspace there is nothing to fold away — the column is always
-   open and its header is not a button. */
-@media (min-width: 901px) { .ap-count { display: none; } }
-
 /* NOTE: there used to be `html, body { overflow-x: hidden }` here.
    It clipped every page at one viewport height.
 
@@ -3598,7 +3561,6 @@ input:required:invalid, .fld.req input:placeholder-shown { border-color: var(--p
    which ADDS to whatever `bottom` or `left` is in force at that width rather
    than replacing it. env() is 0 on every device without an inset, so none of
    this moves a desktop pixel.  */
-.approvals { top: calc(54px + env(safe-area-inset-top, 0px)); }
 .toast      { margin-bottom: env(safe-area-inset-bottom, 0px);
               margin-right:  env(safe-area-inset-right, 0px); }
 .busy-back  { margin-bottom: env(safe-area-inset-bottom, 0px);

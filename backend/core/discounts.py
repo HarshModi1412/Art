@@ -221,15 +221,29 @@ def redeem(seller: str, code: str, subtotal: float, order_no: str,
     code = normalize_code(code)
     with _lock:
         res = check(seller, code, subtotal, fresh=True)
-        codes = dict(_codes(seller, fresh=True))
-        rec = dict(codes[code])
-        rec.update({"redeemed_at": datetime.now().isoformat(timespec="seconds"),
-                    "order_no": str(order_no or "")[:40],
-                    "order_total": round(float(order_total or 0), 2),
-                    "discount_given": res["amount"]})
-        codes[code] = rec
-        user_store.set_key(seller, KEY, codes)
+        _mark_used(seller, code, order_no, order_total, res["amount"])
     return res
+
+
+def record_use(seller: str, code: str, order_no: str, order_total: float,
+               discount_given: float) -> None:
+    """Note a code used on an order that was checked somewhere else, even if it
+    has expired in the meantime. Ignores a code that no longer exists."""
+    seller, code = _norm(seller), normalize_code(code)
+    with _lock:
+        if isinstance(_codes(seller, fresh=True).get(code), dict):
+            _mark_used(seller, code, order_no, order_total, discount_given)
+
+
+def _mark_used(seller: str, code: str, order_no: str, order_total: float,
+               discount_given: float) -> None:
+    codes = dict(_codes(seller, fresh=True))
+    codes[code] = {**codes[code],
+                   "redeemed_at": datetime.now().isoformat(timespec="seconds"),
+                   "order_no": str(order_no or "")[:40],
+                   "order_total": round(float(order_total or 0), 2),
+                   "discount_given": discount_given}
+    user_store.set_key(seller, KEY, codes)
 
 
 def release(seller: str, code: str, order_no: str) -> None:
@@ -249,11 +263,12 @@ def release(seller: str, code: str, order_no: str) -> None:
 
 
 # ------------------------------------------------------------------ tracking
-def track(seller: str, code: str, event: str) -> bool:
+def track(seller: str, code: str, event: str, at: str = "") -> bool:
     """Stamp a step of the funnel on a code: "click" (the customer opened the
     link in their message) or "applied" (the code priced a cart at checkout).
     First time only for the timestamp; clicks are also counted. Unknown codes
-    are ignored: this is called from a public page."""
+    are ignored: this is called from a public page. `at` is when it happened,
+    if that was not now."""
     seller = _norm(seller)
     code = normalize_code(code)
     if not code or event not in ("click", "applied"):
@@ -264,7 +279,7 @@ def track(seller: str, code: str, event: str) -> bool:
         if not isinstance(rec, dict):
             return False
         rec = dict(rec)
-        now = datetime.now().isoformat(timespec="seconds")
+        now = at or datetime.now().isoformat(timespec="seconds")
         if event == "click":
             rec["clicks"] = int(rec.get("clicks") or 0) + 1
             if not rec.get("clicked_at"):

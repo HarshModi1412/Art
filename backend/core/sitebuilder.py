@@ -26,6 +26,7 @@ import threading
 import time
 
 import pandas as pd
+from fastapi import HTTPException
 
 from backend.core import auth, db, products, user_store
 
@@ -74,6 +75,7 @@ FONTS = [
     {"id": "onest",       "label": "Onest",              "stack": "'Onest', system-ui, sans-serif",              "g": "Onest:wght@300;400;500;600;700;800",              "kind": "grotesk"},
     {"id": "jost",        "label": "Jost",               "stack": "'Jost', system-ui, sans-serif",               "g": "Jost:wght@300;400;500;600;700",                   "kind": "grotesk"},
     {"id": "worksans",    "label": "Work Sans",          "stack": "'Work Sans', system-ui, sans-serif",          "g": "Work+Sans:wght@300;400;500;600;700",              "kind": "grotesk"},
+    {"id": "hind",        "label": "Hind",               "stack": "'Hind', system-ui, sans-serif",               "g": "Hind:wght@400;500;600;700",                       "kind": "grotesk"},
     {"id": "tenorsans",   "label": "Tenor Sans",         "stack": "'Tenor Sans', system-ui, sans-serif",         "g": "Tenor+Sans",                                      "kind": "grotesk"},
     {"id": "instrsans",   "label": "Instrument Sans",    "stack": "'Instrument Sans', system-ui, sans-serif",    "g": "Instrument+Sans:wght@400;500;600;700",            "kind": "grotesk"},
 
@@ -85,6 +87,9 @@ FONTS = [
     {"id": "spacegro",    "label": "Space Grotesk",      "stack": "'Space Grotesk', system-ui, sans-serif",      "g": "Space+Grotesk:wght@400;500;600;700",              "kind": "display"},
     {"id": "bricolage",   "label": "Bricolage Grotesque","stack": "'Bricolage Grotesque', system-ui, sans-serif","g": "Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800", "kind": "display"},
     {"id": "oswald",      "label": "Oswald",             "stack": "'Oswald', system-ui, sans-serif",             "g": "Oswald:wght@400;500;600;700",                     "kind": "display"},
+    {"id": "sofiacond",   "label": "Sofia Sans Extra Condensed", "stack": "'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif", "g": "Sofia+Sans+Extra+Condensed:wght@400;600;700;800", "kind": "display"},
+    {"id": "baloo",       "label": "Baloo 2",            "stack": "'Baloo 2', system-ui, sans-serif",            "g": "Baloo+2:wght@500;600;700;800",                    "kind": "display"},
+    {"id": "rozha",       "label": "Rozha One",          "stack": "'Rozha One', Georgia, serif",                 "g": "Rozha+One",                                       "kind": "display"},
     {"id": "italiana",    "label": "Italiana",           "stack": "'Italiana', Georgia, serif",                  "g": "Italiana",                                        "kind": "display"},
 
     # --- serif / editorial ---
@@ -92,6 +97,7 @@ FONTS = [
     {"id": "gloock",      "label": "Gloock",             "stack": "'Gloock', Georgia, serif",                    "g": "Gloock",                                          "kind": "serif"},
     {"id": "instrserif",  "label": "Instrument Serif",   "stack": "'Instrument Serif', Georgia, serif",          "g": "Instrument+Serif:ital@0;1",                       "kind": "serif"},
     {"id": "cormorant",   "label": "Cormorant Garamond", "stack": "'Cormorant Garamond', Georgia, serif",        "g": "Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400", "kind": "serif"},
+    {"id": "forum",       "label": "Forum",              "stack": "'Forum', Georgia, serif",                     "g": "Forum",                                           "kind": "serif"},
     {"id": "prata",       "label": "Prata",              "stack": "'Prata', Georgia, serif",                     "g": "Prata",                                           "kind": "serif"},
     {"id": "playfair",    "label": "Playfair Display",   "stack": "'Playfair Display', Georgia, serif",          "g": "Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400", "kind": "serif"},
     {"id": "fraunces",    "label": "Fraunces",           "stack": "'Fraunces', Georgia, serif",                  "g": "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700", "kind": "serif"},
@@ -119,38 +125,63 @@ FONT_IDS = {f["id"] for f in FONTS}
 # and prices. "Choose your own" stays available behind a link — this is the
 # default, not a cage.
 PAIRINGS = [
+    # one per design in DESIGNS: the fonts it was drawn with
+    {"id": "runway", "name": "Runway",
+     "note": "Tall condensed capitals over a plain modern text face.",
+     "heading": "sofiacond", "body": "instrsans", "accent": "instrsans",
+     "suits": ["runway"]},
+    {"id": "jharokha", "name": "Jharokha",
+     "note": "A carved Roman serif with a soft, readable body.",
+     "heading": "forum", "body": "figtree", "accent": "figtree",
+     "suits": ["jharokha"]},
+    {"id": "label", "name": "Label",
+     "note": "Fine Bodoni headings beside a crisp grotesk, like a perfume label.",
+     "heading": "bodoni", "body": "hostgrotesk", "accent": "hostgrotesk",
+     "suits": ["label"]},
+    {"id": "bazaar", "name": "Bazaar",
+     "note": "A heavy poster serif made for Indian signs, with a body to match.",
+     "heading": "rozha", "body": "hind", "accent": "hind",
+     "suits": ["bazaar"]},
+    {"id": "daily", "name": "Daily",
+     "note": "Round, friendly headings and a clear text face for quick shopping.",
+     "heading": "baloo", "body": "onest", "accent": "onest",
+     "suits": ["daily"]},
+    {"id": "rooms", "name": "Rooms",
+     "note": "A warm, sturdy serif with an even, calm body.",
+     "heading": "youngserif", "body": "worksans", "accent": "worksans",
+     "suits": ["rooms"]},
     {"id": "editorial", "name": "Editorial",
      "note": "High-contrast serif over a quiet grotesk. Reads expensive without shouting.",
      "heading": "bodoni", "body": "inter", "accent": "instrsans",
-     "suits": ["luxury", "jewellery", "beauty"]},
+     "suits": ["luxury", "jewellery", "beauty", "jharokha"]},
     {"id": "quiet", "name": "Quiet Modern",
      "note": "One family doing all three jobs at different weights. Never wrong.",
      "heading": "intertight", "body": "inter", "accent": "inter",
-     "suits": ["basic", "tech", "fitness"]},
+     "suits": ["basic", "tech", "fitness", "daily"]},
     {"id": "gallery", "name": "Gallery",
      "note": "Wide airy caps over a warm serif. For pieces that photograph well.",
      "heading": "italiana", "body": "newsreader", "accent": "jost",
-     "suits": ["jewellery", "luxury", "beauty"]},
+     "suits": ["jewellery", "luxury", "beauty", "jharokha", "label"]},
     {"id": "counter", "name": "Counter",
      "note": "Friendly geometric with a soft serif body. Approachable, not cute.",
      "heading": "fraunces", "body": "dmsans", "accent": "dmsans",
-     "suits": ["cafe", "beauty", "basic"]},
+     "suits": ["cafe", "beauty", "basic", "rooms", "daily"]},
     {"id": "impact", "name": "Impact",
      "note": "Condensed display at full volume over a plain workhorse.",
      "heading": "anton", "body": "worksans", "accent": "archivo",
-     "suits": ["fitness", "tech", "fashion"]},
+     "suits": ["fitness", "tech", "fashion", "runway"]},
     {"id": "atelier", "name": "Atelier",
      "note": "Old-world serif headings, modern body. The catalogue look.",
      "heading": "playfair", "body": "figtree", "accent": "jost",
-     "suits": ["fashion", "luxury", "cafe"]},
+     "suits": ["fashion", "luxury", "cafe", "bazaar"]},
     {"id": "studio", "name": "Studio",
      "note": "Sculpted grotesk display with a neutral body. Quietly contemporary.",
      "heading": "bricolage", "body": "schibsted", "accent": "spacegro",
-     "suits": ["tech", "basic", "fashion"]},
+     "suits": ["tech", "basic", "fashion", "runway"]},
     {"id": "press", "name": "Press",
      "note": "Newsprint serif with a technical accent face. Good with lots of copy.",
      "heading": "instrserif", "body": "lora", "accent": "spacemono",
-     "suits": ["cafe", "basic", "beauty"]},
+     "suits": ["cafe", "basic", "beauty", "rooms", "label"]},
 ]
 
 
@@ -236,6 +267,8 @@ ICONS = {
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
     # promise strip / product
     "truck": '<path d="M2 7h11v10H2z"/><path d="M13 10h4.5l3.5 3.5V17H13z"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/>',
+    "alert": '<path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5"/><path d="M12 17.3v.1"/>',
+    "settings": '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     "shield": '<path d="M12 3.5 5 6v6c0 4 3 7.2 7 8.5 4-1.3 7-4.5 7-8.5V6l-7-2.5Z"/>',
     "refresh": '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>',
     "star": '<path d="m12 3.8 2.5 5.3 5.6.8-4 4.1 1 5.8-5.1-2.8-5.1 2.8 1-5.8-4-4.1 5.6-.8L12 3.8Z"/>',
@@ -318,7 +351,81 @@ def icon_name(raw) -> str:
 #   blur      soft blur-in for headings (beauty / jewellery register)
 #   magnetic  buttons lean toward the pointer
 # =========================================================================
-THEMES = [
+# The six designs in Smart CafeX/storefront/designs.js. Each draws its own home
+# page, so `layout` here only carries what the shared pages still read. The
+# eight after them share one page layout and differ in type, colour and motion;
+# they stay because shops are already published on them.
+_OWN_LAYOUT = {"hero": "own", "grid": "own", "cta": "solid", "case": "none", "track": 0, "density": "normal", "grain": 0}
+DESIGNS = [
+    {
+        "id": "runway", "label": "Runway", "icon": "▮", "genre": "Clothing, streetwear, shoes",
+        "blurb": "Your photo fills the screen with a headline as wide as the page. Products sit edge to edge in an uneven mosaic, like a fashion magazine.",
+        "fonts": {"heading": "sofiacond", "body": "instrsans"},
+        "light": {"bg": "#ffffff", "surface": "#f0f0f1", "ink": "#0b0b0c", "muted": "#66666b",
+                  "border": "#dcdcde", "accent": "#1f2bff", "accent_ink": "#ffffff"},
+        "dark":  {"bg": "#0a0a0b", "surface": "#18181a", "ink": "#f5f5f6", "muted": "#9d9da3",
+                  "border": "#2b2b2e", "accent": "#8b93ff", "accent_ink": "#05061a"},
+        "layout": {**_OWN_LAYOUT, "radius": 0, "case": "upper", "track": -2},
+        "motion": ["reveal", "zoom"],
+    },
+    {
+        "id": "jharokha", "label": "Jharokha", "icon": "◠", "genre": "Jewellery, bridal, premium gifts",
+        "blurb": "Pieces shown through carved palace windows, on deep garnet. Slow, centred and made for photographs of small, precious things.",
+        "fonts": {"heading": "forum", "body": "figtree"},
+        "light": {"bg": "#f6f0f3", "surface": "#eadfe5", "ink": "#33101e", "muted": "#735662",
+                  "border": "#ddccd5", "accent": "#8a1c40", "accent_ink": "#ffffff"},
+        "dark":  {"bg": "#1c0710", "surface": "#2d0f1c", "ink": "#f7e9ed", "muted": "#c09aa8",
+                  "border": "#472030", "accent": "#f0c2ad", "accent_ink": "#2a0b16"},
+        "layout": {**_OWN_LAYOUT, "radius": 6},
+        "motion": ["reveal", "zoom"],
+    },
+    {
+        "id": "label", "label": "Label", "icon": "▦", "genre": "Perfume, skincare, wellness",
+        "blurb": "The whole page is ruled like the label on a bottle. Every product gets its own cell with its name, notes and price, so nothing is lost.",
+        "fonts": {"heading": "bodoni", "body": "hostgrotesk"},
+        "light": {"bg": "#e4ece5", "surface": "#d5e0d8", "ink": "#10291f", "muted": "#4c6458",
+                  "border": "#b3c4b9", "accent": "#a63f0c", "accent_ink": "#ffffff"},
+        "dark":  {"bg": "#0c1c16", "surface": "#152a22", "ink": "#dfebe3", "muted": "#94ae9f",
+                  "border": "#2c463a", "accent": "#f2a662", "accent_ink": "#1d0d03"},
+        "layout": {**_OWN_LAYOUT, "radius": 0, "track": -2},
+        "motion": ["reveal"],
+    },
+    {
+        "id": "bazaar", "label": "Bazaar", "icon": "✺", "genre": "Ethnic wear, gifts, sweets and snacks",
+        "blurb": "Matchbox labels and painted trucks: marigold, rani pink, scalloped awnings and a price burst. Loud, happy and proudly Indian.",
+        "fonts": {"heading": "rozha", "body": "hind"},
+        "light": {"bg": "#fffaf0", "surface": "#fdeecb", "ink": "#2a1206", "muted": "#7a5a41",
+                  "border": "#ecd7a8", "accent": "#d0135c", "accent_ink": "#ffffff"},
+        "dark":  {"bg": "#1d0e07", "surface": "#31190d", "ink": "#fff3da", "muted": "#cba988",
+                  "border": "#4c2b18", "accent": "#ff6aa2", "accent_ink": "#2a0414"},
+        "layout": {**_OWN_LAYOUT, "radius": 10},
+        "motion": ["reveal"],
+    },
+    {
+        "id": "daily", "label": "Daily", "icon": "●", "genre": "Food, everyday things, big ranges",
+        "blurb": "The home page is the shop. Search on top, products in shelves by category, and one tap to add. The quickest design to buy from on a phone.",
+        "fonts": {"heading": "baloo", "body": "onest"},
+        "light": {"bg": "#ffffff", "surface": "#f3f1fb", "ink": "#1d1633", "muted": "#635b7a",
+                  "border": "#e2ddf0", "accent": "#c8340f", "accent_ink": "#ffffff"},
+        "dark":  {"bg": "#130f1f", "surface": "#211a33", "ink": "#f4f0ff", "muted": "#aba2c4",
+                  "border": "#362d4f", "accent": "#ff8160", "accent_ink": "#230a02"},
+        "layout": {**_OWN_LAYOUT, "radius": 16, "track": -1},
+        "motion": ["reveal"],
+    },
+    {
+        "id": "rooms", "label": "Rooms", "icon": "◧", "genre": "Home decor, pottery, handmade",
+        "blurb": "Every category becomes its own chapter: a tall photo that stays put while the pieces scroll past beside it. Good for telling a story.",
+        "fonts": {"heading": "youngserif", "body": "worksans"},
+        "light": {"bg": "#e9eef1", "surface": "#d8e1e7", "ink": "#182730", "muted": "#51636e",
+                  "border": "#c2ced6", "accent": "#a5371f", "accent_ink": "#ffffff"},
+        "dark":  {"bg": "#10181d", "surface": "#1b262d", "ink": "#e7eef2", "muted": "#98abb6",
+                  "border": "#2f3e47", "accent": "#f39377", "accent_ink": "#260b04"},
+        "layout": {**_OWN_LAYOUT, "radius": 14, "track": -1},
+        "motion": ["reveal", "zoom"],
+    },
+]
+
+THEMES = DESIGNS + [
     {
         "id": "basic", "label": "Studio", "icon": "◻", "genre": "Universal",
         "blurb": "A quiet, confident grid. Generous white space, one strong typeface, nothing competing with the product photograph.",
@@ -417,6 +524,8 @@ THEMES = [
     },
 ]
 THEME_IDS = {t["id"] for t in THEMES}
+DESIGN_IDS = {t["id"] for t in DESIGNS}
+_BASIC = next(t for t in THEMES if t["id"] == "basic")      # an unknown id falls back to this
 
 # How a theme *moves*. Each theme may override any of these; the resolver falls
 # back here so adding a theme never means remembering every knob.
@@ -431,7 +540,7 @@ EASES = {
 
 
 def theme(theme_id: str) -> dict:
-    return next((t for t in THEMES if t["id"] == theme_id), THEMES[0])
+    return next((t for t in THEMES if t["id"] == theme_id), _BASIC)
 
 
 def theme_catalog() -> list[dict]:
@@ -441,7 +550,7 @@ def theme_catalog() -> list[dict]:
         "blurb": t["blurb"], "motion": t["motion"],
         "feel": {**DEFAULT_FEEL, **(t.get("feel") or {})},
         "fonts": t["fonts"], "light": t["light"], "dark": t["dark"], "layout": t["layout"],
-        "prefers_dark": bool(t.get("prefers_dark")),
+        "prefers_dark": bool(t.get("prefers_dark")), "own_layout": t["id"] in DESIGN_IDS,
     } for t in THEMES]
 
 
@@ -492,6 +601,14 @@ def handle_reserved(handle: str) -> bool:
     return h in RESERVED_HANDLES or h in ROUTE_RESERVED
 
 
+def public_path(handle: str) -> str:
+    """The address shops are shared by: /<company>, or /s/<company> when the
+    short form is a page of the app itself. "" before there is a handle."""
+    if not handle:
+        return ""
+    return f"/s/{handle}" if handle_reserved(handle) else f"/{handle}"
+
+
 def handle_available(handle: str, for_email: str = "") -> bool:
     h = normalise_handle(handle)
     if not h or handle_reserved(h) or len(h) < 3:
@@ -506,12 +623,9 @@ def resolve_handle(handle: str) -> str | None:
     if not h:
         return None
     if db.SUPABASE_ENABLED:
-        try:
-            row = db.fetch_one(T_SITE, {"handle": h})
-            if row:
-                return (row.get("email") or "").strip().lower() or None
-        except Exception:  # noqa: BLE001 - table may not exist yet
-            pass
+        row = db.fetch_one(T_SITE, {"handle": h})
+        if row:
+            return (row.get("email") or "").strip().lower() or None
     with _lock:
         return _read_index().get(h)
 
@@ -661,10 +775,7 @@ def resolve_domain(domain: str) -> str:
         # The seller may have saved either form, and the customer may type
         # either; both have to land on the shop.
         for cand in (d, twin):
-            try:
-                row = db.fetch_one(T_SITE, {"config->>custom_domain": cand})
-            except Exception:  # noqa: BLE001 - table may not exist yet
-                row = None
+            row = db.fetch_one(T_SITE, {"config->>custom_domain": cand})
             if row and row.get("handle"):
                 found = normalise_handle(row["handle"])
                 break
@@ -849,14 +960,17 @@ def get_site(email: str) -> dict:
     email = (email or "").strip().lower()
     raw = None
     if db.SUPABASE_ENABLED:
-        try:
-            row = db.fetch_one(T_SITE, {"email": email})
-            if row:
-                raw = row.get("config")
-                if isinstance(raw, str):
+        # On the website a read that fails, or a table not set up yet, gives None.
+        # On a phone it raises (phone_cloud.py): a shop that could not be read must
+        # not look like one that was never made, or it would be taken offline.
+        row = db.fetch_one(T_SITE, {"email": email})
+        if row:
+            raw = row.get("config")
+            if isinstance(raw, str):
+                try:
                     raw = json.loads(raw)
-        except Exception:  # noqa: BLE001
-            raw = None
+                except ValueError:
+                    raw = None
     if raw is None:
         raw = user_store.get_key(email, SITE_KEY, None)
     site = _merge(default_site(email), raw or {})
@@ -1078,6 +1192,8 @@ def _persist(email: str, site: dict) -> None:
                 "published": bool(site["published"]),
                 "config": site, "updated_at": site["updated_at"],
             }, on_conflict="email")
+        except HTTPException:   # a phone that lost its signal (phone_cloud.py): say so
+            raise
         except Exception:  # noqa: BLE001 - run supabase/site.sql to enable
             import logging
             logging.getLogger("sitebuilder").warning(
@@ -1300,6 +1416,10 @@ _SEED_HEROES = {
 }
 
 
+# The design a brand new shop opens in, by what the seller makes.
+_FIRST_DESIGN = {"jewellery": "jharokha", "clothes": "runway", "perfumes": "label"}
+
+
 def seed_from_catalogue(email: str, force: bool = False) -> dict:
     """Fill an untouched site from the seller's real catalogue.
 
@@ -1334,6 +1454,11 @@ def seed_from_catalogue(email: str, force: bool = False) -> dict:
         ptype = ""
     head, sub = _SEED_HEROES.get(ptype) or _SEED_HEROES.get(site.get("theme") or "") or \
         ("Everything we make, in one place", "Browse the full range and order in a few taps.")
+
+    # a shop nobody has touched opens in the design made for its products; one
+    # that is live, or was filled in before, keeps the design it has
+    if not (site.get("seeded") or site.get("published")) and site.get("theme") == "basic":
+        patch["theme"] = _FIRST_DESIGN.get(ptype, "daily")
 
     hero = dict(site.get("hero") or {})
     hero_patch = {}
@@ -1374,7 +1499,7 @@ def seed_from_catalogue(email: str, force: bool = False) -> dict:
     # a pairing that matches the theme beats three empty font dropdowns
     style = dict(site.get("style") or {})
     if not (style.get("heading_font") or style.get("pairing")):
-        best = next((p for p in pairings_for(site.get("theme") or "") if p["recommended"]), None)
+        best = next((p for p in pairings_for(patch.get("theme") or site.get("theme") or "") if p["recommended"]), None)
         if best:
             patch["style"] = {**apply_pairing(site, best["id"])}
 
@@ -1560,8 +1685,10 @@ def storefront_jsonld(handle: str, site: dict, catalogue: list[dict],
                       "url": shop_url, "name": brand,
                       "publisher": {"@id": shop_url + "#shop"}})
 
+    # "<" is written as \u003c, or a product named "</script>..." would end the
+    # script tag this goes into and put its own HTML on the page.
     return _json.dumps({"@context": "https://schema.org", "@graph": graph},
-                       ensure_ascii=False, separators=(",", ":"))
+                       ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
 def storefront_fallback_html(handle: str, site: dict, catalogue: list[dict],

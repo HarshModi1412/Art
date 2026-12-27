@@ -110,7 +110,7 @@ check("and says 2-Step Verification comes first",
       "2-Step" in provs["gmail"]["prereq"]["label"])
 check("the browser's duplicate host table is gone", "MAIL_HOSTS" not in SMART_JS)
 check("Account draws the guide inline instead of opening a second modal",
-      'id="accMailBox"' in SMART_JS and 'renderMailGuide("accMailBox")' in SMART_JS)
+      'id="accMailBox"' in SMART_JS and 'renderMailGuide("accMailBox"' in SMART_JS)
 check("and the Suppliers button reuses the same renderer",
       "renderMailGuide(\"mailGuideModal\"" in SMART_JS)
 check("no em dash in any guide text",

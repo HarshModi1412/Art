@@ -684,13 +684,13 @@ def import_sales_products(email: str) -> int:
 
 def journey_facts(email: str) -> dict:
     """What the screens need beyond progress: names, counts, the shop link."""
-    from backend.core import products as _p, sitebuilder
+    from backend.core import products as _p, publicurl, sitebuilder
     f = facts(email)
     site = f["site"]
     handle = site.get("handle") or ""
     public = ""
     if handle:
-        public = f"/s/{handle}" if sitebuilder.handle_reserved(handle) else f"/{handle}"
+        public = sitebuilder.public_path(handle)
     c = site.get("commerce") or {}
     tr = site.get("trust") or {}
     top = []
@@ -715,6 +715,7 @@ def journey_facts(email: str) -> dict:
         "handle": handle,
         "suggested_handle": handle or sitebuilder.suggest_handle(f["shop_name"] or "", email),
         "public_path": public,
+        "hosting": publicurl.shop_host(),
         "published": f["published"],
         "theme": site.get("theme") or "",
         "whatsapp": (site.get("contact") or {}).get("whatsapp") or "",

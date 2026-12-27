@@ -22,8 +22,8 @@
     document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
   })();
 </script>
-<link rel="stylesheet" href="/smart-static/smart.css?v=94" />
-<link rel="stylesheet" href="/smart-static/ios.css?v=10" />
+<link rel="stylesheet" href="/smart-static/smart.css?v=96" />
+<link rel="stylesheet" href="/smart-static/ios.css?v=11" />
 <link rel="stylesheet" href="/smart-static/journey.css?v=3" />
 <!-- Plotly is NOT loaded here.
      It is ~3.5 MB of JavaScript, and it used to sit in this <head> with no
@@ -109,6 +109,7 @@
         <button type="button" data-theme-set="dark" aria-pressed="false"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="tlabel"> Dark</span></button>
       </div>
       <span class="tb-user" id="tbUser"></span>
+      <button class="btn ghost sm" id="approvalsBtn" title="Decisions waiting for you"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.4 2.6 2.6 4.9-5.6"/></svg><span class="tlabel"> Approvals</span><b class="top-badge" id="topApBadge"></b></button>
       <button class="btn ghost sm" id="accountBtn" title="Account: where you sell, currency, email, Instagram, payments and keys"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg><span class="tlabel"> Account</span></button>
       <button class="btn ghost sm" id="logoutBtn">Log out</button>
     </div>
@@ -116,18 +117,21 @@
 
   <div class="shell-body">
     <main class="main" id="view"></main>
-    <aside class="approvals" id="approvalPanel">
-      <div class="ap-head" id="apHead">
-        <span><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg> Approval panel</span>
-        <span class="ap-count" id="apCount" hidden></span>
-        <span class="ap-head-actions">
-          <button class="btn ghost tiny" id="historyBtn" title="Show approved and dismissed"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg> History</button>
-          <button class="btn ghost tiny" id="refreshApprovals" title="Refresh">↻</button>
-        </span>
+    <section class="approvals" id="approvalPanel" aria-label="Approvals">
+      <div class="page-head">
+        <div class="ph-title"><h2>Approvals</h2><span class="ph-sub" id="apCount"></span></div>
+        <div class="page-actions">
+          <div class="theme-switch ap-view" role="group" aria-label="How approvals are shown">
+            <button type="button" data-apview="swipe" aria-pressed="true">Swipe</button>
+            <button type="button" data-apview="list" aria-pressed="false">List</button>
+          </div>
+          <button class="btn ghost sm" id="historyBtn" title="What you approved and dismissed"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4.2l2.8 1.8"/></svg> History</button>
+          <button class="btn ghost sm" id="refreshApprovals" title="Refresh" aria-label="Refresh approvals"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 5v6h-6"/></svg></button>
+          <button class="btn ghost sm" id="apHome"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg> All apps</button>
+        </div>
       </div>
-      <p class="muted tiny ap-sub">Actionable insights from your data. Approve to execute, dismiss to hide, or open details.</p>
-      <div id="approvalList"></div>
-    </aside>
+      <div id="approvalList" aria-live="polite"></div>
+    </section>
   </div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button type="button" data-tab="home" aria-current="page"><svg class="uic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
@@ -253,8 +257,8 @@
 </div>
 <!-- journey.js first: it only defines functions, and the home screen's first
      paint (inside smart.js) draws its card. -->
-<script src="/smart-static/journey.js?v=8"></script>
-<script src="/smart-static/smart.js?v=116"></script>
+<script src="/smart-static/journey.js?v=9"></script>
+<script src="/smart-static/smart.js?v=119"></script>
 <script src="/smart-static/brand.js?v=6"></script>
 </body>
 </html>
