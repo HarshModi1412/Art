@@ -354,7 +354,12 @@ def _guides(region: str) -> list[tuple[str, str]]:
            ("/guides/repeat-customers-instagram-store", "Repeat buyers on Instagram"),
            ("/guides/analyse-product-reviews", "Reading your reviews"),
            ("/guides/software-for-small-online-sellers-india", "Software a small seller needs"),
+           ("/guides/repeat-buyer-calculator", "Repeat buyer calculator"),
+           ("/guides/stock-not-selling", "Stock that isn't selling"),
+           ("/guides/whatsapp-win-back-without-api", "WhatsApp win-back, free"),
+           ("/guides/customer-list-instagram-orders", "A customer list for Instagram"),
            ("/compare/chatgpt", "Compared with ChatGPT"),
+           ("/compare/free-win-back-tools", "Free win-back tools"),
            ("/compare/whatsapp-tools", "Compared with WhatsApp tools"),
            ("/compare/shopify-apps", "Compared with Shopify apps"),
            ("/compare/billing-apps", "Compared with billing apps")]

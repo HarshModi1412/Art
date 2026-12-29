@@ -2000,9 +2000,342 @@ def _aeo_guide_pages() -> dict[str, dict]:
     }
 
 
+def _repeat_tool(params: dict) -> str:
+    """Repeat-buyer calculator: a GET form the server answers, maths shown, no script.
+    Only arithmetic on the seller's own numbers; it promises no result."""
+    buyers = _num(params, "buyers", 1, 10000000)
+    repeat = _num(params, "repeat", 0, 10000000)
+    profit = _num(params, "profit", 0.01, 10000000)
+    back = _num(params, "back", 0, 10000000)
+    sym = "₹" if _ccy() == "INR" else "$"
+    plan = pricing.price(pricing.PLANS["pro"], _ccy())
+
+    def field(name, label, value, hint):
+        v = "" if value is None else _fmt(value)
+        return (f'<label for="rb-{name}">{label}</label>'
+                f'<input id="rb-{name}" name="{name}" inputmode="decimal" value="{esc(v)}" />'
+                f'<span class="hint">{hint}</span>')
+
+    form = ('<form class="calc" method="get" action="/guides/repeat-buyer-calculator#repeat-buyer-calculator">'
+            + field("buyers", "Different buyers in the last 6 months", buyers,
+                    "Count each buyer once, by phone number or name")
+            + field("repeat", "Of them, how many ordered more than once", repeat,
+                    "Buyers with two or more orders in those 6 months")
+            + field("profit", f"Your profit on one order, in {sym} (optional)", profit,
+                    "Price minus product cost, shipping and fees, for a typical order")
+            + field("back", "One-time buyers you think you could bring back (optional)", back,
+                    "Your own guess, for example 10 out of 200")
+            + '<button type="submit">Work it out</button></form>')
+
+    if params and (buyers is None or repeat is None):
+        return form + ('<p class="result">Enter how many buyers you had and how many of them '
+                       "ordered more than once, as plain numbers.</p>")
+    if buyers is None or repeat is None:
+        return form
+    if repeat > buyers:
+        return form + ('<p class="result">The number who ordered more than once cannot be bigger '
+                       "than the number of buyers.</p>")
+
+    once = buyers - repeat
+    rate = repeat / buyers * 100
+    out = (f'<div class="result"><p><b>{rate:.0f}% of your buyers ordered again.</b> '
+           f"{_fmt(repeat)} of {_fmt(buyers)} buyers = {rate:.1f}%. That leaves "
+           f"{_fmt(once)} who bought once and have not come back.</p>")
+    if profit is not None:
+        need = math.ceil(plan / profit)
+        out += (f"<p>At {sym}{_fmt(profit)} profit an order, {need} returning "
+                f"order{'s' if need != 1 else ''} a month would cover {PRODUCT} Pro at "
+                f"{sym}{_fmt(plan)} a month ({sym}{_fmt(plan)} divided by {sym}{_fmt(profit)}, "
+                "rounded up).</p>")
+    if back is not None and back > 0:
+        b = min(back, once)
+        line = f"<p>Bringing back {_fmt(b)} one-time buyers would lift your repeat share to " \
+               f"{(repeat + b) / buyers * 100:.0f}%"
+        if profit is not None:
+            total = round(b * profit)
+            money = _inr(total) if _ccy() == "INR" else f"${total:,}"
+            line += f", and one more order from each is about {money} profit"
+        out += line + ". This is arithmetic on your own guess, not a promise.</p>"
+    return form + out + "</div>"
+
+
+def _aeo_batch2_pages() -> dict[str, dict]:
+    pro = _price("pro")
+    return {
+        "/guides/repeat-buyer-calculator": {
+            "kind": "guide",
+            "title": "Repeat buyer calculator: how many of your buyers come back, and what a few more are worth",
+            "seo_title": "Repeat Buyer Calculator for Small Online Sellers (Free)",
+            "description": ("A free calculator for small online sellers: enter your buyers and how "
+                            "many ordered twice, and see your repeat share, how many returning "
+                            "orders cover a tool, and what bringing a few back is worth."),
+            "answer": ("Count the different buyers you had in the last six months and how many of "
+                       "them ordered more than once. Divide the second number by the first: that "
+                       "is the share of buyers who come back. The rest bought once and went quiet, "
+                       "and they are the cheapest sales you can still make, because you already "
+                       "have their number. The calculator below does the sums and shows them."),
+            "sections": [
+                ("Repeat buyer calculator", _repeat_tool),
+                ("Where do I get these numbers?",
+                 "<ul><li>From your orders sheet or your store's order export: count each buyer "
+                 "once, by phone number.</li>"
+                 "<li>Sort by phone number and count the ones that appear two or more times.</li>"
+                 "<li>Profit on one order is your price minus product cost, shipping, packing and "
+                 "payment fees, for a typical order.</li></ul>"),
+                ("What is a good repeat share?",
+                 "<p>It depends on what you sell: things people run out of, like perfume, attar "
+                 "or skincare, come back more often than a once-a-year purchase. The useful "
+                 "comparison is your own number against itself: work it out now, try one round "
+                 "of personal messages to buyers who went quiet, and work it out again in two "
+                 "months.</p>"),
+                ("How do I bring one-time buyers back?",
+                 '<p>One personal message each, about what they bought. The <a href="/guides/'
+                 'whatsapp-win-back-without-api">WhatsApp win-back guide</a> shows how to send it '
+                 'without any paid tool, and the <a href="/guides/win-back-old-customers">message '
+                 "templates</a> give the words in English, Hindi and Hinglish.</p>"),
+                ("Can I put this calculator on my own site?",
+                 "<p>Link to this page freely. Every result has its own address, so you can also "
+                 "share the result itself.</p>"),
+            ],
+            "faqs": [
+                ("How do I work out my repeat customer rate?",
+                 "Divide the number of buyers who ordered more than once by the number of "
+                 "different buyers in the same period, then multiply by 100."),
+                ("What period should I use?",
+                 "Six months works for most small shops. Use twelve if you sell something people "
+                 "buy only once or twice a year."),
+                ("Does this calculator save my numbers?",
+                 "No. The numbers go in the page address to show the result and are not stored."),
+            ],
+        },
+        "/guides/stock-not-selling": {
+            "kind": "guide",
+            "title": "What to do with stock that isn't selling: show it, bundle it, discount it, or stop reordering",
+            "seo_title": "Stock Not Selling? What to Do and How Much to Discount",
+            "description": ("How a small seller can tell which stock is stuck, what to try before a "
+                            "discount, how low a discount can safely go, and when to stop "
+                            "reordering."),
+            "answer": ("First find what is really stuck: an item with no sale in about twice its "
+                       "usual gap, or with far more days of stock than you sell in a season. "
+                       "Then try, in this order: show it again with a better photo and a post, "
+                       "pair it with a best seller, offer it to past buyers of something similar, "
+                       "and only then discount in steps. Never go below what the piece costs you "
+                       "to buy, pack and ship, and stop reordering it."),
+            "sections": [
+                ("How do I know which stock is stuck?",
+                 "<p>For each item, divide the units you have by the units you sell in an average "
+                 "day. That is how many days of stock you are holding. An item with 200 days of "
+                 "stock when you sell through a season in 60 is stuck. So is anything with no sale "
+                 "in twice its usual gap between orders.</p>"),
+                ("What should I try before a discount?",
+                 "<ul><li><strong>Show it again:</strong> a daylight photo, worn or in use, and "
+                 "one post or story about it. Stock often sits because nobody saw it.</li>"
+                 "<li><strong>Bundle it:</strong> pair it with a best seller at a small saving, "
+                 "such as earrings with a kurta.</li>"
+                 "<li><strong>Offer it to the right people:</strong> buyers who bought something "
+                 "similar before, in one personal message.</li>"
+                 "<li><strong>Move it up:</strong> put it first on your store page or highlight "
+                 "for a week.</li></ul>"),
+                ("How much can I discount?",
+                 "<p>Work out your floor: what the piece cost you, plus packing, shipping and "
+                 "payment fees. Do not go below it unless you simply need the cash or the space. "
+                 "Go in steps, such as 10% off for a week, then 20%, and stop as soon as it "
+                 "moves.</p>"
+                 '<p class="meta">Example with made-up numbers: a kurta that cost ₹450, plus ₹80 '
+                 "shipping and ₹20 fees, has a floor of ₹550. At a ₹999 price, the deepest safe "
+                 "discount is about 45%.</p>"),
+                ("When should I stop reordering?",
+                 "<p>When an item needed a discount to sell twice in a row, stop reordering it and "
+                 "put that money into your best sellers. Before festivals, reorder best sellers "
+                 'early; the <a href="/guides/when-to-reorder-stock">reorder calculator</a> '
+                 "shows when.</p>"),
+                ("Where does One Tap Manager fit?",
+                 f"<p>{PRODUCT} warns before your stock runs out and plans next week's posts from "
+                 "your products, so a slow item can get its post. Spotting slow stock itself is "
+                 "the sheet method above for now.</p>"),
+            ],
+            "faqs": [
+                ("Should I sell slow stock at a loss?",
+                 "Only if you need the cash or the space more than the money. Otherwise try "
+                 "showing, bundling and offering it to past buyers first."),
+                ("How long should I wait before discounting?",
+                 "About twice the item's usual gap between sales, or until it has more days of "
+                 "stock than your selling season."),
+                ("Is a sale the best way to clear stock?",
+                 "Not always. A sale teaches buyers to wait. A bundle or a personal offer to the "
+                 "right buyers clears stock without lowering your normal price."),
+            ],
+        },
+        "/guides/whatsapp-win-back-without-api": {
+            "kind": "guide",
+            "title": "How to send win-back messages on WhatsApp without the Business API",
+            "seo_title": "WhatsApp Win-Back Messages Without the API: A Free Method",
+            "description": ("How a small seller can message past buyers on WhatsApp for free: "
+                            "click-to-chat links with the message typed, broadcast lists and their "
+                            "limits, and how to avoid getting blocked."),
+            "answer": ("Use the free WhatsApp Business app and send one personal message per "
+                       "buyer. A click-to-chat link opens a chat with the buyer's number and your "
+                       "message already typed, so each one takes a few seconds. Broadcast lists "
+                       "only reach people who have saved your number, and up to 256 contacts a "
+                       "list. Send once, to people who bought from you, and leave them alone for "
+                       "about six weeks."),
+            "sections": [
+                ("What is a click-to-chat link?",
+                 "<p>A web address that opens WhatsApp with a chat to one number, and can carry a "
+                 "message already typed. It is wa.me/ followed by the buyer's number in "
+                 "international format, then ?text= and your message. Write the number with the "
+                 "country code and no plus sign, spaces, brackets or dashes: 91 and then the ten "
+                 "digits for India. In a spreadsheet, a formula can build one link per row from "
+                 "the phone and message columns.</p>"),
+                ("Broadcast lists: what they can and cannot do",
+                 "<ul><li>Free in the WhatsApp Business app, up to 256 contacts a list.</li>"
+                 "<li>Only people who have saved your number receive the message. Most past "
+                 "buyers have not.</li>"
+                 "<li>Each person gets it as a private chat, so it feels personal only if the "
+                 "words are.</li></ul>"),
+                ("How do I avoid getting blocked?",
+                 "<ul><li>Message only people who ordered from you and gave you their number.</li>"
+                 "<li>Use their name and what they bought, so it is clearly for them.</li>"
+                 "<li>Send once, then wait about six weeks.</li>"
+                 "<li>Tell them to reply STOP for no more messages, and respect it.</li>"
+                 "<li>If many people block or report you, WhatsApp can limit your number.</li></ul>"),
+                ("When is the API worth paying for?",
+                 "<p>When you need to message hundreds of buyers a day, run a chatbot or share one "
+                 'inbox in a team. See <a href="/compare/whatsapp-tools">the WhatsApp tools '
+                 "comparison</a>. For a one to three person shop sending a few dozen personal "
+                 "messages a week, the free app is usually enough.</p>"),
+                ("Doing it from your orders file",
+                 f"<p>{PRODUCT} finds the buyers who stopped ordering and makes a click-to-chat "
+                 "link for each, with the message already typed. You press send in your own "
+                 "WhatsApp, so there is no API account or per-message fee. Templates are in the "
+                 '<a href="/guides/win-back-old-customers">win-back message guide</a>.</p>'),
+            ],
+            "faqs": [
+                ("Can I send WhatsApp marketing messages for free?",
+                 "Yes, one by one from the WhatsApp Business app, or by broadcast list to people "
+                 "who saved your number. Messages through the WhatsApp Business API are charged."),
+                ("How do I make a WhatsApp link with a message?",
+                 "Use wa.me/ with the number in international format and no plus sign, then "
+                 "?text= and your message, with spaces written as %20."),
+                ("Why did my broadcast not reach everyone?",
+                 "Broadcast messages only reach contacts who have saved your number in their "
+                 "phone."),
+            ],
+        },
+        "/guides/customer-list-instagram-orders": {
+            "kind": "guide",
+            "title": "How to keep a customer list when you sell on Instagram",
+            "seo_title": "How to Keep a Customer List When You Sell on Instagram (Free Template)",
+            "description": ("The five columns every Instagram seller's orders sheet needs, how to "
+                            "write phone numbers so WhatsApp links work, and ten minutes a week to "
+                            "keep it up to date."),
+            "answer": ("Keep one orders sheet, one row per order, with five columns: order date, "
+                       "buyer name, phone number with country code, what they bought, and the "
+                       "amount. Add each order the day it is paid. Ten minutes a week keeps it "
+                       "complete, and that one sheet tells you who to sell to next."),
+            "sections": [
+                ("The five columns",
+                 '<div class="scroll"><table><thead><tr><th>Column</th><th>Example</th>'
+                 "<th>Why it matters</th></tr></thead><tbody>"
+                 "<tr><td>Order date</td><td>2026-12-14</td><td>Shows who has gone quiet</td></tr>"
+                 "<tr><td>Buyer name</td><td>Priya S</td><td>Lets the message feel personal</td></tr>"
+                 "<tr><td>Phone</td><td>919812345678</td><td>Joins repeat orders and makes "
+                 "WhatsApp links work</td></tr>"
+                 "<tr><td>Product</td><td>Cotton kurta, blue, M</td><td>Lets you mention what "
+                 "they liked</td></tr>"
+                 "<tr><td>Amount</td><td>1299</td><td>Shows who your best buyers are</td></tr>"
+                 "</tbody></table></div>"
+                 '<p class="meta">Example row made up. Write dates as year-month-day so they sort '
+                 "correctly.</p>"),
+                ("How should I write phone numbers?",
+                 "<p>Always the same way: country code then the number, with no plus sign, spaces "
+                 "or dashes, such as 91 then the ten digits. The same buyer then lines up across "
+                 "orders, and a WhatsApp link can be built from the number.</p>"),
+                ("What about orders taken in DMs?",
+                 "<p>Copy each one into the sheet when it is paid, before the chat scrolls away. "
+                 "Ask for the phone number for delivery; it doubles as your way to reach them "
+                 "again, if they are happy to hear from you.</p>"),
+                ("What do I do with the sheet?",
+                 '<ul><li>Work out your <a href="/guides/repeat-buyer-calculator">repeat '
+                 "buyer share</a>.</li>"
+                 '<li>Find buyers who went quiet and <a href="/guides/whatsapp-win-back-without-api">'
+                 "message them on WhatsApp</a>.</li>"
+                 f"<li>Or upload it to {PRODUCT}, which reads exactly these columns, shows the "
+                 "buyers who stopped ordering and types a message for each. Upload the full, "
+                 "updated sheet each time.</li></ul>"),
+            ],
+            "faqs": [
+                ("Is Google Sheets enough for a customer list?",
+                 "Yes, for a small shop. One sheet with the five columns is enough to find repeat "
+                 "buyers and who went quiet."),
+                ("Do I need my buyers' permission to message them?",
+                 "Message only people who bought from you and gave you their number, and stop "
+                 "when anyone asks."),
+                ("Can I keep orders only in Instagram DMs?",
+                 "You can, but you lose the list. Copying each paid order into a sheet takes a "
+                 "minute and keeps every buyer reachable."),
+            ],
+        },
+        "/compare/free-win-back-tools": {
+            "kind": "compare",
+            "title": "Free ways to win back buyers: WhatsApp Business app, Shopify Email, or a paid tool?",
+            "seo_title": "Free Win-Back Tools for Small Sellers: WhatsApp Business, Shopify Email and More",
+            "description": ("What the free tools do for bringing past buyers back, where each "
+                            "stops, and when a paid tool like One Tap Manager is worth it."),
+            "answer": ("The free tools can send the message: the WhatsApp Business app sends what "
+                       "you write, and Shopify Email sends emails to Shopify buyers, free up to "
+                       "10,000 a month on Shopify's plans. What they do not do is decide who to "
+                       "message. If you are happy to work through your orders sheet yourself each "
+                       "week, the free tools are enough. A paid tool earns its price when it saves "
+                       "that work and counts who ordered again."),
+            "sections": [
+                ("What each free tool does",
+                 '<div class="scroll"><table><thead><tr><th>Tool</th><th>What it does</th>'
+                 "<th>Where it stops</th></tr></thead><tbody>"
+                 "<tr><td>WhatsApp Business app</td><td>Personal messages, labels, quick "
+                 "replies, broadcast lists of up to 256 contacts</td><td>Broadcasts reach only "
+                 "people who saved your number; it does not know who stopped ordering</td></tr>"
+                 "<tr><td>Shopify Email</td><td>Email campaigns and automations to Shopify "
+                 "buyers; 10,000 emails a month free on Shopify's plans, then $1 per 1,000</td>"
+                 "<td>Shopify buyers only, and by email, which many Indian buyers read less than "
+                 "WhatsApp</td></tr>"
+                 "<tr><td>A spreadsheet</td><td>Your orders, sorted to find who went quiet</td>"
+                 "<td>You do the sorting and the counting each week</td></tr>"
+                 "<tr><td>ChatGPT or Gemini</td><td>Writes the message when you ask</td>"
+                 "<td>Keeps no list and no record of who you messaged</td></tr>"
+                 "</tbody></table></div>"
+                 '<p class="meta">Shopify Email figures from Shopify\'s help centre, December '
+                 "2026. Check the current page.</p>"),
+                ("When is free enough?",
+                 "<p>If you sell on one channel, have a few dozen buyers, and actually do the "
+                 "weekly sheet work, the free tools are enough. Most sellers start here.</p>"),
+                ("When is a paid tool worth it?",
+                 f"<p>When the weekly sheet work keeps getting skipped. {PRODUCT} works from your "
+                 "orders file, shows the buyers who stopped ordering, types a WhatsApp message for "
+                 "each, warns on stock and plans posts, and counts who ordered again. Pro is "
+                 f"{pro} a month. Your maths: divide that by your profit on one order, and that "
+                 'is how many returning orders pay for it. The <a href="/guides/repeat-buyer-'
+                 'calculator">repeat buyer calculator</a> does it for you.</p>'),
+            ],
+            "faqs": [
+                ("What is the cheapest way to win back old customers?",
+                 "A personal WhatsApp message from the free WhatsApp Business app, to buyers who "
+                 "ordered before and went quiet."),
+                ("Is Shopify Email free?",
+                 "Shopify's help centre says stores on its plans get 10,000 free emails a month, "
+                 "then pay per 1,000. Check the current page for your plan."),
+                ("Do I need a paid tool to win back customers?",
+                 "No. A sheet and the WhatsApp Business app work. A paid tool saves the weekly "
+                 "work of finding who to message and counting who came back."),
+            ],
+        },
+    }
+
+
+
 def _pages() -> dict[str, dict]:
     return {**_core_pages(), **_feature_pages(), **_for_pages(), **_compare_pages(),
-            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_hindi_pages()}
+            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_hindi_pages()}
 
 
 def paths() -> list[str]:
