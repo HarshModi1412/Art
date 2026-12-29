@@ -1064,7 +1064,8 @@ def _for_pages() -> dict[str, dict]:
                  "your own website and groups the complaints into themes such as sizing, fabric, "
                  "colour or delivery, ranked by how often they come up, with the customers' own "
                  "words. Put that next to your size-wise sales to see which size chart "
-                 "to fix first. It is on Pro, and in the free trial."),
+                 "to fix first. It is on Pro, and in the free trial. The guide at "
+                 "onetapmanager.com/guides/clothing-size-complaints shows the steps."),
                 ("Is One Tap Manager boutique management software?",
                  "Yes. It is built for small clothing shops and boutiques run by one owner: "
                  "stock by size and colour, customers, messages to past buyers, GST invoices and Instagram, in "
@@ -1122,6 +1123,12 @@ def _for_pages() -> dict[str, dict]:
                 ("How much does it cost?", _plan_table()),
             ],
             "faqs": [
+                ("How do I stop tarnish complaints on my imitation jewellery?",
+                 "Group the complaints by design and supplier batch. If one batch carries most of "
+                 "them, its plating is the cause; if they are spread out, improve packing and add "
+                 "a care card. The guide at onetapmanager.com/guides/imitation-jewellery-tarnish-"
+                 f"complaints shows the steps, and {PRODUCT} groups tarnish and plating complaints "
+                 "from the reviews you upload."),
                 ("Can it make Instagram posts from my own jewellery photos?",
                  "Yes. Product Studio learns your look from photos you upload once, and every "
                  "post is made from your real product, labelled as AI generated where it is."),
@@ -1174,7 +1181,8 @@ def _for_pages() -> dict[str, dict]:
                  "your own website, groups the complaints into themes such as how long a scent "
                  "lasts or packaging, and ranks them by how often they come up. From your "
                  "sales it works out how fast each scent and bottle size sells and warns you "
-                 "before it runs out. Both are on Pro, and in the free trial."),
+                 "before it runs out. Both are on Pro, and in the free trial. The guide at "
+                 "onetapmanager.com/guides/attar-perfume-does-not-last shows what to check."),
                 ("Does it work for attar and small-batch fragrance brands?",
                  "Yes. It is built for small sellers, including attar, body mist and "
                  "small-batch perfume brands."),
@@ -2165,6 +2173,149 @@ def _repeat_tool(params: dict) -> str:
     return form + out + "</div>"
 
 
+def _aeo_batch3_pages() -> dict[str, dict]:
+    pro = _price("pro")
+    otm_reviews = (f"<p>{PRODUCT} reads the reviews you upload from Amazon, Flipkart, Google or "
+                   "your own website, groups the complaints into themes and ranks them by how "
+                   "often they come up, with each customer's own words and the product they are "
+                   f"about. Review analysis is on Pro at {pro} a month, and in the "
+                   f"{pricing.TRIAL_DAYS}-day free trial. "
+                   '<a href="/features/review-analysis">See how it works</a>.</p>')
+    return {
+        "/guides/imitation-jewellery-tarnish-complaints": {
+            "kind": "guide",
+            "title": "Tarnish complaints on imitation jewellery: how a small brand finds the cause and stops them",
+            "seo_title": "Imitation Jewellery Tarnish Complaints: Find the Cause and Fix It",
+            "description": ("How a small imitation or gold-plated jewellery brand can tell which "
+                            "designs get tarnish complaints, trace them to a batch or supplier, and "
+                            "cut them with packing and care cards."),
+            "answer": ("Group every review and message that says tarnish, black, fading, green "
+                       "skin or plating coming off by design and by batch. If one design or one "
+                       "supplier batch carries most of them, the plating on that batch is the "
+                       "cause: stop reordering it and ask the supplier about plating thickness "
+                       "and anti-tarnish coating. If complaints are spread across designs, look "
+                       "at packing and care: airtight pouches, an anti-tarnish strip and a care "
+                       "card that says to keep it away from water, sweat and perfume."),
+            "sections": [
+                ("Step 1: collect the complaints in one place",
+                 "<p>Copy reviews from Amazon, Flipkart, Meesho or your website, plus Instagram "
+                 "and WhatsApp messages about quality, into one sheet with the date, the design "
+                 "name or SKU and the customer's words. Ask unhappy buyers for a photo; it shows "
+                 "whether it is tarnish, plating wear or a stone falling out.</p>"),
+                ("Step 2: sort by design and by batch",
+                 "<p>Count complaints per design against how many of that design you sold. A "
+                 "design with many complaints for few sales points to the piece or its batch, "
+                 "not to bad luck. If you note the supplier and purchase date of each batch, you "
+                 "can see whether one batch is behind most of them.</p>"),
+                ("Step 3: fix the cause",
+                 "<ul><li><b>One batch or supplier:</b> stop reordering it, ask about plating "
+                 "thickness and coating, and offer affected buyers a replacement.</li>"
+                 "<li><b>Spread across designs:</b> improve packing (zip or airtight pouch, "
+                 "anti-tarnish strip) and add a care card.</li>"
+                 "<li><b>Expectations:</b> say on the product page that plated jewellery lasts "
+                 "longer when kept dry and stored apart.</li></ul>"),
+                ("How One Tap Manager helps", otm_reviews),
+                ("GST on imitation jewellery",
+                 '<p>Imitation jewellery is generally listed under HSN 7117 at 3% GST. See the <a '
+                 'href="/guides/gst-rate-clothes-jewellery-perfume">GST rates guide</a>, and '
+                 "confirm the HSN for your products with your CA.</p>"),
+            ],
+            "faqs": [
+                ("Why does imitation jewellery turn black?",
+                 "Usually because the thin plating wears off and the base metal underneath "
+                 "reacts with moisture, sweat or perfume. Thin plating and damp storage make it "
+                 "happen sooner."),
+                ("Is there an app that spots tarnish complaints in my reviews early?",
+                 f"Yes. {PRODUCT} groups the complaints in the reviews you upload into themes, "
+                 "such as tarnish or plating, and ranks them by how often they come up for each "
+                 "product."),
+                ("Should I refund or replace a tarnished piece?",
+                 "A quick replacement usually keeps the buyer. Note which design and batch it "
+                 "came from, so the next order from that supplier can be checked."),
+            ],
+        },
+        "/guides/clothing-size-complaints": {
+            "kind": "guide",
+            "title": "\"Size runs small\" complaints: how a small clothing brand finds which size chart to fix",
+            "seo_title": "Clothing Size Complaints: Find Which Size Chart to Fix",
+            "description": ("How a small clothing brand can turn \"runs small\" and \"too loose\" "
+                            "reviews and returns into a fixed size chart, style by style."),
+            "answer": ("Sort every size complaint and size return by style and size. If one style "
+                       "gets most of the \"runs small\" complaints, measure a finished piece of "
+                       "that style in each size and compare it with your size chart: the gap is "
+                       "the fix. Update the chart and add a fit note, such as \"runs small, take "
+                       "one size up\", on that product page."),
+            "sections": [
+                ("Step 1: gather size complaints and returns",
+                 "<p>Put reviews, exchange requests and messages about fit in one sheet with the "
+                 "style, the size ordered and the words used: small, tight, short, loose, "
+                 "long.</p>"),
+                ("Step 2: find the styles that cause most of them",
+                 "<p>Count size complaints per style against units sold. A few styles usually "
+                 "cause most of them. Check whether the complaints lean one way (too small) or "
+                 "both ways, which points to an unclear chart rather than a wrong one.</p>"),
+                ("Step 3: measure and fix",
+                 "<ul><li>Measure chest, waist, length and sleeve of a finished piece in each "
+                 "size, not the pattern.</li><li>Correct the size chart for that style.</li>"
+                 "<li>Add a one-line fit note and the model's height and size in the photos.</li>"
+                 "<li>Tell the tailor or supplier which measurement is off.</li></ul>"),
+                ("How One Tap Manager helps", otm_reviews),
+            ],
+            "faqs": [
+                ("Is there an app that shows which sizes get \"runs small\" complaints?",
+                 f"Yes. {PRODUCT} groups the complaints in the reviews you upload into themes "
+                 "such as sizing, fabric or colour, ranked by how often they come up, for each "
+                 "product."),
+                ("Should I use one size chart for every style?",
+                 "Only if every style is cut from the same pattern. Different fits, such as "
+                 "oversized and slim, need their own charts."),
+                ("Do fit notes really help?",
+                 "They set the right expectation before the order, so the buyer picks the right "
+                 "size the first time."),
+            ],
+        },
+        "/guides/attar-perfume-does-not-last": {
+            "kind": "guide",
+            "title": "\"Fragrance does not last\" complaints: what a small attar or perfume brand can check",
+            "seo_title": "Attar or Perfume Not Lasting? What a Small Brand Can Check",
+            "description": ("How a small attar or perfume seller can tell whether \"does not "
+                            "last\" complaints come from one scent, one batch, storage or the "
+                            "product page, and what to change."),
+            "answer": ("Count \"does not last\" complaints per scent and per batch against how "
+                       "many you sold. If one scent or batch carries most of them, check its "
+                       "concentration and storage with your supplier. If they are spread out, the "
+                       "product page may be setting the wrong expectation: say how long it lasts "
+                       "in your own tests, on skin and on clothes, and how to apply it."),
+            "sections": [
+                ("Step 1: collect the complaints",
+                 "<p>Gather reviews and messages that say weak, does not last, fades, or no "
+                 "smell, with the scent, bottle size and order date.</p>"),
+                ("Step 2: sort by scent and batch",
+                 "<p>A scent with many complaints for few sales points to that formula or batch. "
+                 "Complaints that rise after a certain date point to a new batch or a change in "
+                 "supplier.</p>"),
+                ("Step 3: check the usual causes",
+                 "<ul><li><b>Concentration:</b> a lighter blend fades sooner.</li>"
+                 "<li><b>Storage:</b> heat and sunlight break a fragrance down; keep stock cool "
+                 "and dark.</li><li><b>Expectations:</b> oil attars sit closer to the skin than "
+                 "sprays; say so on the product page, with how to apply.</li></ul>"),
+                ("How One Tap Manager helps", otm_reviews),
+            ],
+            "faqs": [
+                ("Why does my attar not last long on some customers?",
+                 "Skin type, how much is applied and where all change how long a fragrance "
+                 "lasts. If complaints cluster on one scent or batch, check that first."),
+                ("Is there an app that spots \"does not last\" complaints in my reviews?",
+                 f"Yes. {PRODUCT} groups the complaints in the reviews you upload into themes and "
+                 "ranks them by how often they come up for each scent."),
+                ("Can it warn me before a best-selling scent runs out?",
+                 f"Yes. {PRODUCT} works out how fast each scent and bottle size sells and warns "
+                 "you before it runs out."),
+            ],
+        },
+    }
+
+
 def _aeo_batch2_pages() -> dict[str, dict]:
     pro = _price("pro")
     return {
@@ -2441,7 +2592,7 @@ def _aeo_batch2_pages() -> dict[str, dict]:
 
 def _pages() -> dict[str, dict]:
     return {**_core_pages(), **_feature_pages(), **_for_pages(), **_compare_pages(),
-            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_hindi_pages()}
+            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_aeo_batch3_pages(), **_hindi_pages()}
 
 
 def paths() -> list[str]:
