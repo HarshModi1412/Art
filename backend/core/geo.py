@@ -448,7 +448,11 @@ def _core_pages() -> dict[str, dict]:
                  "<p>It is not accounting software: there is no double-entry ledger, payroll, "
                  "sales tax filing, manufacturing or multi-warehouse stock. It works next to your "
                  "accounting software and leaves the books to it. For sellers in India it also "
-                 "writes GST invoices and a GSTR-1 file for the accountant.</p>"),
+                 "writes GST invoices and a GSTR-1 file for the accountant. For how it compares "
+                 'with other tools, see <a href="/compare/chatgpt">One Tap Manager or ChatGPT</a>, '
+                 '<a href="/compare/whatsapp-tools">WhatsApp tools</a> and '
+                 '<a href="/guides/software-for-small-online-sellers-india">the software a small '
+                 "seller needs</a>.</p>"),
                 ("How much does it cost?", _plan_table()),
             ],
             "faqs": [
@@ -641,6 +645,12 @@ def _feature_pages() -> dict[str, dict]:
                  "<p>Short, personal, one reason to come back and one easy next step. The "
                  '<a href="/guides/win-back-old-customers">win-back message guide</a> has ready '
                  "templates in English and Hindi.</p>"),
+                ("How is this different from WhatsApp marketing tools?",
+                 "<p>Tools such as Interakt, Wati and AiSensy send in bulk on the WhatsApp API. "
+                 "This works out who to message and why, and opens each message in your own "
+                 'WhatsApp. See <a href="/compare/whatsapp-tools">the comparison</a>, and '
+                 '<a href="/guides/repeat-customers-instagram-store">getting repeat buyers on '
+                 "Instagram</a> for the method by hand.</p>"),
             ],
             "faqs": [
                 ("Do I need the WhatsApp Business API?",
@@ -872,6 +882,9 @@ def _feature_pages() -> dict[str, dict]:
                 ("Is it getting better or worse?",
                  "<p>Complaints are counted month by month against all reviews, with a "
                  "three-month average, so you can see whether a fix worked.</p>"),
+                ("Want to do it by hand first?",
+                 '<p>The <a href="/guides/analyse-product-reviews">guide to analysing your '
+                 "reviews</a> shows the same method in a spreadsheet.</p>"),
             ],
             "faqs": [
                 ("What file do I need?",
@@ -1108,7 +1121,8 @@ def _for_pages() -> dict[str, dict]:
                 ("Bringing past buyers back",
                  "<p>Instagram buyers are easy to forget once the chat scrolls away. The app keeps "
                  'the list, flags who has gone quiet and <a href="/features/win-back">writes the '
-                 "message</a> to send on WhatsApp.</p>"),
+                 "message</a> to send on WhatsApp. The <a href=\"/guides/repeat-customers-instagram-store\">"
+                 "repeat buyers guide</a> shows the method step by step.</p>"),
                 ("How much does it cost?", _plan_table()),
             ],
             "faqs": [

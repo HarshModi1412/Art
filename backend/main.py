@@ -52,7 +52,7 @@ from backend.core import commerce, secrets_store, db, supply, products
 from backend.core import sitebuilder, storefront
 from backend.core import scenes
 from backend.core import messaging, password_reset, today as today_mod
-from backend.core import winback_proof
+from backend.core import winback_proof, indexnow
 from backend.core import loginguard, google_auth, winback_auto, publisher
 from backend.core import chatgpt_auth, chatgpt_plan
 from backend.core import ratelimit
@@ -363,6 +363,14 @@ async def _state_scope(request, call_next):
     # rather than at import, so importing the app (tests, scripts) never
     # spawns a thread. It is one flag check after that.
     autoplan.ensure_scheduler()
+    # Once per deploy, tell IndexNow about the public pages (indexnow.py says
+    # when it runs; never in tests or locally). One flag check after that.
+    if not indexnow._STARTED:
+        try:
+            indexnow.ensure_ping(_public_base_url(request),
+                                 lambda: [p for p, _, _ in PUBLIC_PAGES + geo.sitemap_entries()])
+        except Exception as e:  # noqa: BLE001 - never let this touch a request
+            log.warning("indexnow ping not started: %s", e)
     with user_store.request_scope():
         return await call_next(request)
 
