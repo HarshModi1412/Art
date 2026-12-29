@@ -622,10 +622,10 @@ def subcategory_trends(txns: pd.DataFrame) -> dict:
     leader = str(totals_all.index[0]) if len(totals_all) else ""
     cards = [
         {"label": "Kinds of product", "value": f"{len(totals_all):,}"},
-        {"label": "Biggest earner", "value": leader or "—",
+        {"label": "Biggest earner", "value": leader or "–",
          "note": (f"₹{totals_all.iloc[0]:,.0f}" if len(totals_all) else "")},
         {"label": "Its share of sales",
-         "value": (f"{totals_all.iloc[0] / grand * 100:.0f}%" if grand > 0 else "—")},
+         "value": (f"{totals_all.iloc[0] / grand * 100:.0f}%" if grand > 0 else "–")},
         {"label": "Total sales", "value": f"₹{grand:,.0f}"},
     ]
 
@@ -731,7 +731,7 @@ def _quintile(series: pd.Series, invert: bool = False) -> pd.Series:
 
 def calculate_rfm(txns: pd.DataFrame, limit: int | None = 500) -> dict:
     if "customer_id" not in txns.columns:
-        return {"available": False, "reason": "No customer ID column was mapped — RFM needs one."}
+        return {"available": False, "reason": "No customer ID column was mapped, RFM needs one."}
     # Reads four columns and changes none of them, so it no longer copies the
     # whole frame first: on a 300k-row file that copy was most of this call's
     # memory, and it ran on every home-screen load (at-risk card).
@@ -924,7 +924,7 @@ def recommend_for(bought: set, rules: dict, fallback: list[str] | None = None) -
 # =========================================================
 # AT-RISK CUSTOMER PROFILES  (feeds the AI win-back message generator)
 # =========================================================
-_AT_RISK_POOL = 400          # profile this many once, then slice per caller
+_AT_RISK_POOL = 1000         # profile this many once, then slice per caller
 
 
 def at_risk_cached(email: str, txns: pd.DataFrame, limit: int = 60) -> list[dict]:
@@ -1093,8 +1093,8 @@ def customer_profiles(txns: pd.DataFrame, ids: list, by_id: dict, idx: dict,
             "frequency": frequency,
             "monetary": float(row[idx["monetary"]]),
             "last_purchase_date": cust_txns["date"].max().strftime("%d %b %Y"),
-            "favorite_item": favorite_item or "—",
-            "favorite_category": favorite_category or "—",
+            "favorite_item": favorite_item or "–",
+            "favorite_category": favorite_category or "–",
             "cross_sell_item": cross_sell_item,
             "category_affinity_pct": category_affinity,
             "price_tier": price_tier,
@@ -1188,8 +1188,8 @@ def campaign_audience(txns: pd.DataFrame, reason: str = "winback",
                       limit: int = 150) -> list[dict]:
     """Who a Marketing Campaign should reach, by why it is being sent.
 
-      winback      -- gone quiet: At Risk, plus Hibernating within a year
-                      (beyond that the shop is a stranger to them).
+      winback      -- gone quiet: regulars who stopped (RFM At Risk), the one
+                      definition of a quiet customer used on every screen.
       festival     -- the people most likely to buy: Champions, Loyal, anyone
                       in the top fifth by spend, and the At Risk group.
       second_order -- one order only, 2 to 8 weeks ago: the moment a first
@@ -1237,9 +1237,12 @@ def campaign_audience(txns: pd.DataFrame, reason: str = "winback",
     elif reason == "thank_you":
         chosen = [r for r in rows if 2 <= int(r[idx["recency"]]) <= 14]
     else:
-        chosen = [r for r in rows
-                  if seg(r) == "At Risk"
-                  or (seg(r) == "Hibernating" and int(r[idx["recency"]]) <= 365)]
+        # "Quiet customers": regulars who have stopped (RFM At Risk). The same
+        # definition the Today strip, the approval card and the win-back list
+        # use, so every screen shows the same number. It used to add
+        # Hibernating customers here only, which made the campaign list say 174
+        # while Today said 72 and the approval card said 60.
+        chosen = [r for r in rows if seg(r) == "At Risk"]
     chosen.sort(key=lambda r: float(r[idx["monetary"]] or 0), reverse=True)
     ids = [r[idx["customer_id"]] for r in chosen[:max(1, int(limit))]]
     profiles = customer_profiles(txns, ids, by_id, idx, limit=limit)
@@ -1270,8 +1273,7 @@ def campaign_counts(txns: pd.DataFrame) -> dict:
         rec = [int(r[idx["recency"]]) for r in rows]
         spend = sorted((float(r[idx["monetary"]] or 0) for r in rows), reverse=True)
         cutoff = spend[max(0, len(spend) // 5 - 1)] if spend else 0
-        out["winback"] = sum(1 for s_, r_ in zip(seg, rec)
-                             if s_ == "At Risk" or (s_ == "Hibernating" and r_ <= 365))
+        out["winback"] = sum(1 for s_ in seg if s_ == "At Risk")
         out["festival"] = sum(1 for r, s_ in zip(rows, seg)
                               if s_ in ("Champions", "Loyal / Potential", "At Risk")
                               or float(r[idx["monetary"]] or 0) >= cutoff)

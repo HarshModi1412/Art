@@ -109,7 +109,7 @@ def get_metrics(email: str, connector_id: str, days: int = 30) -> dict:
     return {
         "connector": connector_id,
         "mode": "demo",
-        "note": ("Demo data — the seller's real API credentials aren't wired to live pulls "
+        "note": ("Demo data, the seller's real API credentials aren't wired to live pulls "
                  "in this pass. The UI, structure and per-account credential storage are real."),
         "range": {"from": dates[0], "to": dates[-1], "days": days},
         "totals": totals,
@@ -121,12 +121,12 @@ def get_metrics(email: str, connector_id: str, days: int = 30) -> dict:
 
 def _demo_campaigns(connector_id: str, rng, totals) -> list[dict]:
     names = {
-        "google_ads": ["Brand — Search", "Non-brand — Search", "PMax — Bestsellers", "Shopping — All"],
-        "meta_ads":   ["IG Reels — New Drop", "FB Feed — Retargeting", "IG Story — Signature Piece", "Advantage+ Shopping"],
+        "google_ads": ["Brand, Search", "Non-brand, Search", "PMax, Bestsellers", "Shopping, All"],
+        "meta_ads":   ["IG Reels, New Drop", "FB Feed, Retargeting", "IG Story, Signature Piece", "Advantage+ Shopping"],
         "instagram_insights": ["Grid posts", "Reels", "Stories", "Explore surfaced"],
         "google_analytics":   ["Organic search", "Direct", "Instagram referral", "Email"],
-        "shopify_ads":        ["Shopify Email — New Drop", "Shopify Ads — Trending"],
-        "amazon_ads":         ["Sponsored Products — Rings", "Sponsored Brands — Chains", "Sponsored Display — Retargeting"],
+        "shopify_ads":        ["Shopify Email, New Drop", "Shopify Ads, Trending"],
+        "amazon_ads":         ["Sponsored Products, Rings", "Sponsored Brands, Chains", "Sponsored Display, Retargeting"],
     }.get(connector_id, ["Campaign A", "Campaign B", "Campaign C"])
     out = []
     for n in names:

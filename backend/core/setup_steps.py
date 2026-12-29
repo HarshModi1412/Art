@@ -49,7 +49,7 @@ def progress(email: str) -> dict:
 
     steps = [
         {"id": "sales", "title": "Add your sales file",
-         "why": "Every number in this app comes from it — what sells, what earns, "
+         "why": "Every number in this app comes from it, what sells, what earns, "
                 "who is slipping away. One CSV or Excel export from wherever you "
                 "sell is enough.",
          "done": sales_ready, "action": "upload_sales", "action_label": "Upload it",

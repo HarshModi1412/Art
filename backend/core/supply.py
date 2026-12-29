@@ -723,8 +723,8 @@ def _reason_text(item, avg_daily, dos, dos_threshold, current, eoq_raw, dq,
     days = int(round(eff_lead))
     base = (f"You use about {round(avg_daily, 2)} {unit} a day, so the {int(current)} "
             f"you have lasts about {dos:g} day{'s' if dos != 1 else ''}. Your supplier takes "
-            f"{days} day{'s' if days != 1 else ''}{' (assumed — add the real number)' if lead_is_auto else ''}, "
-            f"and we keep {dos_threshold:g} days in hand — the lead time plus 20%.")
+            f"{days} day{'s' if days != 1 else ''}{' (assumed, add the real number)' if lead_is_auto else ''}, "
+            f"and we keep {dos_threshold:g} days in hand, the lead time plus 20%.")
     if not below:
         return base + " Plenty for now."
     b = dq["doq_basis"]
@@ -739,7 +739,7 @@ def _reason_text(item, avg_daily, dos, dos_threshold, current, eoq_raw, dq,
                 f"cheapest quantity instead." if dq["eoq_missing"] else
                 " The cheapest quantity works out below it, so the minimum stands."))
     else:
-        q = (f" Ordering {dq['doq']} {unit} — enough to cover the wait. Add the supplier's "
+        q = (f" Ordering {dq['doq']} {unit}, enough to cover the wait. Add the supplier's "
              f"minimum order to use that instead.")
     return base + " Time to order." + q
 
@@ -925,7 +925,7 @@ def build_reorder_insight(email: str) -> dict | None:
     plural = "s" if len(below) != 1 else ""
     return {
         "id": "reorder", "module": "supply", "page": "supply", "icon": "package",
-        "title": f"{len(below)} item{plural} running low — order more",
+        "title": f"{len(below)} item{plural} running low, order more",
         "detail": (f"{names} {'are' if len(below) != 1 else 'is'} down to fewer days of supply "
                    "than 1.2 × the supplier's lead time. Approve and we will draft one purchase "
                    "order per supplier at each item's default order quantity, for you to check "

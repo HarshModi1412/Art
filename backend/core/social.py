@@ -77,7 +77,7 @@ PILLARS = [
      "prompts": ["Who wore it?", "What did they say?", "How many went out?"]},
     {"id": "founder", "name": "Behind the scenes", "type": "emotional", "share": 15,
      "why": "The studio, the karigar, the packing table. Drives the reach that "
-            "carries your product posts — but on its own it does not sell.",
+            "carries your product posts, but on its own it does not sell.",
      "prompts": ["Who made it?", "What went wrong today?", "Where do you source?"]},
     {"id": "offer", "name": "Offer", "type": "deals", "share": 5,
      "why": "Capped deliberately. Deals content is NEGATIVELY associated with "
@@ -91,7 +91,7 @@ OFFER_CAP_PERCENT = 5
 CADENCE = {
     "survival": {"label": "Survival", "posts": 2, "stories": 2,
                  "hours": "under 1 hour a week",
-                 "why": "Below this an account shrinks — dormant accounts lose "
+                 "why": "Below this an account shrinks, dormant accounts lose "
                         "0.08% of followers a week."},
     "standard": {"label": "Standard", "posts": 4, "stories": 4,
                  "hours": "about 2 hours a week",
@@ -103,7 +103,7 @@ CADENCE = {
                         "if you can actually shoot enough."},
     "daily":    {"label": "Daily", "posts": 7, "stories": 7,
                  "hours": "about 5 hours a week",
-                 "why": "A post every day, Sunday included — maximum presence. "
+                 "why": "A post every day, Sunday included, maximum presence. "
                         "Only sustainable if you can keep the pictures and reels "
                         "coming; a daily feed of near-identical posts hurts more "
                         "than it helps."},
@@ -135,7 +135,7 @@ LANGUAGES = {
 FESTIVALS_2026 = [
     {"key": "ganesh_chaturthi", "date": "2026-09-14", "name": "Ganesh Chaturthi",
      "lead": 10, "span": 10, "categories": ["clothing"],
-     "note": "Regionally concentrated — Maharashtra, Goa, Karnataka."},
+     "note": "Regionally concentrated, Maharashtra, Goa, Karnataka."},
     {"key": "navratri", "date": "2026-10-11", "name": "Navratri", "lead": 21,
      "span": 9, "categories": ["clothing", "jewellery"],
      "note": "Peak clothing window. Chaniya choli, lehenga, oxidised jewellery."},
@@ -143,7 +143,7 @@ FESTIVALS_2026 = [
      "span": 0, "categories": ["clothing", "jewellery"]},
     {"key": "karva_chauth", "date": "2026-10-29", "name": "Karva Chauth",
      "lead": 10, "span": 0, "categories": ["clothing", "jewellery", "perfume"],
-     "note": "A hard stop — intent dies at moonrise, with no tail at all."},
+     "note": "A hard stop, intent dies at moonrise, with no tail at all."},
     {"key": "dhanteras", "date": "2026-11-06", "name": "Dhanteras", "lead": 7,
      "span": 0, "categories": ["jewellery"],
      "note": "The highest-conversion jewellery day of the Indian year."},
@@ -169,7 +169,7 @@ FESTIVALS_2026 = [
 # only finds out when the day passes.
 UNDATED_NOTE = ("This festival's date moves with the lunar calendar and is not "
                 "in this year's verified table yet. Its content library is ready "
-                "— add the date and the campaign builds itself.")
+                "– add the date and the campaign builds itself.")
 
 # Wedding demand runs on a different rhythm from festivals: Chaturmas means no
 # auspicious dates Aug-Oct, and January has none either. Together the two
@@ -302,25 +302,25 @@ ARCHETYPES = {
         "shot_type": "detail",
         "job": "Withhold the product. Show one cropped, shadowed or partial detail "
                "and ask what it is.",
-        "earns": "comments and DMs — this is the post that opens the week",
+        "earns": "comments and DMs, this is the post that opens the week",
     },
     "hero": {
         "label": "Cinematic hero",
         "shot_type": "product_only",
         "job": "The product alone, lit and composed properly. No person, no clutter.",
-        "earns": "the brand's look — this is the post someone screenshots",
+        "earns": "the brand's look, this is the post someone screenshots",
     },
     "unbox": {
         "label": "Half-open packaging",
         "shot_type": "packaging",
-        "job": "The box or pouch caught mid-open — tissue, tags, the reveal frozen "
+        "job": "The box or pouch caught mid-open, tissue, tags, the reveal frozen "
                "halfway.",
         "earns": "saves and sends; the strongest anticipation trigger there is",
     },
     "detail": {
         "label": "The one detail",
         "shot_type": "detail",
-        "job": "Macro on the thing that only reads from four inches away — the "
+        "job": "Macro on the thing that only reads from four inches away, the "
                "stitch, the clasp, the weave, the setting.",
         "earns": "saves, and it is what justifies the price",
     },
@@ -329,12 +329,12 @@ ARCHETYPES = {
         "shot_type": "in_use",
         "job": "Worn, carried or used by an actual person in an ordinary place. "
                "Not a model card.",
-        "earns": "trust and DMs — the post that converts",
+        "earns": "trust and DMs, the post that converts",
     },
     "process": {
         "label": "Made by hand",
         "shot_type": "held",
-        "job": "The making of it — hands, workbench, tools, materials mid-work.",
+        "job": "The making of it, hands, workbench, tools, materials mid-work.",
         "earns": "watch time, the best of any archetype, and trust",
     },
     "styling": {
@@ -342,7 +342,7 @@ ARCHETYPES = {
         "shot_type": "lifestyle",
         "job": "The same item styled or used several ways, as a carousel the "
                "viewer can flick through.",
-        "earns": "saves — the highest save rate of any archetype",
+        "earns": "saves, the highest save rate of any archetype",
     },
     "proof": {
         "label": "Someone else already bought it",
@@ -354,7 +354,7 @@ ARCHETYPES = {
     "answer": {
         "label": "The question they actually have",
         "shot_type": "detail",
-        "job": "Kill one real objection — sizing, care, does it tarnish, is the "
+        "job": "Kill one real objection, sizing, care, does it tarnish, is the "
                "leather real.",
         "earns": "saves, and it removes the reason people hesitate",
     },
@@ -362,7 +362,7 @@ ARCHETYPES = {
         "label": "Festival or occasion",
         "shot_type": "lifestyle",
         "job": "Tie the piece to the occasion people are actually shopping for.",
-        "earns": "reach and revenue — but it degrades fast if overused",
+        "earns": "reach and revenue, but it degrades fast if overused",
     },
 }
 
@@ -380,7 +380,7 @@ WEEK_ARC = [
 # What each beat is trying to do, said to the caption writer in plain words so
 # the copy carries the arc too and not just the pictures.
 BEAT_JOB = {
-    "tease":  "Open the week. Do not name the product outright — make them ask.",
+    "tease":  "Open the week. Do not name the product outright, make them ask.",
     "reveal": "Show it properly for the first time. This is the announcement.",
     "prove":  "Earn the price. Show the detail or answer the doubt.",
     "place":  "Put it in a real life so they can picture owning it.",
@@ -531,7 +531,7 @@ def radar(email: str, today: date | None = None) -> dict:
             lines.append(f"{f['name']} is {f['days_away']} days away. "
                          f"Start posting on {f['start_on']}.")
     if wed in ("high", "medium") and (s.get("category") in ("clothing", "jewellery")):
-        lines.append(f"Wedding demand is {wed} this month — a second, independent "
+        lines.append(f"Wedding demand is {wed} this month, a second, independent "
                      f"driver from the festival calendar.")
     if today.month == 1:
         lines.append("January is the one genuinely slack month: no festivals, no "
@@ -660,7 +660,7 @@ HOOK_BY_ARCHETYPE = {
     "styling":  "{name}, three ways",
     "proof":    "Another {name} went out today",
     "answer":   "The thing everyone asks about {name}",
-    "festival": "{name} — ready for the season",
+    "festival": "{name}, ready for the season",
 }
 BODY_BY_ARCHETYPE = {
     "tease":    "Not showing the whole thing yet. Guess what it is.",
@@ -743,7 +743,7 @@ def _fallback_caption(product: dict, pillar: dict, settings: dict,
                     "tags": playbook.get("hashtags", [])[:5],
                     "generated_by": "template"}
         else:
-            body = (f"{name} — ready for {fest}."
+            body = (f"{name}, ready for {fest}."
                     + (f" Rs {int(float(price))}." if price else ""))
             if playbook.get("buys"):
                 body += f" Also in: {', '.join(playbook['buys'][:2])}."
@@ -762,7 +762,7 @@ def _fallback_caption(product: dict, pillar: dict, settings: dict,
         if price and arch not in ("tease", "process", "proof"):
             hook = f"{hook} · Rs {int(float(price))}"
     else:
-        hook = f"New in: {name}" if pillar["id"] == "new" else f"{name} — the details"
+        hook = f"New in: {name}" if pillar["id"] == "new" else f"{name}, the details"
         if price:
             hook = f"{hook} · Rs {int(float(price))}"
         body = product.get("description") or f"Handpicked {cat}. Limited pieces."
@@ -822,11 +822,11 @@ def _story_context(theme: dict, slot: dict, prev: dict | None = None) -> str:
     out = (f"THIS WEEK'S STORY: {theme['note']}\n"
            f"THIS POST'S PLACE IN IT: {slot.get('beat_job', '')} "
            f"Its job is: {slot.get('job', '')}\n"
-           f"THE PICTURE: {slot.get('archetype_label', '')} — {slot.get('job', '')}\n")
+           f"THE PICTURE: {slot.get('archetype_label', '')} – {slot.get('job', '')}\n")
     if prev:
         out += (f"THE PREVIOUS POST: was the {prev.get('archetype_label', '')} "
                 f"({prev.get('job', '')}). Open by picking that thread up in a "
-                f"few words — a reader who saw it should feel continued, and a "
+                f"few words, a reader who saw it should feel continued, and a "
                 f"reader who did not should still follow.\n")
     else:
         out += ("This is the FIRST post of the week. Do not refer to an earlier "
@@ -863,7 +863,7 @@ def _occasion_context(occasion: dict | None = None, playbook: dict | None = None
                 f"It is {beat['days_before']} days before the festival.\n")
     if occasion and not playbook:
         occ = (f"Occasion: {occasion['name']}, {occasion['days_away']} days away. "
-               f"Write it as a {occasion['name']} post — mention the occasion "
+               f"Write it as a {occasion['name']} post, mention the occasion "
                f"naturally, and give a reason to buy NOW rather than later. "
                f"Do not invent a discount.\n")
     return occ
@@ -890,7 +890,7 @@ Rules:
   occasion, the material), one narrow or local (the city, the craft, the niche).
   Five broad tags compete with millions of posts and reach nobody.
 - Real tags people search, not invented phrases. No #viral, #trending,
-  #followforfollow, #explorepage — those reach bots, not buyers.
+  #followforfollow, #explorepage, those reach bots, not buyers.
 - No spaces inside a tag. No punctuation. No emoji.
 - Indian and local tags in Roman script.
 
@@ -1026,7 +1026,7 @@ def write_caption(email: str, product: dict, pillar_id: str,
 REEL_STYLES = {
     "hand_demo": {
         "label": "hands-on demo",
-        "brief": "One continuous hand demo. Hands do everything — pick it up, open it, turn it, "
+        "brief": "One continuous hand demo. Hands do everything, pick it up, open it, turn it, "
                  "put it down. No people's faces, no location change. Calm and plain.",
         "pace": "one take, no cuts, natural hand speed",
     },
@@ -1050,8 +1050,8 @@ REEL_STYLES = {
     },
     "styling": {
         "label": "styled two ways",
-        "brief": "The same product presented two different ways — two settings, two pairings, two "
-                 "occasions — with a clear switch in the middle.",
+        "brief": "The same product presented two different ways, two settings, two pairings, two "
+                 "occasions, with a clear switch in the middle.",
         "pace": "two halves with one clean transition",
     },
     "before_after": {
@@ -1199,11 +1199,11 @@ def build_video_prompt(script: dict, product: dict, settings: dict,
         f"SUBJECT: {subject}",
     ]
     if st:
-        lines.append(f"STYLE: {st['label']} — {st['brief']}")
+        lines.append(f"STYLE: {st['label']} – {st['brief']}")
     if theme:
         lines.append(f"STORY: {theme}")
     if occasion and occasion.get("name"):
-        lines.append(f"OCCASION: {occasion['name']} — the styling and colours "
+        lines.append(f"OCCASION: {occasion['name']}, the styling and colours "
                      f"should read as {occasion['name']} without any text saying so.")
     if shot_type:
         lines.append(f"TREATMENT: {shot_type.replace('_', ' ')}")
@@ -1228,7 +1228,7 @@ def build_video_prompt(script: dict, product: dict, settings: dict,
         f"DURATION: about {seconds} seconds total.",
         "FRAMING: 9:16 vertical, filling the whole frame edge to edge. The "
         "product stays fully in frame and in focus.",
-        f"AUDIO: {'voiceover — ' + vo if vo else 'no voiceover; ambient sound only'}.",
+        f"AUDIO: {'voiceover, ' + vo if vo else 'no voiceover; ambient sound only'}.",
         # The on-screen lines stay in the shot list for the seller to add in the
         # app, where they can move and style them. Asking the model for them got
         # centred white lettering burnt into the picture, which cannot be undone.
@@ -1338,7 +1338,7 @@ def caption_check(caption: dict, settings: dict) -> list[dict]:
     if not (caption.get("question") or "").strip():
         out.append({"level": "warn", "text":
                     "No question. A comment-focused prompt is worth about 200% "
-                    "more comments — the biggest single lever in a caption."})
+                    "more comments, the biggest single lever in a caption."})
     n = len(caption.get("tags") or [])
     if n > 5:
         out.append({"level": "error", "text":
@@ -1346,7 +1346,7 @@ def caption_check(caption: dict, settings: dict) -> list[dict]:
     elif n == 0:
         out.append({"level": "info", "text":
                     "No hashtags. They are only worth about +2% reach now, so this "
-                    "is fine — but make sure your category words are in the hook, "
+                    "is fine, but make sure your category words are in the hook, "
                     "because that is what search ranks on."})
     return out
 
@@ -2206,13 +2206,13 @@ def _card_kind(post: dict, can_draw: bool) -> dict:
         return {"kind": "photo",
                 "kind_label": "PHOTO POST · we draw it",
                 "cta": "Approve & make the picture",
-                "needs_from_you": "Nothing — the picture is made, cleaned of any "
+                "needs_from_you": "Nothing, the picture is made, cleaned of any "
                                   "watermark and scheduled for you."}
     if post.get("image_url"):
         return {"kind": "photo",
                 "kind_label": "PHOTO POST · picture ready",
                 "cta": "Approve & schedule",
-                "needs_from_you": "Nothing — this one already has its picture."}
+                "needs_from_you": "Nothing, this one already has its picture."}
     return {"kind": "photo",
             "kind_label": "PHOTO POST · add a photo",
             "cta": "Approve & schedule",
@@ -2504,7 +2504,7 @@ def start_campaign(email: str, festival_key: str, catalogue: list[dict],
         script = (write_reel_script(email, product, _beat_pillar(beat["key"]),
                                     angle=angle, occasion=occ, playbook=pb, beat=beat,
                                     shot_type=_BEAT_SHOT.get(beat["key"], ""),
-                                    theme=f"{pb['festival']} campaign — this post's "
+                                    theme=f"{pb['festival']} campaign, this post's "
                                           f"job is: {beat['job']}")
                  if beat["format"] == "reel" else None)
         when = datetime.combine(date.fromisoformat(beat["date"]),
@@ -2525,7 +2525,7 @@ def start_campaign(email: str, festival_key: str, catalogue: list[dict],
             # photos vary too and /api/studio/image can shoot each beat
             # against the seller's own reference for that kind of picture.
             "shot_type": _BEAT_SHOT.get(beat["key"], ""),
-            "theme_note": f"{pb['festival']} campaign — {beat['job']}",
+            "theme_note": f"{pb['festival']} campaign, {beat['job']}",
             "caption": cap, "text": assemble(cap),
             "checks": caption_check(cap, s),
             "script": script,
@@ -2746,7 +2746,7 @@ def whats_working(email: str) -> dict:
                      "mildly NEGATIVELY with sales."},
             {"key": "followers", "label": "Followers", "value": None,
              "note": "Not a sales signal. Only 21% of accounts under 10,000 "
-                     "followers grew at all last year — measuring yourself on "
+                     "followers grew at all last year, measuring yourself on "
                      "this will tell you you are failing while you are selling fine."},
         ],
         "best_post": ({"id": best["id"], "product": best.get("product_name"),

@@ -36,7 +36,7 @@ def _norm(col: str) -> str:
 SIGNATURES: list[dict] = [
     {
         "id": "petpooja_itemwise",
-        "label": "PetPooja — item-wise sales report",
+        "label": "PetPooja, item-wise sales report",
         "required": ["invoiceno", "itemname", "finaltotal"],
         "hints": ["tableno", "servername", "covers", "hsn", "variation", "subtotal"],
         "mapping": {
@@ -48,7 +48,7 @@ SIGNATURES: list[dict] = [
     },
     {
         "id": "petpooja_orderwise",
-        "label": "PetPooja — order-wise sales report",
+        "label": "PetPooja, order-wise sales report",
         "required": ["invoiceno", "grosstotal"],
         "hints": ["tableno", "servername", "covers", "paymenttype", "nettotal"],
         "mapping": {
@@ -59,7 +59,7 @@ SIGNATURES: list[dict] = [
     },
     {
         "id": "toast_orderdetails",
-        "label": "Toast — order details export",
+        "label": "Toast, order details export",
         "required": ["orderid", "menuitem"],
         "hints": ["checkid", "serviceareas", "server", "diningoption", "netprice", "guestcount"],
         "mapping": {
@@ -71,7 +71,7 @@ SIGNATURES: list[dict] = [
     },
     {
         "id": "square_items",
-        "label": "Square — item sales export",
+        "label": "Square, item sales export",
         "required": ["item", "grosssales"],
         "hints": ["transactionid", "netsales", "category", "qty", "modifiersapplied"],
         "mapping": {
@@ -82,7 +82,7 @@ SIGNATURES: list[dict] = [
     },
     {
         "id": "posist_itemwise",
-        "label": "Posist / Restroworks — item-wise sales",
+        "label": "Posist / Restroworks, item-wise sales",
         "required": ["billno", "itemname"],
         "hints": ["outletname", "itemcategory", "itemtotal", "grossamount", "netamount"],
         "mapping": {

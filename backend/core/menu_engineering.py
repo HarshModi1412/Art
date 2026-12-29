@@ -154,10 +154,10 @@ def menu_engineering(txns: pd.DataFrame) -> dict | None:
         bp = bev_partner.get(prod)
         if bp and bp[1] >= 3:
             partner = bp[0]
-            reason = f"already bought together in {bp[1]} orders — a pairing your customers picked themselves"
+            reason = f"already bought together in {bp[1]} orders, a pairing your customers picked themselves"
         # 2) else the best-selling beverage overall (guaranteed footfall)
         elif top_bev:
-            partner, reason = top_bev, "your best-selling drink — the most likely to carry a slow item"
+            partner, reason = top_bev, "your best-selling drink, the most likely to carry a slow item"
         if not partner:
             continue
         bundles.append({
@@ -202,7 +202,7 @@ def menu_insights(txns: pd.DataFrame, me: dict | None = None) -> list[dict]:
         combo = f"{b['item']} + {b['pair_with']}"
         out.append({
             "type": "warning",
-            "text": f"{b['item']} sold the least — only {b['units']} units. It's a {b['quadrant']} "
+            "text": f"{b['item']} sold the least, only {b['units']} units. It's a {b['quadrant']} "
                     f"on your menu (few buyers, thin pull).",
             "action": f"Bundle it: put a '{combo}' combo on the board at a small saving vs buying "
                       f"separately ({b['reason']}). Slow food moves fastest when it rides on a drink "
@@ -221,7 +221,7 @@ def menu_insights(txns: pd.DataFrame, me: dict | None = None) -> list[dict]:
         out.append({
             "type": "neutral",
             "text": f"{p['product']} earns good margin (₹{p['avg_price']:.0f} avg) but barely sells "
-                    f"({p['units']} units) — a hidden Puzzle.",
+                    f"({p['units']} units), a hidden Puzzle.",
             "action": f"Move {p['product']} to the top of the menu and have staff suggest it at the "
                       f"counter for one week. Profitable items only need visibility, not discounts.",
             "highlight": p["product"],
@@ -234,7 +234,7 @@ def menu_insights(txns: pd.DataFrame, me: dict | None = None) -> list[dict]:
         s = stars[0]
         out.append({
             "type": "positive",
-            "text": f"{s['product']} is your Star — high sales and healthy price. It carries the menu.",
+            "text": f"{s['product']} is your Star, high sales and healthy price. It carries the menu.",
             "action": f"Never discount {s['product']} or move it off the menu. Feature it, keep quality "
                       f"dead consistent, and pair slow items with it to pull them along.",
             "highlight": s["product"],

@@ -247,7 +247,39 @@ COMPLAINT_KEYWORDS: dict[str, list[str]] = {
                               "never replied", "bad service", "customer care"],
     "Sizing Issue":     ["too small", "too big", "size issue", "not true to size", "size chart",
                          "runs small", "runs large", "did not fit", "didn't fit", "loose",
-                         "tight", "size was wrong"],
+                         "tight", "size was wrong", "fitting is", "fit is bad", "poor fit",
+                         "bad fit", "size small", "size big"],
+    "Colour Issue":     ["colour came off", "color came off", "colour faded", "color faded",
+                         "colour bleed", "color bleed", "colour ran", "color ran",
+                         "faded after", "fades after", "lost its colour", "lost its color",
+                         "colour looks different", "color looks different", "colour is different",
+                         "color is different", "different colour", "different color",
+                         "colour not same", "color not same", "dull colour", "dull color",
+                         "turned black", "turned green", "discoloured", "discolored"],
+}
+
+# Subject words. A review that is already a complaint (low rating, or a negative
+# sentence inside a good review) is tagged by WHAT it is about even when the
+# exact phrase is not in the lists above: "packaging was poor", "the stitching
+# is bad", "colour is dull". These are only ever read on complaint text, and
+# only on the part of the review that is not clearly praise, so "loved the
+# colour but delivery was late" is tagged as delivery and not as colour.
+COMPLAINT_SUBJECTS: dict[str, list[str]] = {
+    "Late / No Delivery": ["delivery", "delivered", "courier", "shipping", "shipment",
+                           "dispatch", "dispatched", "tracking", "late", "delay"],
+    "Poor Packaging":     ["packaging", "packing", "packed", "package", "parcel", "box",
+                           "wrapping", "wrapped"],
+    "Sizing Issue":       ["size", "sizes", "sizing", "fit", "fits", "fitting", "small",
+                           "tight", "loose", "length"],
+    "Colour Issue":       ["colour", "color", "colours", "colors", "shade", "bleed", "bleeds"],
+    "Product Quality":    ["quality", "stitching", "stitch", "fabric", "material", "thread",
+                           "tarnish", "tarnished", "plating", "broke", "torn", "durable",
+                           "lasts", "last", "smell", "fragrance", "scent"],
+    "Overpriced":         ["price", "priced", "expensive", "costly", "overpriced"],
+    "Poor Customer Service": ["reply", "replied", "response", "support", "service",
+                              "customer care", "whatsapp", "call"],
+    "Return / Refund Issue": ["refund", "return", "returned", "exchange", "replacement"],
+    "Not As Described":   ["described", "picture", "photo", "image", "shown"],
 }
 
 COMPLAINT_SEVERITY: dict[str, tuple[str, int]] = {
@@ -260,6 +292,7 @@ COMPLAINT_SEVERITY: dict[str, tuple[str, int]] = {
     "Late / No Delivery":      ("Medium Priority", 2),
     "Poor Customer Service":   ("Medium Priority", 2),
     "Sizing Issue":            ("Medium Priority", 2),
+    "Colour Issue":            ("High Priority", 3),
     "Overpriced":              ("Medium Priority", 2),
     "Poor Packaging":          ("Low Priority", 1),
     "Other":                   ("Medium Priority", 2),
@@ -270,13 +303,14 @@ COMPLAINT_PLAYBOOK: dict[str, str] = {
     "Not As Described": "Reshoot your product photos in natural light against a plain background and add real close-ups + measurements. Most 'not as described' complaints are a photo problem, not a product problem.",
     "Fake / Not Genuine": "Post proof of authenticity (invoices, hallmark/certificate, sourcing) in your highlights and product pages today. Nothing kills a small brand faster than a 'fake' accusation left unanswered.",
     "Damaged in Transit": "Upgrade packaging now: bubble wrap + a rigid box for fragile pieces. Add a 'damaged on arrival? send a photo, we replace free' line to every order note.",
-    "Late / No Delivery": "Set honest delivery timelines on your page and share tracking automatically. Message anyone waiting proactively — a heads-up before they complain saves the review.",
+    "Late / No Delivery": "Set honest delivery timelines on your page and share tracking automatically. Message anyone waiting proactively, a heads-up before they complain saves the review.",
     "Wrong Item": "Add a scan/double-check step against the order before you seal the parcel. Fix wrong-item orders same day with a free correct shipment.",
-    "Poor Packaging": "Invest in branded, protective packaging — for a social brand the unboxing IS the marketing. Even a printed thank-you card lifts repeat orders.",
-    "Overpriced": "Don't just cut prices — show the value: material, making, and care in your captions, and offer a first-order or bundle deal instead of a blanket discount.",
-    "Return / Refund Issue": "Write a clear, fair return policy and honour refunds fast — a quick refund is far cheaper than a 1-star review that scares off ten buyers.",
+    "Poor Packaging": "Invest in branded, protective packaging, for a social brand the unboxing IS the marketing. Even a printed thank-you card lifts repeat orders.",
+    "Overpriced": "Don't just cut prices, show the value: material, making, and care in your captions, and offer a first-order or bundle deal instead of a blanket discount.",
+    "Return / Refund Issue": "Write a clear, fair return policy and honour refunds fast, a quick refund is far cheaper than a 1-star review that scares off ten buyers.",
     "Poor Customer Service": "Set a reply-within-a-day rule for DMs and comments. Pin an FAQ story so common questions answer themselves and you look responsive.",
     "Sizing Issue": "Publish a real size chart with actual garment measurements and add fit notes ('runs small, size up'). Offer easy size exchanges to stop returns turning into bad reviews.",
+    "Colour Issue": "Wash-test one piece from each batch before you list it, and say on the product page how to wash it. Reshoot photos in daylight so the colour on screen matches the colour that arrives. Offer a free replacement to anyone whose colour faded.",
     "Other": "Read your 5 most recent negative reviews with fresh eyes and pick one concrete fix to ship this week.",
 }
 

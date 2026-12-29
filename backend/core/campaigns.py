@@ -91,7 +91,7 @@ def _fill(template: str, row: dict, brand: str) -> str:
 
 def default_template() -> str:
     return ("Hi {name}, it's been a while since your last order with {brand}. "
-            "We've kept {item} in stock for you — and here's {coupon} off if you "
+            "We've kept {item} in stock for you, and here's {coupon} off if you "
             "come back this week. Just reply here and we'll sort it out.")
 
 
@@ -209,7 +209,7 @@ def send(email: str, rows: list[dict], brand: str, template: str = "",
                 email,
                 [by_id[c["customer_id"]] for c in prepared if c["customer_id"] in by_id],
                 channel="whatsapp", state="pending",
-                note="tap-to-send links — waiting for the seller to confirm")
+                note="tap-to-send links, waiting for the seller to confirm")
         except Exception as e:  # noqa: BLE001
             log.warning("could not record the prepared campaign: %s", e)
 
@@ -241,7 +241,7 @@ def _summary(n, mail, wa, links, skipped, wa_live) -> str:
         bits.append(f"{links} WhatsApp message{'s' if links != 1 else ''} ready for you to tap send "
                     f"(not counted as sent until you confirm)")
     if skipped:
-        bits.append(f"{skipped} skipped — no email or phone on file")
+        bits.append(f"{skipped} skipped, no email or phone on file")
     # Said before anything else, because "1 skipped — no email or phone on file"
     # is technically true and reads as though something else went out.
     if not (mail or wa or links):

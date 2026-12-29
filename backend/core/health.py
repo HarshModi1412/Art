@@ -67,7 +67,7 @@ CAPABILITIES = [
      "does not go out. THIS is the one to fix first."),
     ("Telling you about crashes by email", ["OPERATOR_EMAIL"],
      "Failures are still written to the error log and readable at "
-     "/api/admin/errors — you just have to go and look."),
+     "/api/admin/errors, you just have to go and look."),
     ("Crash reporting to Sentry", ["SENTRY_DSN"], "Optional. The built-in log covers it."),
     ("Admin and recovery endpoints", ["ADMIN_TOKEN"],
      "Without this you cannot read the error log or recover a locked-out seller."),
@@ -123,7 +123,7 @@ def _storage_state() -> dict:
     out["durable"] = bool(db.SUPABASE_ENABLED) or not inside_repo
     if not out["durable"]:
         out["note"] = ("Uploads are being written inside the app folder, which Render "
-                       "rebuilds from git on every deploy — so every image a seller "
+                       "rebuilds from git on every deploy, so every image a seller "
                        "uploads will disappear at the next deploy. Attach a Render "
                        "disk and point CAFEX_DATA_DIR at it, or configure Supabase.")
     return out
@@ -231,8 +231,8 @@ def report() -> dict:
         warnings.append("ADMIN_TOKEN is unset, so you cannot read the error log or "
                         "recover a locked-out seller.")
     if not any(c["on"] for c in caps if c["capability"] == "Drawing pictures"):
-        warnings.append("No image AI connected. The app handles this honestly — it "
-                        "asks the seller for their own photo — but the headline "
+        warnings.append("No image AI connected. The app handles this honestly, it "
+                        "asks the seller for their own photo, but the headline "
                         "feature is off.")
     launch = (os.environ.get("LAUNCH_MODE") or "").strip().lower() in ("1", "true", "yes", "on")
     if launch:

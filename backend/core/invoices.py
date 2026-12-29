@@ -139,7 +139,7 @@ def build_from_order(email: str, order: dict) -> dict:
                     "cgst": 0, "sgst": 0, "igst": 0,
                     "rate_why": doc["why"], "rate_assumed": False}
         if line.get("rate_assumed"):
-            blockers.append(f"No HSN for '{line['name']}' — the rate is a guess.")
+            blockers.append(f"No HSN for '{line['name']}', the rate is a guess.")
         lines.append(line)
 
     shipping_paise = int(round(float(order.get("shipping") or 0) * 100))

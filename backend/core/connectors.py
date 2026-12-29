@@ -93,7 +93,7 @@ class PetPoojaConnector(Connector):
                 "PetPooja API access isn't configured. PetPooja issues API credentials "
                 "per partner integration, and their public API covers online ordering "
                 "rather than sales-history export. For now, export your sales report "
-                "from the PetPooja dashboard and upload the file — Cafe_X reads that "
+                "from the PetPooja dashboard and upload the file, we read that "
                 "format automatically."
             )
         import requests  # imported lazily so the app runs without the dependency

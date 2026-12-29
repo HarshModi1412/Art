@@ -208,7 +208,7 @@ def _amz_access_token(creds: dict) -> str:
         raise CommerceError(f"Amazon login failed ({r.status_code}): {r.text[:200]}")
     tok = (r.json() or {}).get("access_token")
     if not tok:
-        raise CommerceError("Amazon did not return an access token — check the LWA credentials.")
+        raise CommerceError("Amazon did not return an access token, check the LWA credentials.")
     return tok
 
 
@@ -245,7 +245,7 @@ def amazon_pull(creds: dict, start: datetime, end: datetime) -> pd.DataFrame:
             p = {"MarketplaceIds": mkt, "NextToken": next_token}
         r = requests.get(f"{host}/orders/v0/orders", headers=headers, params=p, timeout=30)
         if r.status_code == 403:
-            raise CommerceError("Amazon denied access (403) — the SP-API app needs the Orders role and authorisation.")
+            raise CommerceError("Amazon denied access (403), the SP-API app needs the Orders role and authorisation.")
         if not r.ok:
             raise CommerceError(f"Amazon Orders error {r.status_code}: {r.text[:200]}")
         payload = (r.json() or {}).get("payload", {})
@@ -290,10 +290,10 @@ def woocommerce_test(creds: dict) -> dict:
                      params={"per_page": 1},
                      auth=(creds["consumer_key"], creds["consumer_secret"]), timeout=25)
     if r.status_code in (401, 403):
-        raise CommerceError("WooCommerce rejected the keys — check the consumer key and secret "
+        raise CommerceError("WooCommerce rejected the keys, check the consumer key and secret "
                             "(and that the key has Read access).")
     if r.status_code == 404:
-        raise CommerceError("WooCommerce REST API not found — check the store URL and that WooCommerce is installed.")
+        raise CommerceError("WooCommerce REST API not found, check the store URL and that WooCommerce is installed.")
     if not r.ok:
         raise CommerceError(f"WooCommerce error {r.status_code}: {r.text[:200]}")
     return {"account": base.replace("https://", "").replace("http://", ""), "name": "WooCommerce store"}
@@ -374,7 +374,7 @@ def wix_test(creds: dict) -> dict:
                       headers=_wix_headers(creds),
                       json={"search": {"cursorPaging": {"limit": 1}}}, timeout=25)
     if r.status_code in (401, 403):
-        raise CommerceError("Wix rejected the key — check the API key has the Stores (Orders) "
+        raise CommerceError("Wix rejected the key, check the API key has the Stores (Orders) "
                             "permission and that the Site ID is correct.")
     if not r.ok:
         raise CommerceError(f"Wix error {r.status_code}: {r.text[:200]}")

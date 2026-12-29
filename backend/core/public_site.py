@@ -285,7 +285,7 @@ table.money .sum td { font-weight: 700; }
 # ---------------------------------------------------------------------------
 # header and footer
 # ---------------------------------------------------------------------------
-_HI = {"The audit": "ग्राहक ऑडिट", "The app": "ऐप", "Features": "सुविधाएँ", "Pricing": "कीमत",
+_HI = {"Your team": "आपकी टीम", "How it works": "कैसे काम करता है", "The audit": "ग्राहक ऑडिट", "The app": "ऐप", "Features": "सुविधाएँ", "Pricing": "कीमत",
        "Guides": "Guides", "Open the app": "ऐप खोलें", "Menu": "मेन्यू"}
 
 
@@ -308,8 +308,7 @@ def region_links(region: str, here: str = "") -> str:
 
 def _nav(region: str, lang: str) -> list[tuple[str, str, str]]:
     t = (lambda s: _HI.get(s, s)) if lang == "hi" else (lambda s: s)
-    items = [("/in#audit", t("The audit"), "")] if region == "in" else []
-    items += [("/in#offer", t("The app"), "")] if region == "in" else []
+    items = [("/in#team", t("Your team"), ""), ("/in#morning", t("How it works"), "")] if region == "in" else []
     items += [("/features", t("Features"), ""), ("/pricing", t("Pricing"), ""),
               ("/guides", t("Guides"), "")]
     items += ([("/in", "English", ' lang="en"')] if lang == "hi"

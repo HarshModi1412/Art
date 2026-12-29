@@ -38,7 +38,7 @@ HEADBG = colors.HexColor("#f3f0ff")
 ROWALT = colors.HexColor("#fafafa")
 GRN = colors.HexColor("#065f46")
 
-DISCLAIMER = ("Data-generated suggestion — confirm quantities, prices and supplier terms before ordering.")
+DISCLAIMER = ("Data-generated suggestion, confirm quantities, prices and supplier terms before ordering.")
 
 # ---- fonts ---------------------------------------------------------------
 _FONT = "Helvetica"
@@ -77,11 +77,11 @@ def _esc(s) -> str:
 
 def _money(v) -> str:
     if v is None or v == "":
-        return "—"
+        return "–"
     try:
         return f"{_RUPEE}{float(v):,.2f}"
     except (TypeError, ValueError):
-        return "—"
+        return "–"
 
 
 def _qty(v) -> str:
@@ -268,7 +268,7 @@ def build_po_pdf(po: dict, buyer_email: str = "", brand: str = "Content Seller",
         data.append([
             Paragraph("", cell), Paragraph("Subtotal", cell_h),
             Paragraph(_qty(sub_qty), cell_hr), Paragraph("", cell),
-            Paragraph("", cell), Paragraph(_money(sub_amt) if sub_cost else "—", cell_hr)])
+            Paragraph("", cell), Paragraph(_money(sub_amt) if sub_cost else "–", cell_hr)])
 
         tbl = Table(data, colWidths=col_w, repeatRows=1)
         style = [

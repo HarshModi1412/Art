@@ -98,24 +98,24 @@ def process_inbound_email(sender: str, attachments: list[tuple[str, bytes]],
         mapping = mapper.suggest_mapping(df)
         pos_label = None
         warnings.append(
-            "Didn't recognise this as a known POS export — used best-guess column "
+            "Didn't recognise this as a known POS export, used best-guess column "
             "mapping instead. Numbers may need a manual check the first time."
         )
         if not (mapping.get("date") and mapping.get("amount")):
             raise IntakeError(
                 f"Couldn't find date/amount columns in '{filename}'. "
-                "This may not be a sales report — forward the itemised sales export instead."
+                "This may not be a sales report, forward the itemised sales export instead."
             )
 
     txns, diag = mapper.build_transactions(df, mapping)
     if txns.empty:
         raise IntakeError(f"'{filename}' had no usable rows after cleaning (check date/amount format).")
     if "customer_id" not in txns.columns or txns["customer_id"].isna().all():
-        warnings.append("No customer column found — win-back and RFM features need a customer ID or phone column.")
+        warnings.append("No customer column found, win-back and RFM features need a customer ID or phone column.")
 
     data = analytics.sales_analytics(txns)
     rendered = i18n.render_all(data["insights"], lang)
-    pdf_bytes = report_pdf.build_sales_report(data, rendered, cafe_label=sender or "Your Café")
+    pdf_bytes = report_pdf.build_sales_report(data, rendered, business_name=sender or None)
 
     token = secrets.token_urlsafe(18)
     _REPORTS[token] = {
@@ -159,8 +159,8 @@ def send_report_email(to_addr: str, token: str, report_url: str) -> bool:
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
                 "personalizations": [{"to": [{"email": to_addr}]}],
-                "from": {"email": os.getenv("SENDGRID_FROM", "reports@cafex.app"), "name": "Cafe_X"},
-                "subject": "Your Cafe_X sales report is ready",
+                "from": {"email": os.getenv("SENDGRID_FROM", "reports@cafex.app"), "name": "One Tap Manager"},
+                "subject": "Your sales report is ready",
                 "content": [{"type": "text/plain",
                             "value": f"Your latest report is ready: {report_url}\n\nThis link works for 14 days."}],
             }, timeout=15,

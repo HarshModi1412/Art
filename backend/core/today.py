@@ -266,7 +266,7 @@ def send_digest(email: str, force: bool = False) -> dict:
     user_store.set_key(email, digest_recipients_key(), prefs)
     return {"sent": bool(res.get("delivered")), "channels": res,
             "items": items, "reason": "" if res.get("delivered") else
-            "no channel accepted it — check SMTP settings"}
+            "no channel accepted it, check SMTP settings"}
 
 
 def run_due(hour: int | None = None) -> dict:

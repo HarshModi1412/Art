@@ -149,7 +149,7 @@ def save_paypal_keys(seller: str, client_id: str, client_secret: str) -> dict:
     if not cid or not csec:
         raise ValueError("Both the Client ID and the Secret are needed.")
     if len(cid) < 20:
-        raise ValueError("That Client ID looks too short — copy the whole value from PayPal.")
+        raise ValueError("That Client ID looks too short, copy the whole value from PayPal.")
     secrets_store.save_connection(
         seller, PROVIDER_META["paypal"]["connector"],
         {"client_id": cid, "client_secret": csec},
@@ -238,7 +238,7 @@ def status(seller: str) -> dict:
         "mode": meta.get("mode") or ("live" if keys and "_live_" in keys["key_id"] else "test"),
         "key_id_last4": meta.get("key_id_last4") or (keys["key_id"][-4:] if keys else ""),
         "sdk_installed": razorpay is not None,
-        "detail": ("Shoppers pay into your own Razorpay account — we never hold your money."
+        "detail": ("Shoppers pay into your own Razorpay account, we never hold your money."
                    if keys else
                    "Add your Razorpay keys and your store can take online payments."),
     }

@@ -205,16 +205,16 @@ def require_generation(email: str, kind: str) -> None:
 def _message(kind: str, cap: int) -> str:
     if kind == "video":
         return (f"That is {cap} clip{'s' if cap != 1 else ''} today, which is the "
-                f"daily limit — clips are by far the most expensive thing here, so "
+                f"daily limit, clips are by far the most expensive thing here, so "
                 f"there is a ceiling on them. It lifts tomorrow morning. In the "
                 f"meantime you can film one on your phone, or make one free in "
-                f"Google Flow and upload it — the button is right there on the post.")
+                f"Google Flow and upload it, the button is right there on the post.")
     if kind == "image":
         return (f"That is {cap} pictures today, which is the daily limit. It lifts "
                 f"tomorrow morning. Your own photographs still work as they always "
                 f"do, and they usually look better anyway.")
     return (f"That is {cap} AI runs today, which is the daily limit. It lifts "
-            f"tomorrow morning — nothing else in the app is affected.")
+            f"tomorrow morning, nothing else in the app is affected.")
 
 
 def check(email: str, kind: str) -> None:
@@ -227,7 +227,7 @@ def check(email: str, kind: str) -> None:
 
 
 def _month_message(cap: int) -> str:
-    return (f"That is all {cap} AI pictures for this month — the monthly picture "
+    return (f"That is all {cap} AI pictures for this month, the monthly picture "
             f"allowance. It resets on the 1st. Until then you can add your own "
             f"photo to a post (a real photo of the real product usually looks "
             f"better anyway), and we will still write the caption. Approving a "

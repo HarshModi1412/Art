@@ -235,7 +235,7 @@ def insight_cards(email: str) -> list[dict]:
         has_mail = bool(sup.get("email"))
         out.append({
             "id": f"po_{po['po_number']}", "module": "supply", "page": "supply",
-            "title": f"Order from {sup.get('name') or 'a supplier'} — {len(lines)} item{'s' if len(lines) != 1 else ''}",
+            "title": f"Order from {sup.get('name') or 'a supplier'} – {len(lines)} item{'s' if len(lines) != 1 else ''}",
             "detail": names, "po_number": po["po_number"],
             "supplier_name": sup.get("name") or "", "supplier_email": sup.get("email") or "",
             "has_email": has_mail, "n_items": len(lines),
@@ -313,7 +313,7 @@ def send_po(email: str, po_number: str, subject: str = "", body: str = "",
     reply_to = supply._email(email)
     sent, reason, sent_from = False, "", ""
     if not to:
-        reason = "No email address on file for this supplier — add it in the Supplier module."
+        reason = "No email address on file for this supplier, add it in the Supplier module."
     elif not _EMAIL_RE.match(to):
         reason = f"“{to}” does not look like an email address."
     else:
@@ -324,7 +324,7 @@ def send_po(email: str, po_number: str, subject: str = "", body: str = "",
     status = "mailed" if sent else "open"
     hist.append({"at": _now(), "status": status, "by": "seller",
                  "note": (f"Emailed to {to} from {sent_from}" if sent
-                          else f"Approved — not emailed: {reason}")[:200]})
+                          else f"Approved, not emailed: {reason}")[:200]})
     supply.update_po(email, po_number, {"status": status, "history": hist})
     try:
         from backend.core import cache
@@ -392,7 +392,7 @@ def cancel_po(email: str, po_number: str, tell_supplier: bool = False,
             else f"Supplier NOT told: {told['reason']}" if tell_supplier and was in ("mailed", "replied", "confirmed")
             else "Nothing had gone to the supplier")
     hist.append({"at": _now(), "status": "cancelled", "by": "seller",
-                 "note": (f"{note.strip()} — {said}" if note.strip() else said)[:200]})
+                 "note": (f"{note.strip()} – {said}" if note.strip() else said)[:200]})
     supply.update_po(email, po_number, {"status": "cancelled", "history": hist})
     try:
         from backend.core import cache

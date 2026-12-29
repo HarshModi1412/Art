@@ -55,20 +55,20 @@ _TOPIC_BANK: dict[str, list[str]] = {
     "jewellery": [
         "Everyday minimalist gold pieces trending on Instagram this week",
         "Statement earrings that are going viral in wedding-season reels",
-        "Silver stackable rings — the aesthetic trend blowing up right now",
+        "Silver stackable rings, the aesthetic trend blowing up right now",
         "Traditional Kundan pieces getting modern styling on trending reels",
     ],
     "clothes": [
         "Oversized fits taking over the summer feed",
         "Co-ord sets that are trending across creator reels this week",
-        "Handloom + street styling — the fusion look going viral",
-        "Monochrome outfits — the aesthetic trend right now",
+        "Handloom + street styling, the fusion look going viral",
+        "Monochrome outfits, the aesthetic trend right now",
     ],
     "perfumes": [
         "Long-lasting summer fragrances everyone's talking about",
         "Vanilla-based scents trending in fragrance reels this week",
         "Signature-scent Instagram content that's going viral",
-        "Layering perfumes — the trend blowing up right now",
+        "Layering perfumes, the trend blowing up right now",
     ],
     "generic": [
         "This week's trending product-content angle for small brands",
@@ -252,8 +252,8 @@ def _template_copy(product_type: str, topic: str) -> dict:
         "generic": ["smallbusiness", "supportsmall", "shopsmall", "instabrand", "newpost",
                     "trending", "shoppingtime"],
     }.get(product_type, ["smallbusiness", "supportsmall", "shopsmall", "trending"])
-    caption = (f"✨ {topic}\n\n"
-               f"Pick your favourite piece before it's gone — a small drop, made with care. "
+    caption = (f"{topic}\n\n"
+               f"Pick your favourite piece before it's gone, a small drop, made with care. "
                f"Comment your favourite emoji below 👇")
     description = (f"On-trend {product_type} piece, made in a small batch. "
                    f"Perfect for anyone loving this week's aesthetic.")

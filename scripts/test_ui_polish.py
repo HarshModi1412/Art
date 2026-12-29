@@ -385,7 +385,7 @@ ok("more waiting" in JS and "Show fewer" in JS,
 ok("todayHeadline" in JS and "(items || []).length + open.length" in JS,
    "while the headline still counts every one of them",
    "It is the reading that is capped, not the truth.")
-ok('const cut = String(t.text || "").split(" — ");' in JS,
+ok('(goes out .*)$/);' in JS and "const when = cutM ? cutM[2]" in JS,
    "a task's deadline reads as context, not as its title",
    "'Make the reel for Linen Dupatta — goes out Mon 14 Sep, 7:00 PM' wrapped "
    "to three bold lines and made a 200px row out of a one-line job. The "

@@ -144,9 +144,18 @@ def paid_until(email: str) -> datetime | None:
 def _extend_paid(email: str, product_id: str, amount: float, ccy: str,
                  order_id: str, payment_id: str) -> None:
     """A paid month starts now, or where the current paid month ends if that
-    is later, so paying early never loses days."""
+    is later, so paying early never loses days.
+
+    Paying during the free trial keeps the trial: the 30 paid days start when
+    the 14 free days end. That is what lets the site offer "pay today" honestly,
+    because someone who pays on day 1 gets the same free days as someone who
+    waits, and a seller who wants it settled today loses nothing by paying."""
     rec = _record(email)
-    base = max(_now(), _parse(rec.get("paid_until")) or _now())
+    trial_end = None
+    started = _parse(rec.get("trial_started_at"))
+    if started is not None and not rec.get("payments"):
+        trial_end = started + timedelta(days=pricing.TRIAL_DAYS)
+    base = max(_now(), _parse(rec.get("paid_until")) or _now(), trial_end or _now())
     rec["paid_until"] = _iso(base + timedelta(days=PAID_PERIOD_DAYS))
     pays = list(rec.get("payments") or [])[-23:]
     pays.append({"product": product_id, "amount": amount, "currency": ccy,
@@ -187,10 +196,12 @@ def effective_plan(email: str) -> str:
     trial, the paid tier while its month lasts, else 'free' (locked)."""
     if pricing.launch_mode():
         return "promax"
-    if paid_active(email):
-        return get_plan(email)
+    # The trial comes first: someone who pays on day 1 still has every Pro Max
+    # feature until the 14 free days end, then the plan they paid for.
     if trial_info(email)["active"]:
         return "promax"
+    if paid_active(email):
+        return get_plan(email)
     return "free"
 
 
@@ -542,8 +553,8 @@ def create_order(email: str, product_id: str) -> dict:
         "order_id": order["id"],
         "amount": amount_minor,
         "currency": ccy,
-        "name": f"One Tap Manager — {product['name']}",
-        "description": f"{product['name']} — {pricing.price_label(product, ccy)}"
+        "name": f"One Tap Manager, {product['name']}",
+        "description": f"{product['name']} – {pricing.price_label(product, ccy)}"
                        + ("/month" if product["kind"] == "subscription" else ""),
         "product": product_id,
     }

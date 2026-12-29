@@ -41,7 +41,7 @@ STAGE_LABELS = {
     "unknown": "Stage not recorded",
 }
 STAGE_NOTE = {
-    "before_packing": "Costs you almost nothing — just the lost sale.",
+    "before_packing": "Costs you almost nothing, just the lost sale.",
     "packed": "Packing materials and labour are already spent.",
     "after_dispatch": "The expensive one: freight out, freight back, and stock "
                       "tied up for a week.",
@@ -143,7 +143,7 @@ def analyse(orders: list[dict]) -> dict:
         "by_product": [],
         "trend": {"x": [], "cancelled": [], "orders": []},
         "note": ("Cancelled orders are already excluded from your sales figures "
-                 "and from every insight built on them — this page is the only "
+                 "and from every insight built on them, this page is the only "
                  "place they are counted."),
     }
     if not cancelled:
@@ -240,7 +240,7 @@ def headline(res: dict) -> str:
     if not n:
         return "Nothing cancelled. Every order you have taken is still live."
     rate = res.get("rate")
-    tail = f" — {rate}% of your orders" if rate is not None else ""
+    tail = f" – {rate}% of your orders" if rate is not None else ""
     worst = next((s for s in res.get("stages") or []
                   if s["key"] == "after_dispatch"), None)
     extra = ""

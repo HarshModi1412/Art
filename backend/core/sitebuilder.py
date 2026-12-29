@@ -1197,7 +1197,7 @@ def _persist(email: str, site: dict) -> None:
         except Exception:  # noqa: BLE001 - run supabase/site.sql to enable
             import logging
             logging.getLogger("sitebuilder").warning(
-                "site upsert failed — run supabase/site.sql; using JSON state.")
+                "site upsert failed, run supabase/site.sql; using JSON state.")
 
 
 def _refund_id(v) -> str:
@@ -1482,7 +1482,7 @@ def seed_from_catalogue(email: str, force: bool = False) -> dict:
         patch["story"] = {
             "title": story.get("title") or "Our story",
             "body": (f"We are {brand}. We make {made.lower()} " if made else f"We are {brand}. We make things ") +
-                    (f"— {n} of them are listed here right now. " if n else "— the range is growing. ") +
+                    (f"– {n} of them are listed here right now. " if n else "– the range is growing. ") +
                     "Every order is packed by the same people who made it, and we answer our own phone.",
             "image_url": story.get("image_url") or "",
         }

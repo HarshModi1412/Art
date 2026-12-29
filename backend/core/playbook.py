@@ -52,7 +52,7 @@ BOTH = "both"
 FESTIVALS = {
     "navratri": {
         "name": "Navratri",
-        "core": "Nine nights of worship of the Goddess — lived as the year's "
+        "core": "Nine nights of worship of the Goddess, lived as the year's "
                 "biggest dressing-up occasion. The only festival where you are "
                 "expected to wear something different nine nights running and be "
                 "photographed dancing in each one.",
@@ -66,15 +66,15 @@ FESTIVALS = {
         "motifs": ["mirror work (abhla)", "bandhani", "gota patti", "dandiya sticks",
                    "garba circles", "kalash / garbo", "red chunri", "marigold"],
         "angles": [
-            "Nine nights, nine colours — the outfit for each one, one slide per day",
-            "One chaniya choli, nine ways — different dupatta and jewellery each "
+            "Nine nights, nine colours, the outfit for each one, one slide per day",
+            "One chaniya choli, nine ways, different dupatta and jewellery each "
             "night, for the buyer who cannot afford nine outfits",
-            "Oxidised jewellery that survives three hours of garba — durability "
+            "Oxidised jewellery that survives three hours of garba, durability "
             "as the hook, not beauty",
             "What to wear going straight from office to garba",
             "Day seven is grey. Nobody knows what to wear on grey day",
             "Mom's old chaniya choli, restyled",
-            "First Navratri in a new city — what to buy",
+            "First Navratri in a new city, what to buy",
         ],
         "taglines": [
             "Nau raatein, nau look. Ready ho jao.",
@@ -87,20 +87,20 @@ FESTIVALS = {
         "caution": [
             "Never put Durga's image on a discount creative. Commercialising the "
             "deity is the exact trigger that has had campaigns pulled.",
-            "No non-vegetarian food, alcohol or leather in the creative — a large "
+            "No non-vegetarian food, alcohol or leather in the creative, a large "
             "share of your audience is fasting for nine days.",
             "Do not run Navratri creative to a Bengali audience. In Kolkata this "
             "is Durga Puja and the visual language is completely different.",
         ],
         "note": "The nine day-wise colours are the most usable mechanic in the "
-                "Indian calendar — nine posts with a built-in reason to post. The "
+                "Indian calendar, nine posts with a built-in reason to post. The "
                 "sequence rotates each year with the weekday Day 1 falls on, so it "
                 "must be refreshed annually, never carried forward.",
     },
 
     "dussehra": {
         "name": "Dussehra",
-        "core": "Good defeats evil — and one of the three muhurat days of the "
+        "core": "Good defeats evil, and one of the three muhurat days of the "
                 "year, when starting or buying something is auspicious.",
         "weight": {"clothing": 5, "jewellery": 6, "perfume": 2},
         "buys_for": SELF,
@@ -109,9 +109,9 @@ FESTIVALS = {
         "colours": ["marigold orange", "red", "gold"],
         "motifs": ["bow and arrow", "shami leaves", "burning effigy", "marigold"],
         "angles": [
-            "Bought on muhurat — the pieces people buy on an auspicious day",
+            "Bought on muhurat, the pieces people buy on an auspicious day",
             "What to wear to Ravan Dahan",
-            "The bridge into Diwali — what to buy now that you will wear then",
+            "The bridge into Diwali, what to buy now that you will wear then",
         ],
         "taglines": ["Shubh muhurat, shubh shuruaat.",
                      "Naya kuch shuru karne ka din."],
@@ -141,9 +141,9 @@ FESTIVALS = {
         "motifs": ["full moon", "the sieve (chalni)", "mehendi", "karva pot",
                    "sindoor", "chooda", "the thali"],
         "angles": [
-            "Three pieces, not sixteen — what modern buyers actually wear",
+            "Three pieces, not sixteen, what modern buyers actually wear",
             "The sieve shot: how to get the moon photograph right",
-            "First Karva Chauth — what the newly married actually need",
+            "First Karva Chauth, what the newly married actually need",
             "Under Rs 2,000 and it still photographs like heirloom",
             "Getting ready in 40 minutes after a work day",
         ],
@@ -160,7 +160,7 @@ FESTIVALS = {
             "Do not write 'she starves for him'. The sacrifice framing reads badly "
             "to the younger half of your audience.",
             "Do not use a crescent moon. It is a full moon night, and a crescent "
-            "reads as an Islamic symbol — wrong on two counts.",
+            "reads as an Islamic symbol, wrong on two counts.",
             "Do not discount aggressively on the day itself; it reads as cheapening "
             "a religious observance.",
         ],
@@ -182,9 +182,9 @@ FESTIVALS = {
         "colours": ["gold", "deep red", "marigold"],
         "motifs": ["Lakshmi footprints (charan)", "kalash", "coins", "diyas"],
         "angles": [
-            "The muhurat window, printed on the creative — free, accurate, and it "
+            "The muhurat window, printed on the creative, free, accurate, and it "
             "signals you understand the customer",
-            "Even a Rs 500 silver coin counts — the ritual needs something metal",
+            "Even a Rs 500 silver coin counts, the ritual needs something metal",
             "What people actually buy on Dhanteras, by budget",
             "Hallmark and purity, explained plainly",
         ],
@@ -222,7 +222,7 @@ FESTIVALS = {
             "The outfit for your in-laws' Diwali lunch, styled three ways",
             "Five gifts under Rs 1,500 that do not look like they cost that",
             "What to wear to a Diwali party that is not a lehenga",
-            "Packed and shipped today — the last-safe-order-date post",
+            "Packed and shipped today, the last-safe-order-date post",
             "The workshop at midnight, packing your orders",
             "Repeat-wear maths: what you will wear again after Diwali",
         ],
@@ -239,7 +239,7 @@ FESTIVALS = {
             "diya is the single most wasted post in Indian D2C. If you must greet, "
             "shoot your own hands lighting your own diya in your own workshop.",
             "Do not name a Diwali collection in Urdu or in a way that reads as "
-            "de-Hinduising the festival — Fabindia's was pulled for exactly this.",
+            "de-Hinduising the festival, Fabindia's was pulled for exactly this.",
             "Do not discount so hard from Dhanteras to Diwali that you train "
             "customers to buy only on sale.",
         ],
@@ -250,7 +250,7 @@ FESTIVALS = {
     "bhai_dooj": {
         "name": "Bhai Dooj",
         "core": "Two days after Diwali a sister applies tilak and prays for her "
-                "brother; he gives her a gift. Raksha Bandhan's quieter twin — the "
+                "brother; he gives her a gift. Raksha Bandhan's quieter twin, the "
                 "gift is the point and everyone knows it.",
         "weight": {"clothing": 4, "jewellery": 7, "perfume": 7},
         "buys_for": GIFT,
@@ -258,7 +258,7 @@ FESTIVALS = {
         "colours": ["red", "gold", "yellow"],
         "motifs": ["tilak", "thali", "sweets"],
         "angles": [
-            "The Diwali budget is gone — gifts that still feel like gifts",
+            "The Diwali budget is gone, gifts that still feel like gifts",
             "Delivered by Bhai Dooj if you order today",
             "For the sister who says do not get me anything",
         ],
@@ -268,7 +268,7 @@ FESTIVALS = {
                      "#BhaiBehen", "#FestiveGifting"],
         "caution": [
             "Do not recycle your Rakhi creative with the word swapped. The rituals "
-            "look different — thread versus tilak — and people notice.",
+            "look different, thread versus tilak, and people notice.",
             "Do not lead with a big-ticket item. The Diwali budget is spent.",
         ],
         "note": "Few brands campaign here, which is the opportunity. Do not post "
@@ -278,7 +278,7 @@ FESTIVALS = {
     "raksha_bandhan": {
         "name": "Raksha Bandhan",
         "core": "A sister ties a thread; he owes her protection. But the last five "
-                "years of Indian advertising have renegotiated that — the "
+                "years of Indian advertising have renegotiated that, the "
                 "protection is now mutual, and 'brother protects sister' copy "
                 "reads as dated.",
         "weight": {"clothing": 5, "jewellery": 9, "perfume": 8},
@@ -291,7 +291,7 @@ FESTIVALS = {
             "The gift for the sibling you argue with constantly",
             "Shipping cut-off: order by this date and it lands in time",
             "What she actually wants versus what you were going to buy",
-            "The sister who ties the rakhi on her own brother — role reversal",
+            "The sister who ties the rakhi on her own brother, role reversal",
         ],
         "taglines": [
             "Gehna to your behna.",
@@ -302,10 +302,10 @@ FESTIVALS = {
         "hashtags": ["#RakshaBandhan", "#Rakhi", "#SiblingLove", "#RakhiGifts",
                      "#Rakhi2026"],
         "caution": [
-            "Do not write 'protect your sister' — the whole category has moved on.",
+            "Do not write 'protect your sister', the whole category has moved on.",
             "Never make a rakhi joke involving a romantic partner. It reads as "
             "incest humour in the Indian context and has burned brands.",
-            "Indo-Western styling on Rakhi creative carries real risk — GIVA "
+            "Indo-Western styling on Rakhi creative carries real risk, GIVA "
             "withdrew a Rakhi campaign from all media over exactly this.",
         ],
         "note": "The rakhi is the loss leader; the gift is the margin. Do not sell "
@@ -315,7 +315,7 @@ FESTIVALS = {
     "ganesh_chaturthi": {
         "name": "Ganesh Chaturthi",
         "core": "Ganpati comes home for ten days and then you walk him to the sea. "
-                "A hosting festival — the deity is a houseguest — so it is about "
+                "A hosting festival, the deity is a houseguest, so it is about "
                 "home, food and welcome rather than self-presentation.",
         "weight": {"clothing": 6, "jewellery": 4, "perfume": 3},
         "buys_for": SELF,
@@ -335,7 +335,7 @@ FESTIVALS = {
             "Do not run a discount on visarjan day. It is a farewell and it is "
             "genuinely emotional.",
             "Do not use 'Bappa' casually in a hard-sell line.",
-            "Do not run Marathi-specific creative nationally — outside "
+            "Do not run Marathi-specific creative nationally, outside "
             "Maharashtra, Goa and Karnataka it will confuse.",
         ],
         "note": "Regionally concentrated but intense. Use the chant as the payoff "
@@ -346,7 +346,7 @@ FESTIVALS = {
         "name": "Eid-ul-Fitr",
         "core": "The end of a month of fasting. Relief, gratitude, and being "
                 "dressed at your absolute best to visit and be visited. Chand Raat "
-                "— the night the crescent is sighted — is an all-night shopping "
+                "– the night the crescent is sighted, is an all-night shopping "
                 "event in itself.",
         "weight": {"clothing": 9, "jewellery": 6, "perfume": 10},
         "buys_for": BOTH,
@@ -355,7 +355,7 @@ FESTIVALS = {
         "colours": ["white", "ivory", "sage", "gold", "pastel green", "black"],
         "motifs": ["crescent moon", "lanterns", "geometric jaali", "dates"],
         "angles": [
-            "Attar, explained — why oud lasts and eau de parfum does not",
+            "Attar, explained, why oud lasts and eau de parfum does not",
             "The Chand Raat order: shipped tonight, worn tomorrow",
             "What to wear when you are the one hosting",
             "Eid gifting for the family you see once a year",
@@ -368,7 +368,7 @@ FESTIVALS = {
             "Do not confuse Eid-ul-Fitr with Eid-ul-Adha. Different tone entirely; "
             "the copy is not interchangeable.",
             "Do not post food imagery at 6pm on a fasting day.",
-            "Do not use 'festival of lights' language — wrong festival.",
+            "Do not use 'festival of lights' language, wrong festival.",
             "Do not run generic 'ethnic' creative with a crescent pasted on. The "
             "failure here mirrors the Fabindia one in reverse.",
         ],
@@ -390,7 +390,7 @@ FESTIVALS = {
         "angles": [
             "The Rs 399 white kurta you are supposed to ruin",
             "Post-Holi: wash it all off and smell good again",
-            "How to get the colour out of cotton — actually useful, gets saved",
+            "How to get the colour out of cotton, actually useful, gets saved",
         ],
         "taglines": ["Rang lag jaane do.", "Safed pehno, rang aa hi jayega."],
         "hashtags": ["#Holi", "#HoliOutfit", "#FestivalOfColours", "#Holi2027",
@@ -416,7 +416,7 @@ FESTIVALS = {
         "motifs": ["sequins", "fairy lights", "confetti", "champagne"],
         "angles": [
             "31st night, and you have nothing to wear",
-            "One dress, two parties — Christmas lunch to NYE",
+            "One dress, two parties, Christmas lunch to NYE",
             "Gift sets that arrive before the 24th",
         ],
         "taglines": ["31st ki taiyaari.", "New year, same you, better outfit."],
@@ -424,7 +424,7 @@ FESTIVALS = {
                      "#NYE2026", "#SequinDress"],
         "caution": [
             "Do not post snow.",
-            "Do not run ethnic-wear creative for NYE — wrong occasion.",
+            "Do not run ethnic-wear creative for NYE, wrong occasion.",
             "Do not discount on 31 December. It is the least price-sensitive night "
             "of the year.",
         ],
@@ -435,7 +435,7 @@ FESTIVALS = {
         "name": "Valentine's Day",
         "core": "A real gifting spike. Indian brands have moved decisively away "
                 "from grand-gesture romance towards everyday, unglamorous, "
-                "long-term intimacy — and the campaigns that still do grand "
+                "long-term intimacy, and the campaigns that still do grand "
                 "gestures now read as dated.",
         "weight": {"clothing": 4, "jewellery": 9, "perfume": 9},
         "buys_for": GIFT,
@@ -461,7 +461,7 @@ FESTIVALS = {
 
     "wedding_season": {
         "name": "Wedding season",
-        "core": "Not a festival — a demand window that runs on muhurat dates and "
+        "core": "Not a festival, a demand window that runs on muhurat dates and "
                 "moves independently of the festival calendar. Peaks Nov-Dec and "
                 "Feb-Jun, with no auspicious dates at all in Aug-Oct or January.",
         "weight": {"clothing": 10, "jewellery": 10, "perfume": 6},
@@ -471,7 +471,7 @@ FESTIVALS = {
         "colours": ["red", "gold", "emerald", "royal blue", "pastels for day"],
         "motifs": ["zari", "kundan", "mehendi", "phoolon ki chaadar"],
         "angles": [
-            "Wedding guest, not the bride — what to wear when you are neither",
+            "Wedding guest, not the bride, what to wear when you are neither",
             "The same lehenga at three functions, styled differently",
             "What the bride's sister wears",
             "Alteration and delivery timelines, stated honestly",
@@ -484,7 +484,7 @@ FESTIVALS = {
             "Do not style guest wear as bridal. The guest is trying NOT to "
             "outshine the bride, and creative that ignores that misses the buyer.",
         ],
-        "note": "January is the one genuinely slack month in the whole year — no "
+        "note": "January is the one genuinely slack month in the whole year, no "
                 "festivals, no muhurat dates. The right month for evergreen "
                 "catalogue work and collecting reviews.",
     },
@@ -516,7 +516,7 @@ BEATS = [
      "why": "The save-and-return asset. Carousels get roughly nine times the "
             "saves of a single image, and a save before a festival is intent."},
     {"key": "useful", "label": "Be useful", "offset_frac": 0.50,
-     "job": "Answer the question they actually have — sizing, styling, care, "
+     "job": "Answer the question they actually have, sizing, styling, care, "
             "what goes with what.",
      "format": "carousel", "cta": "save",
      "why": "Informational content has the strongest measured link to sales of "
@@ -529,7 +529,7 @@ BEATS = [
      "job": "State the last date it can arrive in time. Nothing else.",
      "format": "story", "cta": "dm",
      "why": "The highest-converting festive post there is, and the one small "
-            "sellers most often forget. It is not a discount — it is a fact."},
+            "sellers most often forget. It is not a discount, it is a fact."},
     {"key": "day", "label": "On the day", "offset_frac": 0.0,
      "job": "Be present without selling. Your own hands, your own workshop.",
      "format": "story", "cta": "none",
@@ -540,7 +540,7 @@ BEATS = [
 CTA_COPY = {
     "poll": "Which one first? Vote on the story.",
     "save": "Save this for {occasion}.",
-    "dm": "DM us to order — we will confirm the delivery date before you pay.",
+    "dm": "DM us to order, we will confirm the delivery date before you pay.",
     "none": "",
 }
 
@@ -579,7 +579,7 @@ def brief(key: str, category: str, brand: dict | None = None) -> dict:
         "weight": f["weight"].get((category or "clothing").lower(), 0),
         "buys_for": f["buys_for"],
         "reader_is_wearer": f["buys_for"] != GIFT,
-        "grammar": ("Write to the GIFTER. The reader is not the wearer — "
+        "grammar": ("Write to the GIFTER. The reader is not the wearer, "
                     "'she will never take it off', not 'you will never want to "
                     "take it off'."
                     if f["buys_for"] == GIFT else

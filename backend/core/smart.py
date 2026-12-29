@@ -445,15 +445,15 @@ def build_insights(email: str, include_decided: bool = False) -> list[dict]:
             })
         else:
             # same shared pool the Today strip and the campaign generator read
-            at_risk = analytics.at_risk_cached(email, txns)
+            at_risk = analytics.at_risk_cached(email, txns, limit=0)
             if at_risk:
                 out.append({
                     "id": "winback", "module": "sales", "page": "winback", "icon": "mail",
-                    "title": f"Win back {len(at_risk)} at-risk customers",
+                    "title": f"Win back {len(at_risk)} quiet customers",
                     "detail": (f"{len(at_risk)} regulars haven't ordered in a while. Set one "
                                "discount and each of them gets a message on WhatsApp and email "
                                "with their own code, which works on your website."),
-                    "action_label": "Approve → build the campaign", "count": len(at_risk),
+                    "action_label": "Approve and build the campaign", "count": len(at_risk),
                     "value": round(sum(float(c.get("monetary") or 0) for c in at_risk), 2) or None,
                 })
     if review is not None and len(review):
@@ -616,7 +616,7 @@ def reset_decision(email: str, insight_id: str) -> None:
 # ---------------------------------------------------------
 def _combo_message(item: str, pair: str, discount: int = 15) -> str:
     return (f"NEW combo alert! Grab a {item} + {pair} together and save {discount}%. "
-            f"The perfect pair — only this week. See you at the counter!")
+            f"The perfect pair, only this week. See you soon!")
 
 
 def insight_excel(email: str, insight_id: str) -> tuple[str, io.BytesIO] | None:
@@ -631,7 +631,7 @@ def insight_excel(email: str, insight_id: str) -> tuple[str, io.BytesIO] | None:
     review = load_review(email)
 
     if insight_id == "winback" and txns is not None:
-        rows = templates.build_winback_messages(analytics.at_risk_cached(email, txns))
+        rows = templates.build_winback_messages(analytics.at_risk_cached(email, txns, limit=0))
         if not rows:
             return None
         df = pd.DataFrame(rows).rename(columns={
@@ -645,7 +645,7 @@ def insight_excel(email: str, insight_id: str) -> tuple[str, io.BytesIO] | None:
                 "Total Orders", "Total Spend", "Favorite Item", "Spend Tier",
                 "Coupon Code", "Discount %", "AI Message"]
         df = df[[c for c in cols if c in df.columns]]
-        return "smart_cafex_winback_campaign.xlsx", _to_xlsx(df, "Win-back Campaign")
+        return "winback_campaign.xlsx", _to_xlsx(df, "Win-back Campaign")
 
     if insight_id == "reputation" and review is not None:
         pos = positioning.analyze_reviews(review, "en", product_type=get_product_type(email))
@@ -656,7 +656,7 @@ def insight_excel(email: str, insight_id: str) -> tuple[str, io.BytesIO] | None:
             "Insight": ins.get("text", ""),
             "Recommended Action": ins.get("action", ""),
         } for i, ins in enumerate(pos.get("insights", []))])
-        return "smart_cafex_positioning_plan.xlsx", _to_xlsx(df, "Positioning Plan")
+        return "positioning_plan.xlsx", _to_xlsx(df, "Positioning Plan")
 
     if insight_id == "complaints" and review is not None:
         comp = complaints.analyze_complaints(review, product_type=get_product_type(email))
@@ -668,7 +668,7 @@ def insight_excel(email: str, insight_id: str) -> tuple[str, io.BytesIO] | None:
             "Complaints": x.get("count", 0), "Share %": x.get("share_pct", ""),
             "Fix-First Action": x.get("action", ""),
         } for i, x in enumerate(focus)])
-        return "smart_cafex_complaint_fix_plan.xlsx", _to_xlsx(df, "Complaint Fix Plan")
+        return "complaint_fix_plan.xlsx", _to_xlsx(df, "Complaint Fix Plan")
 
     return None
 
@@ -828,7 +828,7 @@ def ensure_post_task(email: str, post: dict, kind: str = "video",
         head = f"Add your own photo to the {name} post"
     else:
         head = f"Add a picture to the {name} post"
-    text = head + (f" — goes out {label}" if label else "")
+    text = head + (f", goes out {label}" if label else "")
     steps = (VIDEO_STEPS if kind == "video"
              else PHOTO_UPLOAD_STEPS if prompt else PHOTO_STEPS)
     # The id is derived, not random: two requests that create this task at the

@@ -167,7 +167,7 @@ def save(filename: str, data: bytes, email: str = "") -> dict:
     return {"url": url_for(filename), "filename": filename,
             "durable": stored,
             "warning": "" if stored or not durable() else
-                       "Saved, but the durable copy failed — re-upload if it disappears."}
+                       "Saved, but the durable copy failed, re-upload if it disappears."}
 
 
 def save_file(filename: str, src_path: str, email: str = "") -> dict:
@@ -213,7 +213,7 @@ def save_file(filename: str, src_path: str, email: str = "") -> dict:
     return {"url": url_for(filename), "filename": filename,
             "durable": stored,
             "warning": "" if stored or not durable() else
-                       "Saved, but the durable copy failed — re-upload if it disappears."}
+                       "Saved, but the durable copy failed, re-upload if it disappears."}
 
 
 # ---------------------------------------------------------------------------

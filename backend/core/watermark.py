@@ -643,13 +643,13 @@ def clean_video_file(src: str, dst: str, source: str = "", corner: str = "") -> 
         w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
         h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
         if n > MAX_VIDEO_FRAMES:
-            report["reason"] = "clip is longer than a reel — left as it is"
+            report["reason"] = "clip is longer than a reel, left as it is"
             return report
         if w and h:
             short = _memory_short_mb(w, h)
             if short:
                 report["reason"] = (f"not enough free memory on this server to clean a "
-                                    f"{w}×{h} clip right now (about {short} MB short) — "
+                                    f"{w}×{h} clip right now (about {short} MB short), "
                                     "attached as it is")
                 return report
         # Pass 1: sample the four corners across the clip for detection. Only
@@ -777,7 +777,7 @@ def clean_video_isolated(src: str, dst: str, source: str = "", corner: str = "")
                            cwd=_REPO_ROOT, env=env, capture_output=True, timeout=VIDEO_TIMEOUT)
     except subprocess.TimeoutExpired:
         _rm(dst)
-        return {**base, "reason": f"cleaning took longer than {VIDEO_TIMEOUT // 60} minutes — attached as it is"}
+        return {**base, "reason": f"cleaning took longer than {VIDEO_TIMEOUT // 60} minutes, attached as it is"}
     except Exception as e:  # noqa: BLE001
         _rm(dst)
         return {**base, "reason": f"could not start the cleaner: {e}"}
@@ -786,14 +786,14 @@ def clean_video_isolated(src: str, dst: str, source: str = "", corner: str = "")
         killed = r.returncode in (-9, 137) or r.returncode < 0
         tail = (r.stderr or b"").decode(errors="replace").strip()[-240:]
         log.warning("watermark child exited %s: %s", r.returncode, tail)
-        return {**base, "reason": ("the server ran out of memory cleaning this clip — attached as it is"
+        return {**base, "reason": ("the server ran out of memory cleaning this clip, attached as it is"
                                    if killed else f"the cleaner stopped: {tail or r.returncode}")}
     try:
         line = [ln for ln in (r.stdout or b"").decode(errors="replace").splitlines() if ln.strip()][-1]
         return json.loads(line)
     except Exception:  # noqa: BLE001
         _rm(dst)
-        return {**base, "reason": "the cleaner gave no answer — attached as it is"}
+        return {**base, "reason": "the cleaner gave no answer, attached as it is"}
 
 
 def _rm(path: str) -> None:

@@ -336,7 +336,7 @@ def opportunities(week_start: date, category: str = "") -> list[dict]:
             out.append({
                 "kind": "festival", "priority": 1, "key": f.get("key", ""),
                 "name": f["name"], "date": f["date"],
-                "text": (f"{f['name']} is on {d.strftime('%a %d %b')} — this week."
+                "text": (f"{f['name']} is on {d.strftime('%a %d %b')}, this week."
                          if on_day else
                          f"{f['name']} run-up starts {start.strftime('%a %d %b')} "
                          f"({f['name']} on {d.strftime('%d %b')}). The week can lead into it."
@@ -357,7 +357,7 @@ def opportunities(week_start: date, category: str = "") -> list[dict]:
     wed = social.WEDDING_MONTHS.get(mid.month, "low")
     if wed in ("high", "medium") and category in ("clothing", "jewellery", ""):
         out.append({"kind": "wedding", "priority": 3, "name": "Wedding season",
-                    "text": f"Wedding demand is {wed} this month — a second driver "
+                    "text": f"Wedding demand is {wed} this month, a second driver "
                             f"alongside the festival calendar."})
     skey, s = season_for(mid)
     out.append({"kind": "season", "priority": 4, "name": s["label"], "key": skey,
@@ -365,7 +365,7 @@ def opportunities(week_start: date, category: str = "") -> list[dict]:
     days = [week_start + timedelta(days=i) for i in range(7)]
     if any(d.day <= 5 or d.day >= 30 for d in days):
         out.append({"kind": "payday", "priority": 5, "name": "Salary week",
-                    "text": "Salary lands this week — the week people have the most to "
+                    "text": "Salary lands this week, the week people have the most to "
                             "spend. A good week for the piece you most want to move."})
     return sorted(out, key=lambda o: o["priority"])
 
@@ -487,7 +487,7 @@ def sales_signals(email: str, catalogue: list[dict]) -> dict:
         for pid, r in stocked[:2]:
             strugglers.append({"id": pid, "name": r["name"], "signal": "struggling",
                                "label": "Most stock", "score": r.get("stock") or 0,
-                               "why": f"{r.get('stock')} in stock — no sales data yet, "
+                               "why": f"{r.get('stock')} in stock, no sales data yet, "
                                       f"so this is the piece to put in front of people."})
     return {"has_data": has_data, "anchor": anchor.date().isoformat() if anchor is not None else "",
             "winners": winners, "strugglers": strugglers, "per_product": per}
@@ -652,9 +652,9 @@ def _reference_photo(email: str, product: dict) -> str:
 def _angle_for(slot: dict, info: dict, occasion: dict | None, season: dict) -> str:
     angle = slot["job"]
     if info["signal"] == "winner":
-        angle += " This is one of our best sellers right now — say so plainly, as a fact."
+        angle += " This is one of our best sellers right now, say so plainly, as a fact."
     elif info["signal"] == "struggling":
-        angle += (" Lead with the concrete detail a buyer needs — material, fit, care — "
+        angle += (" Lead with the concrete detail a buyer needs, material, fit, care, "
                   "the thing that removes their doubt. No discount.")
     if not occasion and season:
         angle += f" Season: {season.get('label', '')}."
@@ -779,14 +779,14 @@ def plan_week(email: str, week_start: date | None = None, trigger: str = "manual
     brief["existing"] = len(existing)
     need = max(0, target - len(existing))
     if not catalogue:
-        brief["note"] = "No products listed yet — add one and planning starts next week."
+        brief["note"] = "No products listed yet, add one and planning starts next week."
         return _finish(email, brief, week_start)
     signals = sales_signals(email, catalogue)
     brief.update(sales_data=signals["has_data"], sales_anchor=signals["anchor"],
                  winners=signals["winners"], strugglers=signals["strugglers"])
     if need == 0:
         brief["note"] = (f"Next week already has {len(existing)} post"
-                         f"{'' if len(existing) == 1 else 's'} planned — your "
+                         f"{'' if len(existing) == 1 else 's'} planned, your "
                          f"{social.CADENCE[cadence]['label'].lower()} week is "
                          f"{target}, so nothing was added.")
         return _finish(email, brief, week_start)
@@ -912,7 +912,7 @@ def plan_week(email: str, week_start: date | None = None, trigger: str = "manual
     if not brief["note"]:
         brief["note"] = (f"Added {len(made)} post{'' if len(made) == 1 else 's'}"
                          + (f" to the {len(existing)} already planned" if existing else "")
-                         + f" — {target} for the week, as your cadence says.")
+                         + f" – {target} for the week, as your cadence says.")
     return _finish(email, brief, week_start)
 
 

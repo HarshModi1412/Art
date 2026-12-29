@@ -466,7 +466,7 @@ def queue_report(email: str, now: datetime | None = None) -> dict:
         elif state == "failed":
             verdict = "Failed: " + (p.get("publish_error") or "no reason recorded")
         elif state in ("draft", "ready"):
-            verdict = "Not approved yet — it is waiting for you in the Approval panel."
+            verdict = "Not approved yet, it is waiting for you in the Approval panel."
         elif state == "approved" and not ready:
             verdict = ("Approved, but it has no "
                        + ("clip" if p.get("format") == "reel" else "picture")
@@ -485,7 +485,7 @@ def queue_report(email: str, now: datetime | None = None) -> dict:
                        + ("clip" if p.get("format") == "reel" else "picture") + " yet.")
         elif when > now:
             mins = int((when - now).total_seconds() // 60)
-            verdict = (f"Goes out {raw[:16].replace('T', ' at ')} — "
+            verdict = (f"Goes out {raw[:16].replace('T', ' at ')} – "
                        + (f"in {mins} minutes." if mins < 120
                           else f"in about {mins // 60} hours."))
         elif when < floor:
@@ -495,7 +495,7 @@ def queue_report(email: str, now: datetime | None = None) -> dict:
         elif not connected:
             verdict = "Due now, but Instagram is not connected."
         else:
-            verdict = "Due now — it goes out at the next check."
+            verdict = "Due now, it goes out at the next check."
             will_post = True
             due_n += 1
 

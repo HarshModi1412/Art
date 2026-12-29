@@ -74,7 +74,7 @@ This app's convention: **resolve the band using the taxable value computed at
 the LOWER rate.** If that value exceeds the threshold, the higher rate applies.
 
 Chosen because it is deterministic, monotonic in price, and errs toward the
-higher rate — an under-collection is a liability the seller carries personally,
+higher rate, an under-collection is a liability the seller carries personally,
 an over-collection is refundable. Printed on the invoice as a note so the
 seller's accountant can see the assumption rather than reverse-engineer it."""
 
@@ -162,7 +162,7 @@ def describe_gstin(g: str) -> dict:
     return {"ok": True, "state_code": g[:2], "state": state_name(g[:2]),
             "pan": g[2:12],
             "note": "Well-formed. This does not prove the number is registered "
-                    "and active — only the GSTN portal can tell you that."}
+                    "and active, only the GSTN portal can tell you that."}
 
 
 # --------------------------------------------------------------- rate engine
@@ -210,7 +210,7 @@ def resolve_rate(hsn: str, unit_value_paise: int, product_name: str = "",
     (the Indian default) the banded threshold is resolved per THRESHOLD_RULE."""
     h = re.sub(r"\D", "", hsn or "")
     if not h:
-        return {"rate": 5, "why": "No HSN set — defaulted to 5%. Set an HSN to tax "
+        return {"rate": 5, "why": "No HSN set, defaulted to 5%. Set an HSN to tax "
                                   "this correctly.", "banded": False, "assumed": True}
 
     ch = h[:2]
@@ -218,7 +218,7 @@ def resolve_rate(hsn: str, unit_value_paise: int, product_name: str = "",
 
     # Chapter 71 — jewellery, precious metal. Flat 3%, no bands.
     if ch == "71":
-        return {"rate": 3, "why": f"HSN {head}, Chapter 71 (jewellery) — 3%.",
+        return {"rate": 3, "why": f"HSN {head}, Chapter 71 (jewellery), 3%.",
                 "banded": False, "assumed": False}
 
     # Price-banded headings.
@@ -247,16 +247,16 @@ def resolve_rate(hsn: str, unit_value_paise: int, product_name: str = "",
                 return {"rate": 5, "why": f"HSN {head} is normally 18%, but "
                                           f"'{term}' is a named 5% exception.",
                         "banded": False, "assumed": False}
-        return {"rate": 18, "why": f"HSN {head} — 18%.", "banded": False, "assumed": False}
+        return {"rate": 18, "why": f"HSN {head}, 18%.", "banded": False, "assumed": False}
 
     if head == "3306":
-        return {"rate": 5, "why": "HSN 3306 (oral hygiene) — 5%.",
+        return {"rate": 5, "why": "HSN 3306 (oral hygiene), 5%.",
                 "banded": False, "assumed": False}
     if ch == "33":
-        return {"rate": 18, "why": f"HSN {head}, Chapter 33 — 18%.",
+        return {"rate": 18, "why": f"HSN {head}, Chapter 33, 18%.",
                 "banded": False, "assumed": False}
 
-    return {"rate": 18, "why": f"HSN {head} — defaulted to the 18% standard rate. "
+    return {"rate": 18, "why": f"HSN {head}, defaulted to the 18% standard rate. "
                                f"Confirm this is right for your product.",
             "banded": False, "assumed": True}
 
@@ -392,7 +392,7 @@ def registration_warning(seller: dict, ships_outside_state: bool) -> dict | None
             "text": "You have no GSTIN but your store accepts orders from other "
                     "states. Section 24(i) of the CGST Act requires GST "
                     "registration for inter-state sale of goods from the first "
-                    "rupee — there is no turnover threshold for this. Either "
+                    "rupee, there is no turnover threshold for this. Either "
                     "register, or restrict delivery to your own state.",
             "actions": ["Add my GSTIN", "Restrict delivery to my state"]}
 

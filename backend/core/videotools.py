@@ -48,7 +48,7 @@ VIDEO_TOOLS = [
             "Open Flow and sign in with your Google account.",
             "In the prompt box, click the model name, then choose Video → Frames.",
             "Drag your product photo onto “+ Add start frame”. This is the step "
-            "that matters — it makes frame one your real product.",
+            "that matters, it makes frame one your real product.",
             "Paste the prompt (already copied for you) and describe the movement.",
             "Set the shape to 9:16 so it fits a reel, pick 8 seconds, and Generate.",
         ],
@@ -114,7 +114,7 @@ def tools(for_reel: bool = True) -> dict:
         "tools": VIDEO_TOOLS,
         "primary": next((t for t in VIDEO_TOOLS if t.get("primary")), VIDEO_TOOLS[0]),
         "note": ("These are other people's tools and their prices and free limits "
-                 "change often — what is written here was checked on "
+                 "change often, what is written here was checked on "
                  f"{CHECKED_ON}. Open the link for what is true today."),
     }
 

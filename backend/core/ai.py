@@ -89,7 +89,7 @@ def ask_llm_cached(prompt: str) -> str:
         )
         return response.output_text
     except Exception as e:
-        return f"❌ OpenAI Error: {e}"
+        return f"The AI could not answer just now ({e}). Try again in a minute."
 
 
 # =========================================================
@@ -114,6 +114,15 @@ Sample data:
 
 Goal: Improve profitability
 
+Rules:
+- Every number you write must come from the data above (the summary or the
+  sample rows). Do not invent figures.
+- Do not estimate rupee gains, percentage uplifts or any other "impact"
+  number the data does not show. If a figure is not in the data, describe
+  the effect in words without a number.
+- In "evidence", quote the exact figures from the data that support the
+  insight, with the column they came from.
+
 Return ONLY JSON:
 [
 {{
@@ -121,7 +130,7 @@ Return ONLY JSON:
 "observation":"data-backed observation",
 "why_it_matters":"business reasoning",
 "action":"recommended action",
-"impact":"estimated impact"
+"evidence":"the exact figures from the data that support this"
 }}
 ]
 """
@@ -328,6 +337,11 @@ def run_business_analyst(raw_dfs: dict[str, pd.DataFrame],
                  "preview_rows": df.head(20).astype(str).values.tolist(), "insights": []}
         columns = ", ".join(df.columns)
         for ins in insights:
+            if not isinstance(ins, dict):
+                continue
+            # Older prompts asked for an "impact" estimate, which the model
+            # made up. Never pass one through to the seller.
+            ins = {k: v for k, v in ins.items() if k != "impact"}
             spec = get_chart_spec(ins.get("decision", ""), columns, email)
             chart = generate_chart_data(df, spec) if spec else None
             entry["insights"].append({**ins, "chart": chart})
@@ -339,7 +353,9 @@ def run_business_analyst(raw_dfs: dict[str, pd.DataFrame],
 # CHATBOT  (chatbot2.py)
 # =========================================================
 CHAT_SYSTEM = ("You are a smart business consultant. Give short, practical, "
-               "data-backed advice. Avoid long answers.")
+               "data-backed advice. Avoid long answers. Every number you give must "
+               "come from the seller's data; never invent figures or estimate "
+               "rupee gains the data does not show.")
 
 
 def ask_chatgpt(messages: list[dict], df_context: str | None = None, first_time: bool = False,
@@ -381,7 +397,7 @@ Keep it simple.
         )
         return response.output_text
     except Exception as e:
-        return f"❌ OpenAI Error: {e}"
+        return f"The AI could not answer just now ({e}). Try again in a minute."
 
 
 def try_plot_instruction(text: str, df: pd.DataFrame) -> dict | None:
@@ -413,7 +429,7 @@ def run_chat(raw_dfs: dict[str, pd.DataFrame], messages: list[dict], first_time:
     """Port of run_chat() request handling. `messages` = full history, last item is the new user turn."""
     valid = [df for df in raw_dfs.values() if isinstance(df, pd.DataFrame)]
     if not valid:
-        return {"reply": "⚠️ No data provided. Upload files first.", "chart": None}
+        return {"reply": "There is no data yet. Upload your sales file first.", "chart": None}
 
     df_combined = pd.concat(valid, ignore_index=True)
     df_context = f"Here is sample business data:\n{df_combined.head(30).to_json(orient='records')}"

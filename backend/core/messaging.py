@@ -197,7 +197,7 @@ def send_password_reset(to_email: str, reset_url: str, who: str = "",
     ]
     text = (f"{hello}\n\nReset your {brand} password using this link "
             f"(valid for 60 minutes, single use):\n\n{reset_url}\n\n"
-            f"If you did not ask for this, ignore this email — nothing changes.")
+            f"If you did not ask for this, ignore this email, nothing changes.")
     return send(
         to_email=to_email,
         subject=f"Reset your {brand} password",
@@ -218,7 +218,7 @@ def send_digest(to_email: str, items: list[dict], seller_name: str = "",
     if not items:
         return {"email": False, "whatsapp": False, "delivered": False}
 
-    hello = f"Morning{', ' + seller_name if seller_name else ''} —"
+    hello = f"Morning{', ' + seller_name if seller_name else ''} –"
     lines = [hello, "Three things worth your time today."]
     for it in items[:6]:
         lines.append(
@@ -227,11 +227,11 @@ def send_digest(to_email: str, items: list[dict], seller_name: str = "",
 
     plain = [hello, ""]
     for it in items[:6]:
-        plain.append(f"• {it.get('title','')} — {it.get('detail','')}")
+        plain.append(f"• {it.get('title','')} – {it.get('detail','')}")
     plain.append("")
     plain.append(f"Open {BRAND}: {APP_URL}/app")
 
-    wa = f"*{BRAND}* — today\n\n" + "\n".join(
+    wa = f"*{BRAND}*, today\n\n" + "\n".join(
         f"• {it.get('title','')}: {it.get('detail','')}" for it in items[:6]
     ) + f"\n\n{APP_URL}/app"
 
@@ -255,7 +255,7 @@ def send_order_update(to_email: str, order_no: str, status_label: str,
         text += f"\n\nTrack it: {track_url}"
     return send(
         to_email=to_email,
-        subject=f"{store_name} — order {order_no} is {status_label.lower()}",
+        subject=f"{store_name}, order {order_no} is {status_label.lower()}",
         text=text,
         html=_shell(f"Order {order_no}", lines,
                     "Track your order" if track_url else "", track_url),

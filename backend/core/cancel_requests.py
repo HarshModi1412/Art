@@ -61,7 +61,7 @@ SAVE_PLAY = {
     "too_slow": "Give a real dispatch date. Most 'too slow' cancels are anxiety, "
                 "not a deadline.",
     "found_cheaper": "Decide once whether you match prices. Do not negotiate "
-                     "case by case — it trains shoppers to ask.",
+                     "case by case, it trains shoppers to ask.",
     "ordered_twice": "Cancel one, confirm the other. Quick and uncontroversial.",
     "changed_mind": "Hard to save. Cancel cleanly and quickly; a fast, gracious "
                     "cancel is what earns the next order.",
@@ -147,7 +147,7 @@ def shopper_opener(req: dict, store_name: str) -> str:
     chat starts with the seller sounding organised rather than surprised."""
     who = (req.get("counterparty") or {}).get("name") or "there"
     return (f"Hi {who}, this is {store_name}. I saw your cancellation request for "
-            f"order {req.get('ref_no')} — {req.get('reason_label').lower()}. "
+            f"order {req.get('ref_no')} – {req.get('reason_label').lower()}. "
             f"Before I cancel it, is there anything I can do instead?")
 
 

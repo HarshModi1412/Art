@@ -163,7 +163,7 @@ def analyze_reviews(df: pd.DataFrame, lang: str = "en", product_type: str | None
     reviews = reviews[reviews.str.len() >= 5]
     n_reviews = len(reviews)
     if n_reviews < 5:
-        return {"available": False, "reason": f"Only {n_reviews} usable reviews found — need at least 5 for a meaningful read."}
+        return {"available": False, "reason": f"Only {n_reviews} usable reviews found, need at least 5 for a meaningful read."}
 
     pt = product_config.normalize(product_type)
     lexicon = product_config.positioning_lexicon(pt)
@@ -213,7 +213,7 @@ def analyze_reviews(df: pd.DataFrame, lang: str = "en", product_type: str | None
         "available": True,
         "product_type": pt,
         "methodology_note": (
-            "Read only from your own reviews using a keyword + sentiment pass — no external "
+            "Read only from your own reviews, by the words buyers use, no external "
             "model, no peer comparison. Directional, not lab-precise: big gaps matter, "
             "1-2 point differences are noise."
         ),
@@ -253,9 +253,9 @@ def _positioning_insights(your_share, your_sentiment, signature, weakness, untap
         share = your_share.get(signature, 0)
         insights.append({
             "type": "positive", "key": "pos_signature",
-            "text": f"“{signature}” is what your customers talk about most — {share:.0f}% of reviews mention it.",
+            "text": f"“{signature}” is what your customers talk about most, {share:.0f}% of reviews mention it.",
             "action": (f"Own “{signature}”: put it in your bio, pin your next 3 posts on it, and lead every "
-                       f"product caption with it. It's already your strongest word — make it your brand hook."),
+                       f"product caption with it. It's already your strongest word, make it your brand hook."),
             "highlight": signature,
         })
 
@@ -263,7 +263,7 @@ def _positioning_insights(your_share, your_sentiment, signature, weakness, untap
         s = your_sentiment[weakness]
         insights.append({
             "type": "negative", "key": "pos_weakness",
-            "text": f"“{weakness}” is your softest spot — customers mention it but the sentiment is low ({s:+.2f}).",
+            "text": f"“{weakness}” is your softest spot, customers mention it but mostly not warmly.",
             "action": (f"Fix “{weakness}” before spending on ads. Pick the single most common complaint under it "
                        f"and ship a fix this week, then reply to those reviewers so they see it changed."),
             "highlight": weakness,
@@ -273,14 +273,14 @@ def _positioning_insights(your_share, your_sentiment, signature, weakness, untap
         if avg_rating >= 4.3:
             insights.append({
                 "type": "positive", "key": "pos_rating_high",
-                "text": f"Your average rating is {avg_rating}★ — that's strong social proof.",
+                "text": f"Your average rating is {avg_rating}★, that's strong social proof.",
                 "action": f"Say it out loud: add “Rated {avg_rating}★” to your bio, product pages and packaging inserts. Reviews are free conversion.",
                 "highlight": str(avg_rating),
             })
         elif avg_rating < 4.0:
             insights.append({
                 "type": "warning", "key": "pos_rating_low",
-                "text": f"Your average rating is {avg_rating}★ — below the trust line where new buyers hesitate.",
+                "text": f"Your average rating is {avg_rating}★, below the trust line where new buyers hesitate.",
                 "action": "Reply to every negative review (apologise + fix), then ask your happiest recent buyers for an honest review. Most small brands move +0.2–0.3★ in a month doing just this.",
                 "highlight": str(avg_rating),
             })
@@ -289,7 +289,7 @@ def _positioning_insights(your_share, your_sentiment, signature, weakness, untap
         t = untapped[0]
         insights.append({
             "type": "neutral", "key": "pos_untapped",
-            "text": f"Almost nobody mentions “{t}” yet — an angle you haven't claimed.",
+            "text": f"Almost nobody mentions “{t}” yet, an angle you haven't claimed.",
             "action": f"Test “{t}” as a positioning lever: one campaign or content series this month, then re-check reviews in 30 days to see if it lands.",
             "highlight": t,
         })
@@ -298,9 +298,9 @@ def _positioning_insights(your_share, your_sentiment, signature, weakness, untap
     insights.append({
         "type": "positive" if overall_sentiment >= 0.4 else ("neutral" if overall_sentiment >= 0.2 else "warning"),
         "key": "pos_sentiment",
-        "text": f"Across {n_reviews} reviews your customers sound {mood} overall (sentiment {overall_sentiment:+.2f}).",
-        "action": "Keep a monthly pulse: re-upload reviews each month and watch whether this trends up or down — it's your cheapest early-warning signal.",
-        "highlight": f"{overall_sentiment:+.2f}",
+        "text": f"Across {n_reviews} reviews your customers sound {mood} overall.",
+        "action": "Keep a monthly pulse: re-upload reviews each month and watch whether this trends up or down, it's your cheapest early-warning signal.",
+        "highlight": mood,
     })
 
     return insights

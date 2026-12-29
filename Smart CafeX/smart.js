@@ -1035,8 +1035,53 @@ function showShell() {
   const deep = deepLinkModule();
   if (deep) openModule(deep);
   else goHome();
+  setTimeout(maybePayToday, 700);
 }
 $("homeBtn").onclick = goHome;
+
+/* "Pay today" from the sign-up form on the home page. The form leaves a note
+   in this browser (cx_pay_today) and sends the seller here; the first time the
+   app opens after that, it offers the payment once. Nothing is charged without
+   the seller pressing Pay in Razorpay's own window. */
+async function maybePayToday() {
+  let want = "";
+  try {
+    want = localStorage.getItem("cx_pay_today") || "";
+    localStorage.removeItem("cx_pay_today");
+    const q = new URLSearchParams(location.search).get("pay");
+    if (q) {
+      want = q;
+      const u = new URL(location.href); u.searchParams.delete("pay");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }
+  } catch (_) { /* private browsing: no note, nothing to offer */ }
+  if (want !== "pro" && want !== "promax") return;
+  if (!state.token) return;
+  openPayToday(want);
+}
+
+async function openPayToday(product) {
+  let acc = null;
+  try { acc = await api("/api/account"); } catch (_) { acc = null; }
+  const pl = (acc && acc.plan) || {};
+  if (pl.launch_mode || pl.is_paid) return;
+  const offer = (pl.offers || []).find((o) => o.product === product) || {};
+  const price = offer.price_label || (product === "pro" ? "₹700" : "₹1,299");
+  const name = offer.name || (product === "pro" ? "Pro" : "Pro Max");
+  const t = pl.trial || {};
+  const day = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }); } catch (_) { return ""; } };
+  openModal(`Pay ${price} for ${name} today`, `
+    <p style="margin-top:0;">You asked to pay today. Your free ${t.days || 14} days still count:
+      every feature stays open until ${esc(day(t.ends_at)) || "the free days end"}, and your 30 paid days start after that.</p>
+    <p class="muted tiny">Paid securely through Razorpay by card, UPI or net banking. Nothing renews by itself:
+      when the 30 days end, you choose whether to pay again.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" data-ptlater>Not now, use the free days</button>
+      <button class="btn primary" id="ptPay">Pay ${esc(price)}</button>
+    </div>`, {});
+  const later = document.querySelector("[data-ptlater]"); if (later) later.onclick = closeModal;
+  $("ptPay").onclick = () => upgradeToMax(product);
+}
 
 /* Not a general router -- just enough to reach a module that isn't on the
    Home grid by URL, e.g. #/module/ads for Ad Analytics while ad-account
@@ -2155,7 +2200,7 @@ function guideCard(s) {
         ${step(1, salesReady, "Give it your sales once",
                "Any export from your marketplace, your billing app or a spreadsheet. It reads the columns for you.")}
         ${step(2, salesReady, "It watches while you work",
-               "Stock cover, reorder points, what to post next week, who has stopped buying, all recalculated as orders come in.")}
+               "Stock left, when to reorder, what to post next week, who has stopped buying, all recalculated as orders come in.")}
         ${step(3, false, "You approve, it acts",
                "Purchase orders to your suppliers, posts to your calendar, win-back messages. Every one waits for your yes.")}
       </ol>`;
@@ -2625,13 +2670,11 @@ function taskRowsHtml(tasks) {
          not the instruction, so it joins the other context underneath. The
          server's wording is untouched: this is a display decision, and the
          digest still reads as one sentence. */
-      // A delimiter, not copy: it matches the em dash the SERVER writes in task
-      // titles ("Make the reel for X, em dash, goes out Mon"). It must stay an em
-      // dash for as long as the server writes one; see TODOS.md before changing
-      // either side. The launch copy sweep leaves .split() arguments alone.
-      const cut = String(t.text || "").split(" — ");
-      const title = cut[0];
-      const when = cut.length > 1 ? cut.slice(1).join(" – ") : "";
+      // The server writes "Make the reel for X, goes out Mon 14 Sep". Older
+      // saved tasks still carry the em dash delimiter, so both are read here.
+      const cutM = String(t.text || "").match(/^(.*?)(?: \u2014 |, )(goes out .*)$/);
+      const title = cutM ? cutM[1] : String(t.text || "");
+      const when = cutM ? cutM[2] : "";
       return `
       <div class="task-item task-post" data-task="${esc(t.id)}">
         <span class="task-ico ${t.kind === "video" ? "reel" : "photo"}">${sic(t.kind === "video" ? "play" : "image")}</span>
@@ -6094,7 +6137,7 @@ function _supBadge(it) {
     ? `<span class="sup-badge low">● Order now</span>`
     : `<span class="sup-badge ok">● Fine</span>`;
 }
-const DOQ_BASIS = { eoq: "EOQ", moq: "MOQ", yours: "yours", cover: "cover" };
+const DOQ_BASIS = { eoq: "best-value amount", moq: "supplier minimum", yours: "your number", cover: "covers the wait" };
 
 function _sugCard(it) {
   // Plain words only. A seller who has never heard "EOQ" or "reorder point"
@@ -6103,9 +6146,9 @@ function _sugCard(it) {
   const chips = [
     ["You have left", fmt(it.current_stock) + " " + esc(it.unit_label || "")],
     ["Used per day", it.avg_daily_consumption ?? 0],
-    ["Lasts (DOS)", it.dos == null ? "–" : `${it.dos} days`],
+    ["Lasts", it.dos == null ? "–" : `${it.dos} days`],
     ["Need at least", `${it.dos_threshold} days`],
-    ["Order (DOQ)", `<b>${fmt(it.doq)}</b> <span class="muted tiny">${DOQ_BASIS[it.doq_basis] || ""}</span>`],
+    ["Order", `<b>${fmt(it.doq)}</b> <span class="muted tiny">${DOQ_BASIS[it.doq_basis] || ""}</span>`],
     ["Will cost about", it.est_line_cost == null ? "–" : _rupee(it.est_line_cost)],
   ].map(([k, v]) => `<span class="sug-chip"><i>${k}</i>${v}</span>`).join("");
   const sup = it.supplier_name
@@ -6136,8 +6179,8 @@ function renderSupply(d) {
 
   const rule = d.rule || { dos_multiple: 1.2, eoq_min_days: 30, window_days: 30 };
   const salesNote = meta.has_sales
-    ? `Days of supply (DOS) = what you have ÷ what you use a day, read from the last ${meta.window_days || rule.window_days} days of ${meta.source === "supply_sales" ? "the past sales you uploaded here" : "your sales, website orders included"}${meta.data_to ? ` (to ${meta.data_to})` : ""}. Every order placed re-checks the materials it used, and when DOS falls below ${rule.dos_multiple} × the supplier's lead time we draft a purchase order at the DOQ for you to approve.`
-    : `Once there are sales, website orders count, we work out how many days each raw material lasts, and draft a purchase order when that falls below ${rule.dos_multiple} × the supplier's lead time. Link each item to the products that use it so product sales turn into material usage.`;
+    ? `Days left = what you have ÷ what you use a day, read from the last ${meta.window_days || rule.window_days} days of ${meta.source === "supply_sales" ? "the past sales you uploaded here" : "your sales, website orders included"}${meta.data_to ? ` (to ${meta.data_to})` : ""}. Every order placed re-checks the materials it used, and when the days left fall below ${rule.dos_multiple} × the days your supplier takes to deliver, we draft a purchase order for the usual order amount for you to approve.`
+    : `Once there are sales, website orders count, we work out how many days each raw material lasts, and draft a purchase order when that falls below ${rule.dos_multiple} × the days the supplier takes to deliver. Link each item to the products that use it so product sales turn into material usage.`;
 
   const sugSection = suggestions.length ? `
     <div class="section-title" style="margin-top:8px;">Time to buy more <span class="muted tiny">(${suggestions.length} item${suggestions.length === 1 ? "" : "s"} running low)</span></div>
@@ -6164,8 +6207,8 @@ function renderSupply(d) {
         <td class="num">${fmt(it.moq)}</td>
         <td class="num doq-cell">
           <input class="doq-in" type="number" min="0" step="any" data-doq="${it.id}" value="${it.doq_override ?? ""}"
-                 placeholder="${fmt(it.doq)}" title="Type your own DOQ, or leave blank for the worked-out one" />
-          <span class="muted tiny" title="${esc((it.eoq_missing || []).length ? "EOQ needs: " + it.eoq_missing.join(", ") : "")}">${DOQ_BASIS[it.doq_basis] || ""}${it.eoq && it.doq_basis !== "eoq" ? ` · EOQ ${fmt(it.eoq)}` : ""}</span></td>
+                 placeholder="${fmt(it.doq)}" title="Type your own order amount, or leave blank for the worked-out one" />
+          <span class="muted tiny" title="${esc((it.eoq_missing || []).length ? "The best-value amount needs: " + it.eoq_missing.join(", ") : "")}">${DOQ_BASIS[it.doq_basis] || ""}${it.eoq && it.doq_basis !== "eoq" ? ` · best value ${fmt(it.eoq)}` : ""}</span></td>
         <td>${_supBadge(it)}</td>
         <!-- WHY EVERY ONE OF THESE NOW CARRIES A WORD.
              These were four icon-only buttons explained by title tooltips.
@@ -6310,14 +6353,14 @@ function renderSupply(d) {
           <th class="num" data-card-label="In stock">Left</th>
           <th class="num" data-card-hide data-card-label="Used each day">Used/day</th>
           <th class="num" data-card-label="Days left"
-              title="Days of supply: what you have ÷ what you use a day">DOS</th>
+              title="What you have ÷ what you use a day">Days left</th>
           <th class="num" data-card-hide data-card-label="Delivery takes"
-              title="Days the supplier takes to deliver">Lead time</th>
+              title="Days the supplier takes to deliver">Delivery days</th>
           <th class="num" data-card-hide data-card-label="Reorder at"
-              title="Order when DOS falls below this: ${rule.dos_multiple} × lead time">Order below</th>
-          <th class="num" data-card-hide data-card-label="Smallest order">MOQ</th>
+              title="Order when the days left fall below this: ${rule.dos_multiple} × the delivery time">Order below</th>
+          <th class="num" data-card-hide data-card-label="Smallest order">Smallest order</th>
           <th class="num" data-card-hide data-card-label="Order this many"
-              title="Default order quantity: type your own to override">DOQ</th>
+              title="How many to order each time: type your own to change it">Order amount</th>
           <th data-card-first>Status</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
@@ -6369,7 +6412,7 @@ function renderSupply(d) {
   // waiting in the Approval panel — then open the first so it can be sent now
   if ($("supGenPo")) $("supGenPo").onclick = async () => {
     try {
-      const d = await withBusy("Drafting purchase orders…", "One per supplier, at each item's DOQ.",
+      const d = await withBusy("Drafting purchase orders…", "One per supplier, at each item's usual order amount.",
         () => api("/api/supply/replenish/check", { method: "POST" }));
       _supAfter(d);
       const c = d.check || {}, made = [...(c.created || []), ...(c.appended || [])];
@@ -6410,7 +6453,7 @@ function renderSupply(d) {
     const val = inp.value === "" ? null : parseFloat(inp.value);
     try {
       _supAfter(await api("/api/supply/doq", { method: "POST", json: { id: inp.dataset.doq, doq: val } }));
-      toast(val ? "DOQ saved: used for every order of this item." : "Back to the worked-out DOQ.");
+      toast(val ? "Order amount saved: used for every order of this item." : "Back to the worked-out order amount.");
     } catch (e) { toast(e.message); }
   });
   document.querySelectorAll("[data-popdf]").forEach((b) => b.onclick = () => download(`/api/supply/po/${encodeURIComponent(b.dataset.popdf)}/pdf`, `${b.dataset.popdf}.pdf`));
@@ -6467,7 +6510,7 @@ function editSupplier(sup) {
     <label class="fld"><span>Name</span><input id="seName" value="${esc(sup.name)}" /></label>
     <label class="fld"><span>Phone</span><input id="sePhone" value="${esc(sup.phone)}" placeholder="+91 …" /></label>
     <label class="fld"><span>Email <em>purchase orders are sent here</em></span><input id="seEmail" type="email" value="${esc(sup.email)}" /></label>
-    <label class="fld"><span>Lead time: days they take to deliver <em>applies to every item they supply</em></span>
+    <label class="fld"><span>Delivery days: how long they take to deliver <em>applies to every item they supply</em></span>
       <input id="seLead" type="number" min="0" step="any" value="${sup.lead_time_days || ""}" placeholder="7" /></label>
     <div class="modal-actions">
       <button class="btn ghost" id="seDetach">Remove from all items</button>
@@ -6571,20 +6614,20 @@ function openSupplyForm(id) {
           <label>Email <span class="muted tiny">where purchase orders go</span>
             <input id="sfSupE" type="email" value="${esc(v("supplier_email"))}" placeholder="orders@supplier.com" /></label>
           <label>Phone<input id="sfSupP" value="${esc(v("supplier_phone"))}" placeholder="+91 …" inputmode="tel" /></label>
-          <label>Lead time: days they take to deliver <span class="muted tiny">blank = we assume 7</span>
+          <label>Delivery days: how long they take to deliver <span class="muted tiny">blank = we assume 7</span>
             <input id="sfLead" type="number" min="0" step="any" placeholder="7"
                    value="${it && it.lead_time_days > 0 ? it.lead_time_days : ''}" /></label>
-          <label>Minimum order (MOQ) <span class="muted tiny">the smallest quantity they will sell, 0 if none</span>
+          <label>Smallest order they accept <span class="muted tiny">the smallest quantity they will sell, 0 if none</span>
             <input id="sfMoq" type="number" min="0" step="any" value="${v("moq", 0)}" /></label>
         </div>
       </div>
 
       <div class="pf-panel" data-sf="reorder">
         <div class="nudge">${sic("spark")}<div><b>How ordering works here</b>
-          We order when the days your stock will last fall below ${rule.dos_multiple} × the lead time.
-          Each order is for the DOQ (default order quantity): the supplier's minimum, until you
-          add both costs below and there is a month of sales, then the cheapest quantity (EOQ), if it
-          is more than the minimum. Or type your own.</div></div>
+          We order when the days your stock will last fall below ${rule.dos_multiple} × the delivery days.
+          Each order is for the usual order amount: the supplier's smallest order, until you
+          add both costs below and there is a month of sales. Then it is the best-value amount,
+          if that is more than the smallest order. Or type your own.</div></div>
         <div class="sup-form-grid">
           <label>Cost of placing one order ₹ <span class="muted tiny">calls, transport, paperwork</span>
             <input id="sfOrder" type="number" min="0" step="any" placeholder="e.g. 300"
@@ -6592,7 +6635,7 @@ function openSupplyForm(id) {
           <label>Cost of holding one unit for a year ₹ <span class="muted tiny">storage, damage, money tied up</span>
             <input id="sfHold" type="number" min="0" step="any" placeholder="e.g. 12"
                    value="${it && it.holding_cost != null ? it.holding_cost : ""}" /></label>
-          <label>Your own DOQ <span class="muted tiny">leave blank and we work it out${it && it.doq ? `, now ${fmt(it.doq)}` : ""}</span>
+          <label>Your own order amount <span class="muted tiny">leave blank and we work it out${it && it.doq ? `, now ${fmt(it.doq)}` : ""}</span>
             <input id="sfQty" type="number" min="0" step="any" placeholder="we work it out"
                    value="${it && it.reorder_qty != null ? it.reorder_qty : ""}" /></label>
         </div>
@@ -6816,13 +6859,13 @@ async function _linkRemove(id) {
 async function supplyCheckNow() {
   try {
     const d = await withBusy("Checking every raw material…",
-      "Days of supply against 1.2 × each supplier's lead time, anything short gets a purchase order drafted.",
+      "Days of stock left against 1.2 × each supplier's delivery days, anything short gets a purchase order drafted.",
       () => api("/api/supply/replenish/check", { method: "POST" }));
     _supAfter(d);
     const c = d.check || {};
     const made = (c.created || []).length + (c.appended || []).length;
     toast(made ? `${(c.low || []).length} item${(c.low || []).length === 1 ? "" : "s"} short, purchase order${made === 1 ? "" : "s"} drafted. Approve ${made === 1 ? "it" : "them"} in the Approval panel.`
-      : (c.low || []).length ? "Everything short is already on order." : "Every raw material has enough days of supply.", 7000);
+      : (c.low || []).length ? "Everything short is already on order." : "Every raw material has enough days of stock.", 7000);
   } catch (e) { toast(e.message, 6000); }
 }
 
@@ -7526,7 +7569,8 @@ function planSectionHtml(pl) {
     status = `<p style="margin-top:0;"><b>${esc(pl.name)}</b>, paid until ${esc(day(pl.paid_until))}${pl.cancelled ? ", then it stops (cancelled)" : ""}.</p>`;
   } else if (t.active) {
     status = `<p style="margin-top:0;"><b>Free trial</b>: ${t.days_left} day${t.days_left === 1 ? "" : "s"} left of ${t.days}, with every Pro Max feature.
-      Started ${esc(day(t.started_at))}, ends ${esc(day(t.ends_at))}.</p>`;
+      Started ${esc(day(t.started_at))}, ends ${esc(day(t.ends_at))}.</p>
+      <p class="muted tiny" style="margin-top:-4px;">You can pay today if you want it settled. You keep the free days, and the 30 paid days start when they end.</p>`;
   } else {
     status = `<p style="margin-top:0;"><b>Your free trial ended on ${esc(day(t.ends_at))}.</b> Pick a plan to keep going. Your data is all still here.</p>`;
   }
@@ -7714,13 +7758,13 @@ async function openPoDetail(poNumber) {
     </div>
     ${po.note ? `<p class="muted tiny" style="margin:6px 0 10px;">${esc(po.note)}</p>` : ""}
     <div class="table-scroll"><table class="sup-table">
-      <thead><tr><th>Item</th><th class="num">Left</th><th class="num" title="Days of supply / what we want in hand (1.2 × lead time)">DOS / need</th>
-        <th class="num">Lead time</th><th class="num">Order</th><th class="num">Amount</th></tr></thead>
+      <thead><tr><th>Item</th><th class="num">Left</th><th class="num" title="Days the stock lasts / days we want in hand (1.2 × delivery time)">Days left / need</th>
+        <th class="num">Delivery days</th><th class="num">Order</th><th class="num">Amount</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     ${(po.lines || []).map((ln) => { const nw = ln.now || {}; if (!nw.reason) return "";
       const moved = nw.doq != null && ln.order_qty != null && Math.round(nw.doq) !== Math.round(ln.order_qty);
       return `<p class="muted tiny" style="margin:6px 0 0;"><b>${esc(ln.name)}:</b> ${esc(nw.reason)}${moved
-        ? ` <span class="warn-t">This order was drafted for ${fmt(ln.order_qty)}; with the latest sales the DOQ is now ${fmt(nw.doq)}, change the quantity above if you want it.</span>` : ""}</p>`; }).join("")}
+        ? ` <span class="warn-t">This order was drafted for ${fmt(ln.order_qty)}; with the latest sales the usual order amount is now ${fmt(nw.doq)}, change the quantity above if you want it.</span>` : ""}</p>`; }).join("")}
 
     <div class="sup-sub" style="margin-top:16px;">${sic("mail")}Email to the supplier <span class="muted tiny">(the PO goes as a PDF attachment)</span></div>
     <label class="fld"><span>To</span><input id="poTo" type="email" value="${esc(em.to || sup.email || "")}" placeholder="orders@supplier.com" /></label>
@@ -8341,19 +8385,19 @@ function renderReview(d) {
       <div class="kpis">
         ${kpiCard({ label: "Reviews", value: fmt(d.n_reviews), icon: "chat", tone: 1 })}
         ${kpiCard({ label: "Your rating", value: d.avg_rating ?? "–", icon: "star", tone: 7 })}
-        ${kpiCard({ label: "Sentiment", value: `${d.overall_sentiment > 0 ? "+" : ""}${d.overall_sentiment}`, icon: "smile",
-                    tone: d.overall_sentiment < 0 ? "red" : "green" })}
+        ${kpiCard({ label: "How buyers feel", value: d.overall_sentiment >= 0.4 ? "Happy" : (d.overall_sentiment >= 0.2 ? "Okay" : "Unhappy"), icon: "smile",
+                    tone: d.overall_sentiment < 0.2 ? "red" : "green" })}
       </div>
       ${(d.sources || []).length > 1 ? `<p class="muted tiny" style="margin:-4px 0 12px;">From ${d.sources.map((x) =>
           `${esc(x.label)} (${fmt(x.count)})`).join(", ")}</p>` : ""}
       <div class="chart-card"><h4>What your customers talk about (% of reviews)</h4><div class="plot" id="cShare"></div></div>
-      <div class="chart-card"><h4>How positively they talk about it (sentiment)</h4><div class="plot" id="cSent"></div></div>
+      <div class="chart-card"><h4>How warmly they talk about each topic (higher is warmer)</h4><div class="plot" id="cSent"></div></div>
       <div id="siteRevSlot"></div>`;
     moduleShell("Review Analytics", html);
     loadSiteReviews();
     const primary = cssVar("--primary", "#6d28d9");
     plot($("cShare"), [{ x: d.share_chart.themes, y: d.share_chart.yours, type: "bar", marker: { color: primary } }], { margin: { l: 46, r: 16, t: 8, b: 120 }, xaxis: { tickangle: -35 } }, "What customers talk about");
-    plot($("cSent"), [{ x: d.sentiment_chart.themes, y: d.sentiment_chart.yours, type: "bar", marker: { color: series(1) } }], { margin: { l: 46, r: 16, t: 8, b: 120 }, xaxis: { tickangle: -35 } }, "Sentiment by theme");
+    plot($("cSent"), [{ x: d.sentiment_chart.themes, y: d.sentiment_chart.yours, type: "bar", marker: { color: series(1) } }], { margin: { l: 46, r: 16, t: 8, b: 120 }, xaxis: { tickangle: -35 } }, "How warmly buyers talk about each topic");
   }
 }
 
@@ -8440,7 +8484,7 @@ function posCard(p, eyebrow) {
     <div class="muted" style="font-size:13px;">${esc(p.tagline)}</div>
     <div class="grid-2" style="margin-top:12px;">
       <div><b style="color:var(--green);"> Pros</b><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-2);">${p.pros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div><b style="color:var(--red);">⚠️ Cons</b><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-2);">${p.cons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div><b style="color:var(--red);">Cons</b><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-2);">${p.cons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div></div>`;
 }
 
@@ -8516,7 +8560,7 @@ async function runAnalyst() {
     const d = await api("/api/analyst", { method: "POST" });
     out.innerHTML = d.results.map((file) => `<h4> ${esc(file.file)}</h4>` + file.insights.map((ins) => `
       <div class="action-card"><div class="do"> ${esc(ins.decision || "")}</div>
-      <div class="why"><b>Action:</b> ${esc(ins.action || "")}<br><b>Impact:</b> ${esc(ins.impact || "")}</div></div>`).join("")).join("");
+      <div class="why"><b>Action:</b> ${esc(ins.action || "")}${ins.evidence ? `<br><b>Based on:</b> ${esc(ins.evidence)}` : ""}</div></div>`).join("")).join("");
     if (!out.innerHTML) out.innerHTML = `<div class="ap-empty">No insights generated.</div>`;
   } catch (e) { out.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
   btn.disabled = false;
@@ -10093,7 +10137,7 @@ async function startInstagramOauth() {
       window.removeEventListener("message", handler);
       const p = ev.data.payload || {};
       if (p.ok) toast(`Connected @${p.username || "-"}`);
-      else toast("⚠️ " + (p.message || "Login failed"), 7000);
+      else toast(p.message || "Login failed", 7000);
       openInstagramModule();
     };
     window.addEventListener("message", handler);

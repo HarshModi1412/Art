@@ -124,7 +124,7 @@ def request_seller(email: str, base_url: str) -> dict:
                            "It expires in 30 minutes. Check your spam folder too."}
     return {"ok": False, "email_ready": False,
             "message": "This server cannot send email yet, so we cannot send you a "
-                       "link — and we would rather say so than leave you waiting "
+                       "link, and we would rather say so than leave you waiting "
                        "for one that never arrives. Write to "
                        f"{SUPPORT_EMAIL} from this address and we will reset it "
                        "for you the same day. Nothing in your account is lost.",
@@ -184,7 +184,7 @@ def request_shopper(seller: str, email: str, base_url: str, handle: str,
     # so the seller is who can help, and they can see the customer in Orders.
     return {"ok": False, "email_ready": False,
             "message": f"{store_name or 'This store'} has not set up password emails yet. "
-                       "Message the shop directly and they will sort it out for you — "
+                       "Message the shop directly and they will sort it out for you, "
                        "or just check out as a guest, which needs no account."}
 
 

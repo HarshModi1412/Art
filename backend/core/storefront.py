@@ -103,7 +103,7 @@ def register(seller: str, email: str, password: str, name: str = "", phone: str 
     rows = _customers(seller)
     existing = next((c for c in rows if _norm_email(c.get("email")) == email), None)
     if existing and (existing.get("password") or ""):
-        raise StoreError("An account with that email already exists here — log in instead.")
+        raise StoreError("An account with that email already exists here, log in instead.")
     if existing:
         # they ordered as a guest first; claiming the account keeps their orders
         existing["password"] = auth.hash_password(password)
@@ -315,7 +315,7 @@ def price_cart(seller: str, lines: list[dict], coupon: str = "") -> dict:
             vid = ""
 
         label = (variant or {}).get("label") or ""
-        display = f"{p['name']} — {label}" if label else p["name"]
+        display = f"{p['name']} – {label}" if label else p["name"]
 
         avail = products.available_units(p, vid or None)
         if avail is not None and avail <= 0:
@@ -449,7 +449,7 @@ def place_order(seller: str, customer: dict, lines: list[dict],
         # without saying so would be the one thing worse than refusing.
         raise StoreError(priced["coupon_error"] + " Remove the code to order at the full price.")
     if not priced["items"]:
-        raise StoreError("Your cart is empty — nothing left in stock for these items.")
+        raise StoreError("Your cart is empty, nothing left in stock for these items.")
     if priced["min_order"] and priced["subtotal"] < priced["min_order"]:
         raise StoreError(f"Minimum order value is ₹{priced['min_order']:.0f}.")
 

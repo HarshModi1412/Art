@@ -485,7 +485,7 @@ def post_video(email: str, video_url: str, caption: str, cover_url: str = "",
     else:
         return {"ok": False, "step": "process_media",
                 "error": "Instagram is still processing the video after "
-                         f"{poll_seconds // 60} minutes. It may still publish — "
+                         f"{poll_seconds // 60} minutes. It may still publish, "
                          "check the account before trying again."}
 
     try:
@@ -546,7 +546,7 @@ def preflight(email: str, probe_image_url: str) -> dict:
     check = test_connection(token, ig_id)
     if not check.get("ok"):
         out["error"] = check.get("error", "The saved connection no longer works.")
-        out["hint"] = "Disconnect and connect again — the access token has expired or been revoked."
+        out["hint"] = "Disconnect and connect again, the access token has expired or been revoked."
         return out
     out["token_ok"] = True
     out["username"] = check.get("username", "")
@@ -558,7 +558,7 @@ def preflight(email: str, probe_image_url: str) -> dict:
     if grant and PUBLISH_SCOPE not in grant:
         out["error"] = ("Permission to publish was not granted when this account "
                         "was connected.")
-        out["hint"] = ("Disconnect below and connect again — and on Instagram's "
+        out["hint"] = ("Disconnect below and connect again, and on Instagram's "
                        "permission screen leave every box ticked. Permissions are "
                        "fixed at the moment you connect, so they cannot be added "
                        "afterwards.")
@@ -614,10 +614,10 @@ def preflight(email: str, probe_image_url: str) -> dict:
     # ones that actually happen, each with the thing to change.
     SUBCODES = {
         2207052: "Instagram could not download the picture from this server. It has to be reachable on the public internet, over https, with no login and no bot protection in front of it.",
-        2207003: "Instagram timed out downloading the picture. The server may be asleep — open the app once and try again.",
+        2207003: "Instagram timed out downloading the picture. The server may be asleep, open the app once and try again.",
         2207005: "Instagram refused the image format. It accepts JPEG only, never PNG.",
         2207004: "The picture is larger than Instagram's 8 MB limit.",
-        2207009: "The picture's shape is outside what Instagram accepts — it must be between 4:5 (tall) and 1.91:1 (wide).",
+        2207009: "The picture's shape is outside what Instagram accepts, it must be between 4:5 (tall) and 1.91:1 (wide).",
         36001: "The picture's resolution is outside what Instagram accepts.",
         2207042: "This account has hit Instagram's limit of 100 posts in 24 hours.",
         2207050: "Instagram has restricted this account. Open the Instagram app and clear anything it is asking for.",
@@ -635,7 +635,7 @@ def preflight(email: str, probe_image_url: str) -> dict:
     elif "media" in low and ("fetch" in low or "download" in low or "url" in low):
         out["media_reachable"] = False
         out["hint"] = ("Instagram could not download the picture from this server. "
-                       "It has to be reachable on the public internet over HTTPS — "
+                       "It has to be reachable on the public internet over HTTPS, "
                        "check the app's address is public and not behind a password.")
     elif "not a business" in low or "professional" in low:
         out["hint"] = ("This Instagram account is not a Business or Creator "

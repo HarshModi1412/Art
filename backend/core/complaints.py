@@ -80,6 +80,48 @@ def _tag_themes(clean_text: str, lexicon: dict[str, list[str]]) -> list[str]:
     return [theme for theme, kws in lexicon.items() if any(k in clean_text for k in kws)]
 
 
+_PRAISE = {"well", "perfect", "perfectly", "great", "good", "love", "loved", "lovely",
+           "beautiful", "nice", "fast", "quick", "quickly", "excellent", "amazing",
+           "gorgeous", "comfortable", "soft", "happy", "awesome", "best", "authentic"}
+_FAULT = {"not", "no", "never", "poor", "bad", "wrong", "late", "worst", "broke", "broken",
+          "small", "tight", "loose", "off", "cheap", "dull", "torn", "damaged", "faded",
+          "disappointed", "disappointing", "delayed", "missing", "less", "too"}
+
+
+def _is_praise(clean_clause: str) -> bool:
+    words = set(clean_clause.split())
+    if words & _FAULT or _has_negative_cue(clean_clause + " "):
+        return False
+    return bool(words & _PRAISE) or sentiment_score(clean_clause) >= 0.3
+
+
+_CLAUSE_SPLIT = re.compile(r"[.!?;,\n]+|\bbut\b|\bhowever\b|\bthough\b|\balthough\b")
+
+
+def _tag_complaint(raw_text: str, lexicon: dict[str, list[str]]) -> list[str]:
+    """Themes for text that is already known to be a complaint.
+
+    The exact phrases come first. Then each clause that is not clearly praise is
+    read for what it is about (product_config.COMPLAINT_SUBJECTS), so "packaging
+    was poor" counts as packaging even though the list says "poor packaging".
+    Before this, a file of 20 complaints could come back as one theme, late
+    delivery, because every other complaint was worded slightly differently."""
+    themes = _tag_themes(_clean(raw_text), lexicon)
+    for clause in _CLAUSE_SPLIT.split(str(raw_text).lower()):
+        cc = _clean(clause)
+        if len(cc) < 3:
+            continue
+        if _is_praise(cc):
+            continue                       # this part is praise
+        words = set(cc.split())
+        for theme, subjects in product_config.COMPLAINT_SUBJECTS.items():
+            if theme in themes:
+                continue
+            if any((s in words) if " " not in s else (s in cc) for s in subjects):
+                themes.append(theme)
+    return themes
+
+
 def analyze_complaints(df: pd.DataFrame, product_type: str | None = None) -> dict:
     lexicon = product_config.complaint_lexicon(product_type)
     text_col = detect_review_column(df)
@@ -108,7 +150,7 @@ def analyze_complaints(df: pd.DataFrame, product_type: str | None = None) -> dic
     # explode into (review, theme) rows; untagged complaints -> "Other"
     rows = []
     for _, r in complaints.iterrows():
-        themes = _tag_themes(r["_clean"], lexicon) or ["Other"]
+        themes = _tag_complaint(str(r[text_col]), lexicon) or ["Other"]
         for t in themes:
             rows.append({"theme": t, "date": r["_date"], "rating": r["_rating"],
                          "sent": r["_sent"], "text": str(r[text_col])})
@@ -173,7 +215,10 @@ def analyze_complaints(df: pd.DataFrame, product_type: str | None = None) -> dic
     # pattern. Keep it out of the charts, the framework, and the actions so the
     # owner isn't sent chasing one-off gripes. We remember how many themes and
     # complaints we set aside, and surface that honestly.
-    MIN_COUNT = 4
+    # On a small file a theme with 2 or 3 complaints is still the pattern the
+    # owner needs to see: 60 reviews with 20 complaints used to show only one
+    # theme. The floor rises to 4 once there are 40 or more complaint mentions.
+    MIN_COUNT = 4 if total >= 40 else 2
     kept = [d for d in deep if d["count"] >= MIN_COUNT]
     ignored = [d for d in deep if d["count"] < MIN_COUNT]
     ignored_summary = {
@@ -263,7 +308,7 @@ def analyze_complaints(df: pd.DataFrame, product_type: str | None = None) -> dic
                    "severity": f["severity"], "focus_score": f["focus_score"]}
                   for f in watch[:4]],
         "principle": ("Fix the 1-2 issues below first. They cause the most damage to the most "
-                      "customers right now — everything else can wait until these move."),
+                      "customers right now, everything else can wait until these move."),
     }
 
     # ---------- monthly trend with 3-month rolling average (notebook engine) ----------

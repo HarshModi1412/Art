@@ -2,8 +2,8 @@
 <div class="su-backdrop" id="signupModal" style="display:none;">
   <div class="su-card" role="dialog" aria-modal="true" aria-labelledby="suTitle">
     <button class="su-close" type="button" onclick="closeSignup()" aria-label="Close sign up">Close</button>
-    <h2 id="suTitle">Start your 14-day free trial</h2>
-    <p class="su-sub">No card needed. You will use this email and password
+    <h2 id="suTitle">Start your {{TRIAL_DAYS}}-day free trial</h2>
+    <p class="su-sub" id="suSub">No card needed. You will use this email and password
       to log in to the app.</p>
     <!-- A real form element, so Enter submits from any field and a password
          manager recognises it. It used to be three loose inputs and an onclick,
@@ -21,6 +21,23 @@
       <label for="suPassword2">Password again
         <input type="password" id="suPassword2" name="password2" autocomplete="new-password" minlength="8" required />
       </label>
+
+      <!-- How to start. Free is the default. Paying today keeps the free days:
+           the 30 paid days begin when they end (billing._extend_paid), so
+           nobody loses anything by choosing it. The payment itself happens in
+           the app, in Razorpay's own window, after the account exists. -->
+      <fieldset class="su-start">
+        <legend>How do you want to start?</legend>
+        <label class="su-check" for="suStartFree">
+          <input type="radio" id="suStartFree" name="start" value="free" checked />
+          <span><b>Free for {{TRIAL_DAYS}} days.</b> No card. Choose a plan when the free days end.</span>
+        </label>
+        <label class="su-check" for="suStartPay">
+          <input type="radio" id="suStartPay" name="start" value="pro" />
+          <span><b>Pay {{PRO}} for Pro today.</b> You still get the {{TRIAL_DAYS}} free days.
+            Your 30 paid days start when they end.</span>
+        </label>
+      </fieldset>
 
       <!-- Consent, unticked, and separate from the account details.
            Rule 4(9) of the Consumer Protection (E-commerce) Rules 2020 forbids
@@ -65,6 +82,9 @@
 .su-close { position: absolute; top: 18px; right: 18px; min-height: 44px; background: none; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 15px; padding: 4px 12px; color: var(--ink); cursor: pointer; }
 .su-card .su-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; font-weight: 400; line-height: 1.5; cursor: pointer; }
 .su-card .su-check input { width: 22px; height: 22px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: var(--fill); }
+.su-start { border: 1px solid var(--line); border-radius: 4px; margin: 18px 0 0; padding: 4px 14px 12px; }
+.su-start legend { font-size: 16px; font-weight: 600; padding: 0 6px; }
+.su-start .su-check { margin-top: 10px; }
 @media (max-width: 480px) { .su-card { padding: 22px 18px; } }
 </style>
 
@@ -83,6 +103,15 @@ document.addEventListener("DOMContentLoaded", function () {
 function openSignup(plan) {
   suPlan = plan;
   suOpener = document.activeElement;
+  // The "Pay today" button opens the same form with paying chosen.
+  const pay = plan === "pay";
+  document.getElementById(pay ? "suStartPay" : "suStartFree").checked = true;
+  document.getElementById("suTitle").textContent = pay
+    ? "Create your account, then pay {{PRO}} today"
+    : "Start your {{TRIAL_DAYS}}-day free trial";
+  document.getElementById("suSub").textContent = pay
+    ? "First your login, then the app opens with the payment ready. You will use this email and password to log in."
+    : "No card needed. You will use this email and password to log in to the app.";
   document.getElementById("suError").style.display = "none";
   document.getElementById("signupModal").style.display = "flex";
   document.getElementById("suEmail").focus();
@@ -160,6 +189,9 @@ async function submitSignup() {
     // localStorage keys, so they are logged in across Classic and Smart)
     localStorage.setItem("cx_token", data.token);
     localStorage.setItem("cx_email", data.email);
+    // Paying today: the app opens the payment once, on its first load.
+    if (document.getElementById("suStartPay").checked) localStorage.setItem("cx_pay_today", "pro");
+    else localStorage.removeItem("cx_pay_today");
     btn.textContent = "Account created, opening the app";
     setTimeout(() => (window.location.href = "/smart"), 600);
   } catch (e) {

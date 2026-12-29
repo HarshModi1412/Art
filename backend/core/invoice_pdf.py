@@ -108,9 +108,9 @@ def build(inv: dict) -> bytes:
 
     # ---- Rule 46(n): place of supply with state name, on every invoice.
     c.setFont("Helvetica", 8); c.setFillColor(MUTED)
-    c.drawString(M, y, f"Place of supply: {buyer.get('state') or '—'} "
-                       f"({buyer.get('state_code') or '—'})   ·   "
-                       f"{'Inter-state — IGST' if inter else 'Intra-state — CGST + SGST'}"
+    c.drawString(M, y, f"Place of supply: {buyer.get('state') or '–'} "
+                       f"({buyer.get('state_code') or '–'})   ·   "
+                       f"{'Inter-state, IGST' if inter else 'Intra-state, CGST + SGST'}"
                        f"   ·   Reverse charge: No")
     c.setFillColor(black)
     y -= 6 * mm
@@ -132,7 +132,7 @@ def build(inv: dict) -> bytes:
         for i, chunk in enumerate(_fit(c, ln.get("name") or "", 74 * mm, "Helvetica", 9)):
             c.drawString(cols[0], y - i * 4 * mm, chunk)
         c.setFont("Helvetica", 8)
-        c.drawString(cols[1], y, ln.get("hsn") or "—")
+        c.drawString(cols[1], y, ln.get("hsn") or "–")
         c.drawRightString(cols[2], y, str(ln.get("qty") or 0))
         c.drawRightString(cols[3], y, f"{ln.get('rate', 0)}%")
         c.drawRightString(cols[4], y, _money(ln.get("taxable", 0)))

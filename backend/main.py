@@ -423,7 +423,7 @@ async def _unhandled(request: Request, exc: Exception):
     return JSONResponse(
         status_code=500,
         content={"detail": "Something went wrong on our side. Try that again in a "
-                           "moment — and it has been reported, so we will see it "
+                           "moment, and it has been reported, so we will see it "
                            "even if you do not tell us."
                            + (f" (reference {tag})" if tag else ""),
                  "reference": ref, "location": spot},
@@ -1618,7 +1618,7 @@ def intake_report(token: str):
     if not pdf_bytes:
         raise HTTPException(404, "This report link has expired or doesn't exist.")
     return Response(content=pdf_bytes, media_type="application/pdf",
-                    headers={"Content-Disposition": 'inline; filename="cafex_sales_report.pdf"'})
+                    headers={"Content-Disposition": 'inline; filename="sales_report.pdf"'})
 
 
 class PullBody(BaseModel):
@@ -1657,9 +1657,24 @@ def connector_pull(body: PullBody, x_session_id: str | None = Header(default=Non
             "from": start.isoformat(), "to": end.isoformat(), "mapped": True}
 
 
+def _report_name(business_name: str | None, authorization: str | None) -> str | None:
+    """The client name printed on a PDF report: the one passed in, else the
+    signed-in seller's trading name, else None (the PDF says "Your business")."""
+    if business_name and business_name.strip():
+        return business_name.strip()[:80]
+    email = optional_user(authorization)
+    if not email:
+        return None
+    try:
+        return (_seller_profile(email).get("business_name") or "").strip() or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 @app.get("/api/report/pdf")
 @memory.one_at_a_time
-def download_report(lang: str = "en", x_session_id: str | None = Header(default=None),
+def download_report(lang: str = "en", business_name: str | None = None,
+                    x_session_id: str | None = Header(default=None),
                     authorization: str | None = Header(default=None)):
     """Proper PDF report of the dashboard: prescriptive actions first, KPIs,
     forecast, charts — disclaimer on every page."""
@@ -1668,15 +1683,16 @@ def download_report(lang: str = "en", x_session_id: str | None = Header(default=
     data = analytics.sales_analytics(txns)
     rendered = i18n.render_all(data["insights"], lang)
     try:
-        pdf_bytes = report_pdf.build_sales_report(data, rendered)
+        pdf_bytes = report_pdf.build_sales_report(
+            data, rendered, business_name=_report_name(business_name, authorization))
     except ImportError:
         raise HTTPException(503, "PDF engine not installed on the server, run: pip install reportlab matplotlib")
     return Response(content=pdf_bytes, media_type="application/pdf",
-                    headers={"Content-Disposition": 'attachment; filename="cafex_sales_report.pdf"'})
+                    headers={"Content-Disposition": 'attachment; filename="sales_report.pdf"'})
 
 
 @app.post("/api/complaints/pdf")
-async def complaints_pdf(product_type: str | None = None,
+async def complaints_pdf(product_type: str | None = None, business_name: str | None = None,
                          files: list[UploadFile] = File(...),
                          x_session_id: str | None = Header(default=None),
                          authorization: str | None = Header(default=None)):
@@ -1689,17 +1705,19 @@ async def complaints_pdf(product_type: str | None = None,
         if not parsed:
             raise ValueError("Could not read the file.")
         data = complaints.analyze_complaints(parsed[0][1], product_type=pt)
-        pdf_bytes = report_pdf.build_complaints_report(data)
+        pdf_bytes = report_pdf.build_complaints_report(
+            data, business_name=_report_name(business_name, authorization))
     except ValueError as e:
         raise HTTPException(400, str(e))
     except ImportError:
         raise HTTPException(503, "PDF engine not installed, run: pip install reportlab matplotlib")
     return Response(content=pdf_bytes, media_type="application/pdf",
-                    headers={"Content-Disposition": 'attachment; filename="cafex_complaint_report.pdf"'})
+                    headers={"Content-Disposition": 'attachment; filename="complaint_report.pdf"'})
 
 
 @app.post("/api/positioning/pdf")
 async def positioning_pdf(lang: str = "en", product_type: str | None = None,
+                          business_name: str | None = None,
                           files: list[UploadFile] = File(...),
                           x_session_id: str | None = Header(default=None),
                           authorization: str | None = Header(default=None)):
@@ -1714,13 +1732,14 @@ async def positioning_pdf(lang: str = "en", product_type: str | None = None,
         data = positioning.analyze_reviews(parsed[0][1], lang, product_type=pt)
         if not data.get("available"):
             raise ValueError(data.get("reason", "Not enough data for a positioning report."))
-        pdf_bytes = report_pdf.build_positioning_report(data)
+        pdf_bytes = report_pdf.build_positioning_report(
+            data, business_name=_report_name(business_name, authorization))
     except ValueError as e:
         raise HTTPException(400, str(e))
     except ImportError:
         raise HTTPException(503, "PDF engine not installed, run: pip install reportlab matplotlib")
     return Response(content=pdf_bytes, media_type="application/pdf",
-                    headers={"Content-Disposition": 'attachment; filename="cafex_positioning_report.pdf"'})
+                    headers={"Content-Disposition": 'attachment; filename="positioning_report.pdf"'})
 
 
 @app.post("/api/complaints")
@@ -1852,7 +1871,7 @@ def instagram_oauth_callback(request: Request, code: str | None = None,
         html = f"""<!doctype html><meta charset='utf-8'><title>Instagram connect</title>
 <style>body{{font:14px/1.5 Inter,system-ui,sans-serif;padding:40px;text-align:center;color:#111827}}
 .ok{{color:#0a7a4d}}.err{{color:#c02626}}</style>
-<h2 class='{'ok' if ok else 'err'}'>{'✅' if ok else '⚠️'} {message}</h2>
+<h2 class='{'ok' if ok else 'err'}'>{message}</h2>
 <p class='muted'>{('You can close this window.' if ok else 'You can close this window and try again.')}</p>
 <script>
 try {{ if (window.opener) {{ window.opener.postMessage({{type:'ig-oauth', payload:{json.dumps(payload)}}}, '*'); }} }} catch(e){{}}
@@ -1866,7 +1885,7 @@ setTimeout(function(){{ try{{window.close();}}catch(e){{}} }}, 900);
         return _reply(False, "Missing code or state from Instagram.")
     st = _ig_oauth_state.pop(state, None)
     if not st:
-        return _reply(False, "This login attempt expired — please try again from the app.")
+        return _reply(False, "This login attempt expired, please try again from the app.")
     email = st["email"]
     redirect_url = _ig_redirect_url(request)
 
@@ -1888,7 +1907,7 @@ setTimeout(function(){{ try{{window.close();}}catch(e){{}} }}, 900);
     instagram.save_credentials(email, user_token, ig_user_id,
                                account_username=check.get("username"),
                                granted=tok.get("granted"))
-    return _reply(True, f"Connected @{check.get('username','—')}", username=check.get("username"))
+    return _reply(True, f"Connected @{check.get('username','–')}", username=check.get("username"))
 
 
 # ---------------------------------------------------------
@@ -2660,7 +2679,7 @@ def _read_any_table(filename: str, content: bytes) -> list[tuple[str, "pd.DataFr
         if len(sheets) == 1:
             only_df = next(iter(sheets.values()))
             return [(filename, only_df)]
-        return [(f"{filename} — {sheet}", df) for sheet, df in sheets.items()]
+        return [(f"{filename} – {sheet}", df) for sheet, df in sheets.items()]
 
     if ext == ".json":
         try:
@@ -2791,7 +2810,7 @@ def confirm_mapping(body: MappingBody, x_session_id: str | None = Header(default
         if diagnostics["dropped_bad_amount"]:
             reasons.append(f"{diagnostics['dropped_bad_amount']} unreadable amount(s)")
         warning = (
-            f"{diagnostics['dropped_rows']} of {diagnostics['rows_before']} rows ({pct}%) were skipped — "
+            f"{diagnostics['dropped_rows']} of {diagnostics['rows_before']} rows ({pct}%) were skipped, "
             + " and ".join(reasons) + "."
         )
 
@@ -3014,7 +3033,7 @@ def generate_winback(x_session_id: str | None = Header(default=None),
     sess = bind_session(get_session(x_session_id), email)
     txns = _require_txns(sess, authorization)
 
-    customers = analytics.at_risk_cached(email, txns)
+    customers = analytics.at_risk_cached(email, txns, limit=0)
     if not customers:
         return {"customers": [], "usage": _usage(email)}
 
@@ -3075,7 +3094,7 @@ def winback_preview(body: CampaignBody, authorization: str | None = Header(defau
             "brand": resolved["name"],
             "brand_ready": resolved["ready"],
             "brand_prompt": ("" if resolved["ready"] else
-                             "Add your shop name first — these messages go out signed with it. "
+                             "Add your shop name first, these messages go out signed with it. "
                              "Set it in Product Studio → Brand, or Site Management.")}
 
 
@@ -5713,7 +5732,7 @@ def site_domain_check(domain: str, request: Request,
     d = sitebuilder.normalise_domain(domain)
     if not sitebuilder.valid_domain(d):
         return {"domain": d, "ok": False,
-                "message": "Enter it like korastudio.com — no https://, no slashes."}
+                "message": "Enter it like korastudio.com, no https://, no slashes."}
     taken = sitebuilder.domain_owner(d, email)
     if taken:
         return {"domain": d, "ok": False,
@@ -5729,7 +5748,7 @@ def site_domain_check(domain: str, request: Request,
     except OSError:
         return {"domain": d, "ok": False, "dns": False,
                 "message": f"{d} does not resolve yet. Add the DNS record at your domain "
-                           f"provider, then check again — it can take a few hours."}
+                           f"provider, then check again, it can take a few hours."}
     if mine and not (theirs & mine):
         return {"domain": d, "ok": False, "dns": True,
                 "message": f"{d} resolves, but not to this app yet. Check the CNAME points "
@@ -5798,8 +5817,8 @@ async def site_image(files: list[UploadFile] = File(...),
                     if size > cap:
                         raise HTTPException(400,
                             f"That clip is over {_MAX_VIDEO_MB}MB. Export it "
-                            f"shorter — about 8 seconds at 1080p is plenty for a "
-                            f"Reel — and upload it again.")
+                            f"shorter, about 8 seconds at 1080p is plenty for a "
+                            f"Reel, and upload it again.")
                     out.write(chunk)
         except BaseException:
             # A rejected or aborted upload must not leave a temp file behind.
@@ -7722,7 +7741,7 @@ def shopper_cancel_request(handle: str, body: CancelRequestBody, request: Reques
     cache.clear(seller)
 
     return {"ok": True, "request": req,
-            "message": "We've told the seller. Nothing is cancelled yet — they "
+            "message": "We've told the seller. Nothing is cancelled yet, they "
                        "will message you on WhatsApp shortly.",
             "seller_wa": payload["seller_wa"]}
 
