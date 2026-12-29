@@ -540,8 +540,9 @@ print("\n== the landing page says what it is for ==")
 # =========================================================================
 # December 2026 home page: the promise, the team as proof, sample data labelled.
 _flatL = re.sub(r"\s+", " ", LANDING)
-check("the promise is that the business keeps working while the owner rests",
-      "Your business keeps working while you rest." in LANDING)
+check("the promise is the shop's headquarters (positioning version 11)",
+      "Your shop's headquarters." in LANDING
+      and "Open it and see the moves worth making today, worked out from your own orders." in LANDING)
 check("and the five managers are the proof", all(m in LANDING for m in (
       "Marketing Manager", "Brand Manager", "Operations Manager", "Supply Chain Manager",
       "Social Media Manager")))

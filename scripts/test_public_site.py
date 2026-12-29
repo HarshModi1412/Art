@@ -109,7 +109,7 @@ home = HTML[("/in", "in")]
 check("the India home no longer sells the audit",
       'id="audit"' not in home and "₹4,999" not in words(home))
 check("it leads with the promise and the team",
-      home.index("</header>") < home.index("Your business keeps working while you rest.") < home.index('id="team"'))
+      home.index("</header>") < home.index("Your shop's headquarters.") < home.index('id="team"'))
 check("and gives a way to reach us", EMAIL in words(home) and "@onetapmanager" in words(home))
 check("no marker is left unfilled on either home page", all("{{" not in HTML[k] for k in HOMES))
 check("the audit is not on the US page", 'id="audit"' not in HTML[("/", "us")])

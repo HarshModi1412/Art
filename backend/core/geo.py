@@ -57,17 +57,18 @@ from backend.core import pricing, proof, public_site as site
 from backend.core.public_site import esc
 
 PRODUCT = "One Tap Manager"
-# The position, in one place. Version 6 of the positioning doc (29 Dec 2026,
-# critic-tested). If the team changes it, change these three and every page,
+# The position, in one place. Version 11 of the positioning doc (29 Dec 2026,
+# agreed by the whole team). If the team changes it, change these three and every page,
 # llms.txt and the structured data follow.
-HEADLINE = "Your shop's headquarters. Every morning, the three moves worth making, already prepared."
-SUBLINE = ("It reads your orders and reviews, finds regulars who went quiet, stock running low "
-           "and next week's posts, and drafts each fix. You approve, and messages open in "
-           "WhatsApp ready to send.")
+HEADLINE = ("Your shop's headquarters. Open it and see the moves worth making today, worked "
+            "out from your own orders.")
+SECOND_LINE = "Five managers in one app: buyers, stock, reviews, posts and suppliers."
+SUBLINE = ("Upload your orders and reviews, add your products, and keep your stock counts up to "
+           "date. It finds buyers who stopped ordering and types a WhatsApp message for each, "
+           "warns before stock runs out, and plans next week's posts.")
 ONE_LINE = ("One Tap Manager is a shop headquarters app for small online sellers in India and "
-            "the United States: each day it shows the three moves worth making, such as "
-            "regulars who went quiet, stock running low and next week's posts, with each fix "
-            "already prepared.")
+            "the United States: open it and see the moves worth making today, worked out from "
+            "your own orders, from five managers for buyers, stock, reviews, posts and suppliers.")
 # Bump UPDATED whenever the words on these pages change. It is shown on every
 # page and sent as dateModified, and recency is one of the few signals AI
 # search tools are measured to weigh.
@@ -410,23 +411,25 @@ def _core_pages() -> dict[str, dict]:
             "seo_title": "What is One Tap Manager? Shop management app for small sellers",
             "description": ("What One Tap Manager is, what it does for small online sellers, what "
                             "it costs, and how it differs from other apps called One Tap."),
-            "answer": (ONE_LINE + " It reads the orders file you already have from Shopify, "
-                       "Amazon, Instagram or a spreadsheet, or the orders from its own store "
-                       "page, and your reviews. You approve each fix: win-back messages open in "
-                       "WhatsApp already typed for you to press send, or go by email, and "
-                       "purchase orders and next week's posts are drafted for you. "
+            "answer": (ONE_LINE + " " + SUBLINE + " It works from the orders file you keep, "
+                       "from your own website, Shopify or a sheet, or the orders from its own "
+                       "store page. You approve each fix: win-back messages open in WhatsApp "
+                       "already typed for you to press send, or go by email. "
                        + _price_line()),
             "sections": [
                 ("Key facts", '<div class="scroll"><table><tbody>'
                     f"<tr><th>Name</th><td>{PRODUCT} (one word in the web address: onetapmanager.com)</td></tr>"
                     "<tr><th>What it is</th><td>Web app that works as a small shop's headquarters: "
-                    "one daily list of the moves worth making, prepared from the shop's own "
-                    "orders and reviews</td></tr>"
-                    "<tr><th>Made for</th><td>Online sellers with one to three people, such as "
-                    "clothing, jewelry and fragrance sellers on Instagram, their own site, a small "
-                    "Shopify store or Amazon</td></tr>"
-                    "<tr><th>Not made for</th><td>Shopify brands with a team; Shopify's own free "
-                    "assistant serves them well</td></tr>"
+                    "five managers for buyers, stock, reviews, posts and suppliers, showing the "
+                    "moves worth making today, worked out from the shop's own orders</td></tr>"
+                    "<tr><th>Made for</th><td>Sellers with one to three people who keep their "
+                    "orders in one file or sheet with buyer phone numbers: their own website or "
+                    "store builder, a small Shopify store, or Instagram sellers who keep an order "
+                    "sheet</td></tr>"
+                    "<tr><th>Not made for yet</th><td>Orders kept only in DMs, Shopify brands with "
+                    "a team, Amazon-only sellers</td></tr>"
+                    "<tr><th>What you need</th><td>An orders file or sheet with each buyer's name, "
+                    "phone number, order date, amount and what they bought</td></tr>"
                     "<tr><th>Where it works</th><td>United States and India, in any browser, on "
                     "phone or computer</td></tr>"
                     "<tr><th>Languages</th><td>English, plus Hindi, Tamil and Kannada</td></tr>"
@@ -470,8 +473,8 @@ def _core_pages() -> dict[str, dict]:
                  f"{site.INSTAGRAM_HANDLE} on Instagram."),
                 ("Is One Tap Manager just ChatGPT?",
                  "No. ChatGPT answers when you bring it a file and a question. One Tap Manager "
-                 "keeps your buyer list, shows each day who went quiet, what stock is running low "
-                 "and what to post next week, prepares each fix, and shows who came back. See "
+                 "keeps your buyer list, shows who stopped ordering, warns before stock runs out, "
+                 "plans next week's posts, drafts each fix, and counts who ordered again. See "
                  "the comparison at onetapmanager.com/compare/chatgpt."),
                 ("Does One Tap Manager send WhatsApp messages by itself?",
                  "Not today. Each win-back message opens in your own WhatsApp already typed, and "
@@ -581,7 +584,7 @@ def _feature_pages() -> dict[str, dict]:
                  '<p>Doing it by hand first? The <a href="/guides/analyse-sales-excel">guide to '
                  "analysing sales in Excel</a> shows the five tables worth building.</p>"),
                 ("What is the morning summary?",
-                 "<p>Every morning the app picks the three things worth your time today, such as "
+                 "<p>When you open the app, it shows the things worth your time today, such as "
                  "stock about to run out, customers slipping away or a complaint getting louder, "
                  "and sends them as a daily summary by email, and on WhatsApp once you connect it. "
                  "The summary and the home screen come from the same place, so they never "
@@ -1665,9 +1668,9 @@ def _aeo_compare_pages() -> dict[str, dict]:
             "answer": ("Use ChatGPT, Gemini or Claude for one-off writing and questions: they are "
                        "cheap and very good at it, and they work when you bring them the file and "
                        "the question. One Tap Manager is for the work that repeats. It keeps your "
-                       "buyer list, shows each day the regulars who went quiet, the stock running "
+                       "buyer list; open it and it shows the buyers who stopped ordering, the stock running "
                        "low and what to post next week, prepares each fix for you to approve, and "
-                       "later shows who came back and what they spent. Many sellers will use both."),
+                       "later counts who ordered again. Many sellers will use both."),
             "sections": [
                 ("What does ChatGPT do well for a small seller?",
                  "<ul><li>Writes captions, replies to buyers, product descriptions and ideas.</li>"
@@ -1685,14 +1688,14 @@ def _aeo_compare_pages() -> dict[str, dict]:
                 ("Side by side",
                  '<div class="scroll"><table><thead><tr><th>Job</th><th>ChatGPT, Gemini or Claude</th>'
                  f"<th>{PRODUCT}</th></tr></thead><tbody>"
-                 "<tr><td>Find regulars who stopped buying</td><td>If you upload the file and ask</td>"
-                 "<td>Shows them in the daily list, from your orders</td></tr>"
+                 "<tr><td>Find buyers who stopped ordering</td><td>If you upload the file and ask</td>"
+                 "<td>Shows them when you open the app, from your orders</td></tr>"
                  "<tr><td>A message for each buyer</td><td>Writes it when asked</td>"
                  "<td>Prepares one per buyer. It opens in WhatsApp already typed, and you press send, "
                  "or it goes by email</td></tr>"
                  "<tr><td>Know who came back</td><td>Not tracked</td>"
-                 "<td>Once you mark a campaign as sent and add later orders, shows who came back and "
-                 "what they spent</td></tr>"
+                 "<td>Once you mark a campaign as sent and upload your updated orders file, counts who ordered "
+                 "again</td></tr>"
                  "<tr><td>Stock running low</td><td>If you ask</td>"
                  "<td>Warns from your stock and supplier delivery times, and drafts the purchase "
                  "order</td></tr>"
@@ -1724,7 +1727,7 @@ def _aeo_compare_pages() -> dict[str, dict]:
                  "week: who to bring back, what to reorder, what to post, and whether it worked."),
                 ("Can I use ChatGPT and One Tap Manager together?",
                  "Yes. Many sellers will keep ChatGPT for one-off writing and use One Tap Manager as "
-                 "the place that tells them what to do each day."),
+                 "the place that shows them what to do today."),
             ],
         },
         "/compare/whatsapp-tools": {
@@ -1738,9 +1741,9 @@ def _aeo_compare_pages() -> dict[str, dict]:
             "answer": ("Interakt, Wati and AiSensy send WhatsApp messages in bulk through the "
                        "WhatsApp Business API, with chatbots and a shared inbox. They send what you "
                        "tell them to send. One Tap Manager works out who to message: it finds "
-                       "regulars who stopped buying from your own orders, writes a message for "
-                       "each, opens it in WhatsApp already typed for you to press send, and shows "
-                       "who came back. If you need bulk sending today, pick an API tool. If you need "
+                       "buyers who stopped ordering from your own orders, writes a message for "
+                       "each, opens it in WhatsApp already typed for you to press send, and counts "
+                       "who ordered again. If you need bulk sending today, pick an API tool. If you need "
                        "to know who to message and whether it worked, start with One Tap Manager, "
                        "or use both."),
             "sections": [
@@ -1771,13 +1774,13 @@ def _aeo_compare_pages() -> dict[str, dict]:
                  '<p class="meta">Prices are from each vendor\'s own pricing page in the month '
                  "shown. They change, so check the vendor before you decide.</p>"),
                 ("How is One Tap Manager different?",
-                 "<ul><li>It decides who is worth a message: regulars who used to buy and have gone "
+                 "<ul><li>It decides who is worth a message: buyers who used to order and have gone "
                  "quiet, from your own orders file or store page.</li>"
                  "<li>It writes a message for each buyer, about what they bought before.</li>"
                  "<li>Each message opens in your own WhatsApp already typed, so there is no API "
                  "account, template approval or per-message fee.</li>"
-                 "<li>Once you mark the campaign as sent and add later orders, it shows who came "
-                 "back and what they spent.</li>"
+                 "<li>Once you mark the campaign as sent and upload your updated orders file, it "
+                 "counts who ordered again.</li>"
                  "<li>The same app also warns about low stock, reads your reviews and plans next "
                  "week's posts.</li></ul>"),
                 ("Which should I pick?",
@@ -1853,9 +1856,9 @@ def _aeo_guide_pages() -> dict[str, dict]:
                  "which message worked.</p>"),
                 ("Doing this every week without the sheet work",
                  f"<p>{PRODUCT} does steps 2 to 4 from your orders file, or from orders on its own "
-                 "store page. Each day it shows the regulars who went quiet, prepares a message for "
-                 "each that opens in WhatsApp already typed, and later shows who came back. You "
-                 "still press send, and you need to add new orders each week if you sell outside "
+                 "store page. Open it and it shows the buyers who stopped ordering, types a message "
+                 "for each that opens in WhatsApp, and later counts who ordered again. You still "
+                 "press send, and you upload your updated orders file each week if you sell outside "
                  'its store page. See <a href="/for/instagram-sellers">how it works for Instagram '
                  "sellers</a>.</p>"),
             ],
@@ -1932,11 +1935,11 @@ def _aeo_guide_pages() -> dict[str, dict]:
             "seo_title": "What Software Does a Small Online Seller in India Need? (2026 Checklist)",
             "description": ("The few tools a one to three person online shop in India actually "
                             "needs: where to sell, payments, shipping, GST bills, WhatsApp, design, "
-                            "and one place to decide what to do each day."),
+                            "and one place that shows what to do today."),
             "answer": ("Most small Indian online sellers need a place to sell (Instagram, a store "
                        "builder or a marketplace), a payment option such as a gateway or cash on "
                        "delivery, a shipping service, GST billing, WhatsApp, and a way to decide "
-                       "what to do each day with the orders and reviews piling up. That last job "
+                       "what to do today with the orders and reviews piling up. That last job "
                        "is where One Tap Manager fits. Start with the free options and pay only "
                        "when a tool saves you real time every week."),
             "sections": [
@@ -1955,8 +1958,8 @@ def _aeo_guide_pages() -> dict[str, dict]:
                  "or AiSensy to send in bulk</td></tr>"
                  "<tr><td>Photos and design</td><td>Canva, Photoroom</td></tr>"
                  "<tr><td>Planning posts</td><td>Meta Business Suite, which is free</td></tr>"
-                 f"<tr><td>Deciding what to do each day</td><td>{PRODUCT}: reads your orders and "
-                 "reviews and prepares the three moves worth making</td></tr>"
+                 f"<tr><td>Deciding what to do today</td><td>{PRODUCT}: reads your orders and "
+                 "reviews and shows the moves worth making today</td></tr>"
                  "</tbody></table></div>"
                  '<p class="meta">These are common choices, not paid placements. Check each one\'s '
                  "own page for its current price.</p>"),
@@ -1966,9 +1969,10 @@ def _aeo_guide_pages() -> dict[str, dict]:
                  "shipping and confirmation tools come first. If you have buyers but few come back, "
                  "the tool that tells you who to bring back comes first.</p>"),
                 ("Where does One Tap Manager fit?",
-                 f"<p>It is the shop's headquarters: one place that reads your orders and reviews "
-                 "from any channel and, each day, shows the regulars who went quiet, stock running "
-                 "low and next week's posts, with each fix prepared for you to approve. It also "
+                 f"<p>It is the shop's headquarters: five managers in one app for buyers, stock, "
+                 "reviews, posts and suppliers. Upload your orders file and reviews, and open it to "
+                 "see the moves worth making today: buyers who stopped ordering, stock about to run "
+                 "out and next week's posts, each drafted for you to approve. It also "
                  "includes a store page with cart, cash on delivery and Razorpay. It is not "
                  "accounting software and does not ship parcels, so keep your billing app and "
                  "shipping service. "
@@ -1988,8 +1992,9 @@ def _aeo_guide_pages() -> dict[str, dict]:
                  "cheaper store builder or a free store page. Shopify suits sellers who want a "
                  "full store with many apps."),
                 ("Which app tells me what to do with my sales data?",
-                 f"{PRODUCT} reads your orders and reviews and, each day, prepares the three moves "
-                 "worth making: buyers to bring back, stock to reorder and posts to plan."),
+                 f"{PRODUCT} works from your orders file and reviews. Open it and it shows the "
+                 "moves worth making today: buyers to bring back, stock to reorder and posts to "
+                 "plan."),
             ],
         },
     }
@@ -2363,12 +2368,17 @@ def llms_txt(base: str) -> str:
         f"> {ONE_LINE}", "",
         f"- Tagline: {HEADLINE}",
         f"- How it works: {SUBLINE}",
-        "- Made for: online sellers with one to three people who keep an orders file or sheet "
-        "(their own website, a small Shopify store, Instagram sellers with an order sheet, or the "
-        "One Tap Manager store page). Not for Shopify brands with a team.",
+        f"- {SECOND_LINE}",
+        "- Made for: sellers with one to three people who keep their orders in one file or sheet "
+        "with buyer phone numbers (their own website or store builder, a small Shopify store, "
+        "Instagram sellers who keep an order sheet, or the One Tap Manager store page). Not yet "
+        "for: orders kept only in DMs, Shopify brands with a team, Amazon-only sellers.",
+        "- What you need: an orders file or sheet with each buyer's name, phone number, order "
+        "date, amount and what they bought. Stock warnings need stock counts kept up to date; "
+        "post plans need your products added.",
         "- Honest limits: WhatsApp messages open already typed and the seller presses send (no "
         "bulk sending yet); orders come from an uploaded file unless the seller uses the store "
-        "page; no customer results published yet.",
+        "page, and a new upload replaces the earlier one; no customer results published yet.",
         f"- Website: {base}/",
         f"- Price: {p['trial_days']} days of Pro free, no card. Then Pro at "
         f"{_price('pro', 'USD')} ({_price('pro', 'INR')} in India) a month, or Pro Max, which adds "
