@@ -7452,6 +7452,11 @@ def geo_about(request: Request):
     return _geo_page("/about", request)
 
 
+@app.get("/press", response_class=Response)
+def geo_press(request: Request):
+    return _geo_page("/press", request)
+
+
 @app.get("/for/{slug}", response_class=Response)
 def geo_for(slug: str, request: Request):
     return _geo_page(f"/for/{slug}", request)

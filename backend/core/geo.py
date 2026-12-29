@@ -404,7 +404,81 @@ KINDS = {
 
 def _core_pages() -> dict[str, dict]:
     p = _plans()
+    press_short = (f"{PRODUCT} is a shop headquarters app for small online sellers: it shows the "
+                   "moves worth making today, worked out from the shop's own orders.")
+    press_long = (ONE_LINE + " " + SUBLINE + " You approve every message before it goes. "
+                  + _price_line())
     return {
+        "/press": {
+            "kind": "product",
+            "title": "One Tap Manager press kit",
+            "seo_title": "One Tap Manager press kit: description, facts, logo and contact",
+            "description": ("The exact description of One Tap Manager to use in articles, lists "
+                            "and directories, with key facts, prices, logo, images and contact."),
+            "answer": (f"Use this page to describe {PRODUCT} accurately. In one line: "
+                       + press_short + " Write the name as three words, One Tap Manager; the "
+                       "website is onetapmanager.com. Everything here may be copied as it stands."),
+            "sections": [
+                ("Description to copy",
+                 "<p><b>One line (about 25 words)</b></p>"
+                 f'<div class="tpl"><p>{esc(press_short)}</p></div>'
+                 "<p><b>Short (about 50 words)</b></p>"
+                 f'<div class="tpl"><p>{esc(ONE_LINE)}</p></div>'
+                 "<p><b>Long (about 100 words)</b></p>"
+                 f'<div class="tpl"><p>{esc(press_long)}</p></div>'),
+                ("Key facts", '<div class="scroll"><table><tbody>'
+                    f"<tr><th>Name</th><td>{PRODUCT}</td></tr>"
+                    "<tr><th>Website</th><td>onetapmanager.com</td></tr>"
+                    "<tr><th>Category</th><td>Shop management app for small online sellers</td></tr>"
+                    f"<tr><th>Tagline</th><td>{esc(HEADLINE)}</td></tr>"
+                    f"<tr><th>What it does</th><td>{esc(SECOND_LINE)}</td></tr>"
+                    "<tr><th>Made for</th><td>Online sellers with one to three people who keep "
+                    "their orders in one file or sheet with buyer phone numbers, in clothing, "
+                    "jewellery and fragrance</td></tr>"
+                    "<tr><th>Markets</th><td>India and the United States</td></tr>"
+                    f"<tr><th>Price</th><td>{pricing.TRIAL_DAYS}-day free trial with no card; Pro "
+                    f"{esc(_price('pro'))} a month; Pro Max {esc(_price('promax'))} a month; no "
+                    "fee on sales</td></tr>"
+                    "<tr><th>Languages</th><td>English, Hindi, Tamil and Kannada</td></tr>"
+                    "<tr><th>Who is behind it</th><td>The One Tap Manager team</td></tr>"
+                    "</tbody></table></div>"),
+                ("What it does", _module_list()),
+                ("What we do not claim",
+                 "<p>One Tap Manager is new. It has no published customer reviews, user counts "
+                 "or customer results yet, and the numbers in its examples are worked examples, "
+                 "not customer data. Please do not describe it as having any of these. WhatsApp "
+                 "messages are typed for the seller, who presses send from their own WhatsApp.</p>"),
+                ("Not to be confused with",
+                 "<p>One Tap Manager is not related to the apps called One Tap or OneTap for "
+                 "attendance, maintenance, clipboards or business cards, or to Google One Tap "
+                 "sign-in.</p>"),
+                ("Logo and images",
+                 '<ul><li><a href="/logo.png">Logo, PNG</a></li>'
+                 '<li><a href="/og-image.png">Share image, PNG</a></li>'
+                 '<li><a href="/sample-audit">Sample audit with demo data</a>, which shows the app '
+                 "screens</li></ul>"),
+                ("Useful links",
+                 '<ul><li><a href="/about">What is One Tap Manager?</a></li>'
+                 '<li><a href="/pricing">Prices and plans</a></li>'
+                 '<li><a href="/features">Every feature</a></li>'
+                 '<li><a href="/compare/chatgpt">How it compares with ChatGPT</a></li>'
+                 '<li><a href="/guides">Free guides for small sellers</a></li></ul>'),
+                ("Press contact",
+                 f'<p>Email <a href="{esc(site.mailto())}">{esc(site.contact_email())}</a>. A test '
+                 "account with sample data is available for writers who want to try it before "
+                 f'writing. Instagram: <a href="{site.INSTAGRAM_URL}" rel="me noopener" '
+                 f'target="_blank">{site.INSTAGRAM_HANDLE}</a>.</p>'),
+            ],
+            "faqs": [
+                ("How should One Tap Manager be described in a list of tools?",
+                 press_short),
+                ("Is One Tap Manager free?",
+                 f"There is a {pricing.TRIAL_DAYS}-day free trial with no card. After that, Pro "
+                 f"costs {_price('pro')} a month and Pro Max {_price('promax')} a month."),
+                ("Can I get a test account to review it?",
+                 f"Yes. Email {site.contact_email()} and the team will set one up with sample data."),
+            ],
+        },
         "/about": {
             "kind": "product",
             "title": "What is One Tap Manager?",
