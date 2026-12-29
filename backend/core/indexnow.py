@@ -110,7 +110,7 @@ def ensure_ping(base: str, paths_fn, delay: float = 45.0) -> bool:
             last_result = send(body) if body else "nothing to send"
         except Exception as e:  # noqa: BLE001
             last_result = f"failed: {type(e).__name__}"
-        log.info("IndexNow ping %s", last_result)
+        print(f"IndexNow ping {last_result}", flush=True)   # Render shows stdout
 
     threading.Thread(target=run, daemon=True, name="indexnow-ping").start()
     return True
