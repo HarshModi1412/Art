@@ -984,6 +984,13 @@ def _for_pages() -> dict[str, dict]:
                 ("How much does it cost?", _plan_table()),
             ],
             "faqs": [
+                ("Is there an app that shows which sizes get 'runs small' or 'size too big' "
+                 "complaints in my clothing reviews?",
+                 f"Yes. {PRODUCT} reads the reviews you upload from Amazon, Flipkart, Google or "
+                 "your own website and groups the complaints into themes such as sizing, fabric, "
+                 "colour or delivery, ranked by how often they come up, with the customers' own "
+                 "words. Put that next to your size-wise sales to see which size chart "
+                 "to fix first. It is on Pro, and in the free trial."),
                 ("Is One Tap Manager boutique management software?",
                  "Yes. It is built for small clothing shops and boutiques run by one owner: "
                  "stock by size and colour, customers, messages to past buyers, GST invoices and Instagram, in "
@@ -1087,6 +1094,13 @@ def _for_pages() -> dict[str, dict]:
                 ("How much does it cost?", _plan_table()),
             ],
             "faqs": [
+                ("Is there an app that spots 'fragrance does not last' complaints in my reviews "
+                 "early and warns me before a best seller runs out?",
+                 f"Yes. {PRODUCT} reads the reviews you upload from Amazon, Flipkart, Google or "
+                 "your own website, groups the complaints into themes such as how long a scent "
+                 "lasts or packaging, and ranks them by how often they come up. From your "
+                 "sales it works out how fast each scent and bottle size sells and warns you "
+                 "before it runs out. Both are on Pro, and in the free trial."),
                 ("Does it work for attar and small-batch fragrance brands?",
                  "Yes. It is built for small sellers, including attar, body mist and "
                  "small-batch perfume brands."),
@@ -1135,6 +1149,24 @@ def _for_pages() -> dict[str, dict]:
                 ("Does it read my Instagram DMs?",
                  "No. It schedules and publishes posts and reports how they did. Orders come from "
                  "your website or a file you upload."),
+                ("Is there an app that finds which buyers stopped ordering from my Instagram "
+                 "shop's order sheet and types a WhatsApp message for each?",
+                 f"Yes. {PRODUCT} reads your orders file (Excel, CSV or a Google Sheet you "
+                 "download), lists the buyers who used to order and have gone quiet, and writes a "
+                 "message for each. Without the WhatsApp Business API, it gives you one link per "
+                 "buyer that opens WhatsApp with the message already typed, and you press send "
+                 "from your own WhatsApp. Upload the updated orders file later and it counts who "
+                 "ordered again."),
+                ("My orders come in Instagram DMs. Can I still use it?",
+                 "Yes, if you note each order in a sheet with the buyer's name, phone, product, "
+                 "date and amount. The guide to making a customer list from Instagram orders at "
+                 "onetapmanager.com/guides/customer-list-instagram-orders shows the columns."),
+                ("How is it different from AiSensy, Interakt or Wati?",
+                 "Those send WhatsApp messages through the WhatsApp Business API, with a monthly "
+                 f"plan and a charge per marketing message. {PRODUCT} works out who to message "
+                 "and what to say from your own orders, and you send from your own WhatsApp, so "
+                 "there is no per-message charge. The comparison is at "
+                 "onetapmanager.com/compare/whatsapp-tools."),
                 ("Does it take a cut of my sales?",
                  "No. There is no per-order or percentage fee on any plan."),
             ],
