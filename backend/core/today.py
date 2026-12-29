@@ -111,12 +111,18 @@ def _complaint_items(email: str) -> list[dict]:
         return []
     from backend.core import complaints
     res = _safe(complaints.analyze_complaints, reviews) or {}
-    # `deep` is the per-theme table; `actions` is the fix-first plan. Either
-    # can name the theme, so prefer whichever the run produced.
-    themes = (res.get("deep") or res.get("actions") or [])[:1]
-    if not themes:
-        return []
-    t = themes[0] if isinstance(themes[0], dict) else {}
+    # "Loudest" means the most mentioned. `deep` is sorted by how serious a
+    # theme is first, so its first row can be a smaller theme than the one
+    # buyers complain about most; pick by count, as the Complaints screen and
+    # the home page do.
+    deep = [d for d in (res.get("deep") or []) if isinstance(d, dict)]
+    if deep:
+        t = max(deep, key=lambda d: (int(d.get("count") or 0), int(d.get("severity_num") or 0)))
+    else:
+        themes = (res.get("actions") or [])[:1]
+        if not themes:
+            return []
+        t = themes[0] if isinstance(themes[0], dict) else {}
     name = t.get("theme") or t.get("title") or t.get("name") or "a complaint theme"
     n = t.get("count") or t.get("mentions")
     return [_item(

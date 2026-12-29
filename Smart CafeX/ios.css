@@ -142,16 +142,17 @@ h1, h2, h3, h4 { letter-spacing: -0.02em; }
 .logo-chip {
   width: 36px; height: 36px; border-radius: 10px; font-size: .8125rem; font-weight: 700;
   letter-spacing: -.02em;
-  background: linear-gradient(160deg, #4aa3ff 0%, #0a63d8 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 3px rgba(0,60,160,.35);
+  /* The site's own mark: flat ink indigo, the same as the public pages. */
+  background: #1E3A8A;
+  box-shadow: 0 1px 2px rgba(16,24,40,.25);
 }
 .logo-chip.sm { width: 28px; height: 28px; border-radius: 8px; font-size: .6875rem; }
 .logo-chip.lg { width: 72px; height: 72px; border-radius: 17px; font-size: 1.5rem;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 10px rgba(0,60,160,.3), 0 14px 32px rgba(0,80,200,.28); }
 
-/* ---------- buttons: capsules, tinted secondaries ---------- */
+/* ---------- buttons: square-cornered, tinted secondaries ---------- */
 .btn {
-  border-radius: 999px; padding: 9px 18px; font-weight: 600; letter-spacing: -0.01em;
+  border-radius: 10px; padding: 9px 18px; font-weight: 600; letter-spacing: -0.01em;
   transition: background .18s var(--ease), color .18s var(--ease), transform .3s var(--spring), filter .15s;
 }
 .btn:active { transform: scale(.96); filter: none; transition-duration: .08s; }
@@ -329,7 +330,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary-fill);
 .app-ico {
   position: relative; overflow: hidden;
   width: 48px; height: 48px; border-radius: 13px; margin-bottom: 4px; border: 0;
-  background: linear-gradient(160deg, var(--ico-a), var(--ico-b)); color: #fff;
+  background: var(--ico-b); color: #fff;   /* flat, no gradient */
   box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 2px 6px color-mix(in srgb, var(--ico-b) 40%, transparent);
   transition: transform .4s var(--spring), box-shadow .3s var(--ease);
 }
@@ -346,15 +347,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary-fill);
 .app-tile:hover .app-ico svg { transform: scale(1.08) rotate(4deg); }
 .app-tile:active .app-ico { transform: scale(.94); transition-duration: .1s; }
 .app-tile.tile-sales     { --ico-a: #4aa3ff; --ico-b: #0a63d8; }
-.app-tile.tile-sub       { --ico-a: #7d7aff; --ico-b: #4b47d6; }
+.app-tile.tile-sub       { --ico-a: #6f8fbf; --ico-b: #3f5f8f; }
 .app-tile.tile-orders    { --ico-a: #ffb340; --ico-b: #e07b00; }
 .app-tile.tile-supply    { --ico-a: #5ad39a; --ico-b: #1f9a5f; }
 .app-tile.tile-content   { --ico-a: #ff7ab0; --ico-b: #d62e78; }
 .app-tile.tile-site      { --ico-a: #5cd0f0; --ico-b: #1a90c2; }
 .app-tile.tile-review    { --ico-a: #ffd050; --ico-b: #d69a00; }
 .app-tile.tile-complaint { --ico-a: #ff8a7a; --ico-b: #d9382a; }
-.app-tile.tile-strategy  { --ico-a: #b98cff; --ico-b: #7a3fd6; }
-.app-tile.tile-marketing { --ico-a: #ff8ad0; --ico-b: #c73aa0; }
+.app-tile.tile-strategy  { --ico-a: #4fb0a8; --ico-b: #2a7a73; }
+.app-tile.tile-marketing { --ico-a: #e0708f; --ico-b: #b0405f; }
 .app-tile .name { font-size: 1.0625rem; font-weight: 650; letter-spacing: -.025em; line-height: 1.25; }
 .app-tile .sub { font-size: .84375rem; line-height: 1.42; }
 .app-tile .meta { border-top: 0; padding-top: 6px; }
@@ -589,6 +590,8 @@ table.tbl thead th, th { letter-spacing: .03em; }
   transform: skewX(-18deg); animation: chip-shine 6s ease-in-out 1.2s infinite;
 }
 .login-brand:hover .logo-chip::after { animation-duration: 1.1s; }
+/* The mark stays still: no shine sweeping across it. */
+.logo-chip::after { display: none; }
 @keyframes chip-shine { 0% { left: -120%; } 16%, 100% { left: 160%; } }
 
 /* ---- tab bar (phone): active pill, icon bounce, badge pop ---- */

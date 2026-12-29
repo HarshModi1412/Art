@@ -2075,7 +2075,7 @@ async function renderToday() {
       </button>`).join("");
     document.querySelectorAll("[data-today]").forEach((b) => b.onclick = () => {
       const r = b.dataset.today;
-      if (r === "rfm") { openModule("sales"); setTimeout(() => toast("Your at-risk customers are in the RFM section."), 400); }
+      if (r === "rfm") { openModule("sales"); setTimeout(() => toast("Your quiet customers are listed in Sales Analytics."), 400); }
       else openModule(r);
     });
   }
@@ -2858,7 +2858,7 @@ function syncBulkBar() {
   const left = (((state.lastState || {}).insights) || []).filter(isDecision).length;
   if (left < 2) { bar.remove(); return; }
   const all = $("apAll");
-  if (all && !all.disabled) all.textContent = `✓ Approve all ${left}`;
+  if (all && !all.disabled) all.textContent = `Approve all ${left}`;
 }
 
 function pumpQueue() {
@@ -3070,7 +3070,7 @@ function renderApprovals(insights) {
   const actionable = insights.filter(isDecision);
   const bulk = actionable.length > 1 ? `
     <div class="ap-bulk">
-      <button class="btn approve sm" id="apAll">✓ Approve all ${actionable.length}</button>
+      <button class="btn approve sm" id="apAll">Approve all ${actionable.length}</button>
       <button class="btn ghost sm" id="apNone">Dismiss all</button>
     </div>` : "";
 
@@ -8647,9 +8647,9 @@ function mcComposeHtml(d) {
         ? `<p class="muted tiny" style="margin:10px 0 0;">${sic("check")} ${fmt(cov.phone || 0)} of your
             ${fmt(cov.customers)} customers have a phone number, ${fmt(cov.email || 0)} an email.</p>`
         : `<div class="mc-warn">${sic("bell")}<span><b>None of your customers have a phone number or email
-            yet,</b> so a campaign would have nobody to reach. When you upload sales, map the
-            <b>Customer phone</b> and <b>Customer email</b> columns (re-upload the same file and map
-            them now). Orders on your website collect them automatically.</span></div>`)
+            yet.</b> You can build the campaign and read every message now. To send it, map the
+            <b>Customer phone</b> and <b>Customer email</b> columns when you upload sales (re-upload the
+            same file and map them). Orders on your website collect them automatically.</span></div>`)
     : `<div class="mc-warn">${sic("bell")}<span>Upload your sales first. A campaign is built from who
         bought what.</span></div>`;
   return `
@@ -12075,7 +12075,7 @@ async function loadCustomers() {
           <td class="muted tiny">${esc(String(c.last || "").replace("T", " ").slice(0, 16) || "–")}</td>
         </tr>`).join("")}</tbody>
       </table></div>
-      <p class="muted tiny" style="margin-top:10px;">These shoppers are yours alone, they also appear in RFM and Win-Back once their orders are counted in your sales.</p>`
+      <p class="muted tiny" style="margin-top:10px;">These shoppers are yours alone, they also appear in your customer lists and win-back once their orders are counted in your sales.</p>`
       : `<div class="ap-empty">No one has signed up on your site yet.</div>`;
   } catch (e) { box.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
 }
