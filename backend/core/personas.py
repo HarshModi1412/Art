@@ -49,6 +49,8 @@ someone has room to read it.
 """
 from __future__ import annotations
 
+import re
+
 MANAGERS = {
     "social": {
         "id": "social", "name": "Social Media Manager", "short": "Social",
@@ -258,7 +260,10 @@ def _complaints(card: dict) -> dict:
 
 
 def _social(card: dict) -> dict:
-    product = card.get("product_name") or card.get("title") or "a product"
+    # A suggestion card's title reads "Suggested post: <idea>"; the label is
+    # the card's kind, not part of what the post is about.
+    product = (card.get("product_name") or re.sub(r"^\s*Suggested post:\s*", "",
+               str(card.get("title") or "")) or "a product")
     occ = card.get("occasion")
     return {
         "headline": (f"{occ} post ready to check" if occ else "A post is ready to check"),
