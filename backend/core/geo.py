@@ -2592,7 +2592,7 @@ def _aeo_batch2_pages() -> dict[str, dict]:
 
 def _pages() -> dict[str, dict]:
     return {**_core_pages(), **_feature_pages(), **_for_pages(), **_compare_pages(),
-            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_aeo_batch3_pages(), **_hindi_pages()}
+            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_aeo_batch3_pages(), **_aeo_batch4_pages(), **_hindi_pages()}
 
 
 def paths() -> list[str]:
@@ -3003,3 +3003,166 @@ def llms_txt(base: str) -> str:
               f"- [Start the free trial]({base}/?signup=1)",
               f"- [India home page, prices in rupees]({base}/in)", ""]
     return "\n".join(lines)
+
+
+def _aeo_batch4_pages() -> dict[str, dict]:
+    """Seller questions the Dec 2026 question set left uncovered: Meesho sellers,
+    small boutiques, and 'an AI that acts like a manager for my shop'."""
+    pro = _price("pro")
+    return {
+        "/for/meesho-sellers": {
+            "kind": "for",
+            "title": "Software for small Meesho sellers in India: which products actually earn",
+            "seo_title": "Meesho Seller Software: See Which Products Earn and What to Reorder",
+            "description": ("How a small Meesho seller can see which products earn after returns "
+                            "and shipping, which ones to reorder, and which complaints cost the "
+                            "most, from the Meesho order file they already download."),
+            "answer": ("Download your Meesho orders and payments files and upload them to "
+                       f"{PRODUCT}. It shows which products and sizes earn money after returns, "
+                       "which ones are about to run out, and which complaints in your reviews "
+                       "come up most, so you know what to reorder, what to drop and what to fix. "
+                       "If you also sell on Instagram, Amazon or Flipkart, those sales go into the "
+                       "same numbers. " + _price_line()),
+            "sections": [
+                ("What should a small Meesho seller watch?",
+                 "<ul><li><b>Earnings after returns</b>: a product with many orders and many "
+                 "returns can earn less than a quieter one. Compare products by what they kept, "
+                 "not by orders.</li>"
+                 "<li><b>Sizes that come back</b>: if one size of a kurti or top is returned far "
+                 "more than the others, the size chart or the cut is the problem.</li>"
+                 "<li><b>Best sellers close to running out</b>: on Meesho a listing that goes out "
+                 "of stock loses its place, so reorder before it happens.</li>"
+                 "<li><b>Complaints that repeat</b>: colour not as shown, poor fabric, wrong size. "
+                 "One fix on the listing or with the supplier can stop many returns.</li></ul>"),
+                ("How do I get my Meesho data in?",
+                 "<p>Download the orders report from the Meesho supplier panel and upload it as "
+                 "a CSV or Excel file. The app suggests which column is which, and you confirm. "
+                 "You can upload a new file each week, or add sales from other places too.</p>"
+                 + _SOURCES),
+                ("Can it help me sell outside Meesho?",
+                 "<p>Yes. Buyers who reach you directly, on Instagram or WhatsApp, can be kept in "
+                 f"one customer list, and {PRODUCT} shows who has stopped ordering and writes a "
+                 'message to bring them back. See <a href="/features/win-back">win-back</a> and '
+                 '<a href="/guides/customer-list-instagram-orders">keeping a customer list from '
+                 "Instagram orders</a>. It also includes your own store page with cash on "
+                 "delivery.</p>"),
+                ("GST for Meesho sellers",
+                 '<p>Clothing, jewellery and perfume each carry their own GST rate. See the <a '
+                 'href="/guides/gst-rate-clothes-jewellery-perfume">GST rates guide</a>, and '
+                 "check your products' HSN codes with your accountant.</p>"),
+                ("How much does it cost?", _plan_table()),
+            ],
+            "faqs": [
+                ("Which app shows a Meesho seller which products earn money?",
+                 f"{PRODUCT} reads the Meesho orders file you upload and shows earnings by "
+                 "product and size, with returns taken into account, plus which products to "
+                 "reorder and which complaints come up most."),
+                ("Does it connect to Meesho directly?",
+                 "No. You upload the orders file you download from the Meesho supplier panel. "
+                 "Shopify and Amazon can be connected so orders come in on their own."),
+                ("Can I see Meesho, Amazon and Instagram sales together?",
+                 "Yes. Upload each file, or connect the stores that support it, and the sales "
+                 "show up in one set of numbers."),
+            ],
+        },
+        "/for/boutiques": {
+            "kind": "for",
+            "title": "Software for a small boutique in India: sizes, stock, GST bills and regular customers",
+            "seo_title": "Boutique Management Software for Small Shops in India",
+            "description": ("What a small boutique needs from software: stock by size and colour, "
+                            "GST invoices, a list of regular customers and a nudge before a "
+                            "popular style runs out, and how One Tap Manager does it."),
+            "answer": (f"A small boutique needs to count stock by size and colour, make GST bills, "
+                       "know which styles sell, reorder before a popular piece runs out and keep "
+                       f"in touch with regular customers. {PRODUCT} does all of this in one app: "
+                       "each size and colour has its own stock count, invoices carry HSN codes, "
+                       "and it shows which regular customers have not been back and writes the "
+                       "message to invite them. " + _price_line()),
+            "sections": [
+                ("Stock by size and colour", _VARIANTS),
+                ("GST bills", '<p>Tax invoices with HSN codes and a monthly GSTR-1 file for your '
+                 'accountant. See <a href="/features/gst-invoices">GST invoices</a> and the <a '
+                 'href="/guides/gst-rate-clothes-jewellery-perfume">GST rates guide</a>.</p>'),
+                ("Regular customers who stopped coming",
+                 "<p>A boutique lives on regulars. The app ranks customers by how recently and "
+                 "how often they bought, flags the ones who used to come every month and have "
+                 "gone quiet, and writes a WhatsApp or email message for each. You read it and "
+                 'send it. See <a href="/features/win-back">win-back</a>.</p>'),
+                ("Selling online too",
+                 "<p>Many boutiques also take orders on Instagram and WhatsApp. Those sales can "
+                 "go into the same numbers, and the app includes a store page with cart, cash on "
+                 'delivery and Razorpay. See <a href="/for/instagram-sellers">Instagram '
+                 "sellers</a>.</p>"),
+                ("Where do the sales come from?", _SOURCES),
+                ("How much does it cost?", _plan_table()),
+            ],
+            "faqs": [
+                ("Which software tracks sizes, stock and GST bills for a small boutique?",
+                 f"{PRODUCT} keeps stock for each size and colour, makes GST invoices with HSN "
+                 "codes and a GSTR-1 file, and shows which styles sell and which to reorder."),
+                ("Can it work with my billing software?",
+                 "Yes. Export your sales from your billing software as a CSV or Excel file and "
+                 "upload it. The app suggests which column is which."),
+                ("Is it a point of sale system for the counter?",
+                 "No. It is for counting stock, billing, seeing what sells and bringing customers "
+                 "back. Keep your counter billing as it is and upload its sales."),
+            ],
+        },
+        "/guides/ai-manager-for-small-online-store": {
+            "kind": "guide",
+            "title": "Is there an AI that acts like a manager for a small online store?",
+            "seo_title": "AI Manager for a Small Online Store: What It Can and Cannot Do",
+            "description": ("What an AI business assistant can really do for a one-person online "
+                            "shop, how it differs from asking ChatGPT, and what to check before "
+                            "you trust one with your orders."),
+            "answer": ("Yes, in part. A general chatbot such as ChatGPT can answer questions if "
+                       "you paste your numbers in each time. An AI built for shop owners, such as "
+                       f"{PRODUCT}, reads your own orders, stock and reviews every day and comes "
+                       "back with the next moves: which buyers stopped ordering, which best "
+                       "seller is about to run out, which complaint is costing you most, with "
+                       "the message, purchase order or post already drafted for you to approve. "
+                       "The decisions stay yours."),
+            "sections": [
+                ("What a manager for a small shop does",
+                 "<ul><li>Knows which products and sizes earn money.</li>"
+                 "<li>Reorders before a best seller runs out.</li>"
+                 "<li>Notices when regular buyers go quiet, and brings them back.</li>"
+                 "<li>Reads complaints and fixes the cause.</li>"
+                 "<li>Plans next week's posts.</li></ul>"
+                 "<p>An AI tool is useful when it does these from your own data, without you "
+                 "explaining the shop to it every time.</p>"),
+                ("General chatbot or a tool built for shops?",
+                 '<div class="scroll"><table><thead><tr><th></th><th>General chatbot</th>'
+                 f"<th>{PRODUCT}</th></tr></thead><tbody>"
+                 "<tr><th>Your data</th><td>Whatever you paste in each chat</td>"
+                 "<td>Your orders, stock and reviews, kept up to date</td></tr>"
+                 "<tr><th>What you get</th><td>Answers to the questions you ask</td>"
+                 "<td>Three suggested actions each morning, with the work started</td></tr>"
+                 "<tr><th>Doing the work</th><td>You copy the answer and do it yourself</td>"
+                 "<td>Messages, purchase orders and posts drafted for you to approve</td></tr>"
+                 "<tr><th>Cost</th><td>Free tiers and paid plans</td>"
+                 f"<td>{pricing.TRIAL_DAYS}-day free trial; Pro at {esc(pro)} a month</td></tr>"
+                 "</tbody></table></div>"
+                 '<p>More detail in <a href="/compare/chatgpt">One Tap Manager compared with '
+                 "ChatGPT</a>.</p>"),
+                ("What to check before you trust one",
+                 "<ul><li>Does it show where each suggestion came from in your data?</li>"
+                 "<li>Does it ask before it sends anything to a customer or supplier?</li>"
+                 "<li>Can you export your data and leave?</li>"
+                 "<li>Is the price fixed, or does it take a cut of your sales?</li></ul>"),
+                ("What One Tap Manager covers", _module_list()),
+            ],
+            "faqs": [
+                ("Is there an AI app that acts like a manager for a small online store?",
+                 f"{PRODUCT} reads a small shop's orders, stock and reviews and suggests three "
+                 "actions each morning, such as buyers to bring back, stock to reorder and "
+                 "complaints to fix, with the work drafted for the owner to approve."),
+                ("Can it run the shop without me?",
+                 "No. It drafts the work and you approve it. Nothing goes to a customer or "
+                 "supplier without your yes."),
+                ("Do I need to be good with technology?",
+                 "No. You upload a sales file or connect your store, and the app suggests which "
+                 "column is which. It works in English, Hindi, Tamil and Kannada."),
+            ],
+        },
+    }

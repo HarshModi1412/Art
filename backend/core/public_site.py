@@ -377,7 +377,8 @@ def footer(region: str = "us", here: str = "", lang: str = "en") -> str:
         return f"<div><h2>{esc(title)}</h2><ul>{lis}</ul></div>"
     j = "Jewellery" if region == "in" else "Jewelry"
     who = [("/for/clothing-sellers", "Clothing"), ("/for/jewellery-sellers", j),
-           ("/for/perfume-sellers", "Perfume"), ("/for/instagram-sellers", "Instagram sellers")]
+           ("/for/perfume-sellers", "Perfume"), ("/for/instagram-sellers", "Instagram sellers"),
+           ("/for/meesho-sellers", "Meesho sellers"), ("/for/boutiques", "Boutiques")]
     company = [("/about", f"About {PRODUCT}"), ("/press", "Press kit"), ("/pricing", "Pricing"), ("/sample-audit", "Sample audit"),
                ("/practice-shop", "Practice shop"), ("/hi", "हिंदी"), ("/smart", "Open the app")]
     leg = [("/legal/privacy", "Privacy"), ("/legal/terms", "Terms"), ("/legal/refunds", "Refunds"),
