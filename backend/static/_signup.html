@@ -125,7 +125,7 @@ function closeSignup() {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSignup(); });
 document.getElementById("signupModal").addEventListener("click", (e) => { if (e.target.id === "signupModal") closeSignup(); });
 // On a phone, the keyboard covers whichever field is focused unless we pull
-// it into view ourselves — scrollIntoView after a short delay so it runs
+// it into view ourselves, with scrollIntoView after a short delay so it runs
 // once the keyboard has finished animating in, not before.
 document.querySelectorAll("#suForm input").forEach((inp) => {
   inp.addEventListener("focus", () => {

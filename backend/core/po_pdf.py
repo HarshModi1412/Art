@@ -322,11 +322,9 @@ def build_po_pdf(po: dict, buyer_email: str = "", brand: str = "Content Seller",
                  f"the PO number {po.get('po_number', '')} on your invoice and delivery challan."
                  + (f"<br/>{po.get('note')}" if po.get("note") and po.get("source") != "auto" else ""))
     else:
-        terms = ("<b>Terms &amp; notes.</b> Quantities are the default order quantity (DOQ): "
-                 "the supplier's minimum order, or the Economic Order Quantity once ordering "
-                 "and holding costs and a month of sales are on file. An order is raised when "
-                 "days of supply fall below 1.2 &times; the supplier's lead time. Please confirm "
-                 "price and availability with the vendor before dispatch.")
+        terms = ("<b>Terms &amp; notes.</b> Please confirm price, availability and the "
+                 "dispatch date before you send the goods, and quote this PO number on your "
+                 "invoice and delivery challan.")
     el.append(Paragraph(terms, mut))
 
     # ---- signature -------------------------------------------------------

@@ -81,7 +81,7 @@ def _supply_items(email: str) -> list[dict]:
                 f"{int(float(days))} day{'s' if int(float(days)) != 1 else ''}."
                 if days not in (None, "") else f" {w.get('name','One item')} is the tightest.")
     return [_item(
-        "supply_low", f"{len(low)} item{'s' if len(low) != 1 else ''} below reorder point",
+        "supply_low", f"{len(low)} item{'s' if len(low) != 1 else ''} running low",
         f"Raise a purchase order before you are selling from an empty shelf.{tail}",
         "supply", "urgent")]
 
@@ -205,7 +205,7 @@ def empty_state(email: str) -> dict:
                 "detail": "Upload a sales file, or load the sample data, and this fills up.",
                 "module": "sales", "cta": "Load sample data"}
     return {"title": "Nothing needs you this morning",
-            "detail": "No new orders, nothing below its reorder point, no theme worth chasing.",
+            "detail": "No new orders, nothing running low, no complaint worth chasing.",
             "module": "", "cta": ""}
 
 

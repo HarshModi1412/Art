@@ -180,14 +180,15 @@ def _reorder(card: dict) -> dict:
     cover = card.get("min_cover")
     return {
         "headline": f"Order {n} item{'s' if n != 1 else ''} before we run out",
-        "body": (f"{_n(cover)} days of cover left on the tightest. Quantities worked out."
-                 if cover else f"{names[:60]} at or below reorder point."),
-        "why": (f"{names} {'are' if n != 1 else 'is'} down to fewer days of supply "
-                f"than 1.2 × the supplier's lead time, and no order is on its way."
-                + (f" The tightest is down to {_n(cover)} days of cover." if cover else "")
-                + f" Each quantity is the default order quantity, the supplier's "
-                  f"minimum, or the economic order quantity once your ordering and "
-                  f"holding costs are in. Approve and I will draft one purchase "
+        "body": (f"{_n(cover)} days of stock left on the tightest. Amounts worked out."
+                 if cover else f"{names[:60]} are at the point where you should buy more."),
+        "why": (f"{names} {'have' if n != 1 else 'has'} fewer days of stock left "
+                f"than the supplier takes to deliver, plus a little extra for safety, "
+                f"and no order is on its way."
+                + (f" The tightest has {_n(cover)} days of stock left." if cover else "")
+                + f" Each amount is the usual order for that item: the supplier's "
+                  f"smallest order, or the best-value amount once your ordering and "
+                  f"storage costs are in. Approve and I will draft one purchase "
                   f"order per supplier for you to check and send."),
         "cta": "Draft the purchase orders",
     }
@@ -200,11 +201,11 @@ def _overstock(card: dict) -> dict:
     return {
         "headline": f"Too much stock on {n} item{'s' if n != 1 else ''}",
         "body": (f"About {_rupees(cash)} sitting still. Stop reordering, or push them."
-                 if cash else f"{names[:60]}, far more cover than sales justify."),
-        "why": (f"{names} {'have' if n != 1 else 'has'} far more cover than the "
-                f"sales rate justifies."
+                 if cash else f"{names[:60]}, far more stock than your sales need."),
+        "why": (f"{names} {'have' if n != 1 else 'has'} far more stock than "
+                f"your sales need."
                 + (f" That is roughly {_rupees(cash)} sitting still." if cash else "")
-                + " Nothing is going wrong, but that is working capital doing "
+                + " Nothing is going wrong, but that is money doing "
                   "nothing and stock that ages. Either stop reordering these for "
                   "now, or push them, a bundle or a feature slot moves them "
                   "faster than a discount does."),
@@ -343,8 +344,8 @@ def _purchase_order(card: dict) -> dict:
     body = (f"{card.get('detail') or ''}"[:120]
             + (f" · {amt}" if amt else ""))
     why = (f"{card.get('reason') or ''} "
-           f"Days of supply fell below 1.2 × the lead time, so I drafted this order to {sup} "
-           f"at each item's default order quantity."
+           f"Stock fell below what lasts until the supplier delivers, plus a little extra, "
+           f"so I drafted this order to {sup} at each item's usual order amount."
            + (f" The tightest item has {dos:g} days left." if isinstance(dos, (int, float)) else "")
            + (" Approve and I will write the email, attach the PO as a PDF and send it to "
               f"{card.get('supplier_email')}." if card.get("has_email") else

@@ -724,7 +724,7 @@ def _reason_text(item, avg_daily, dos, dos_threshold, current, eoq_raw, dq,
     base = (f"You use about {round(avg_daily, 2)} {unit} a day, so the {int(current)} "
             f"you have lasts about {dos:g} day{'s' if dos != 1 else ''}. Your supplier takes "
             f"{days} day{'s' if days != 1 else ''}{' (assumed, add the real number)' if lead_is_auto else ''}, "
-            f"and we keep {dos_threshold:g} days in hand, the lead time plus 20%.")
+            f"and we keep {dos_threshold:g} days in hand, the delivery time plus 20%.")
     if not below:
         return base + " Plenty for now."
     b = dq["doq_basis"]
@@ -926,8 +926,8 @@ def build_reorder_insight(email: str) -> dict | None:
     return {
         "id": "reorder", "module": "supply", "page": "supply", "icon": "package",
         "title": f"{len(below)} item{plural} running low, order more",
-        "detail": (f"{names} {'are' if len(below) != 1 else 'is'} down to fewer days of supply "
-                   "than 1.2 × the supplier's lead time. Approve and we will draft one purchase "
+        "detail": (f"{names} {'are' if len(below) != 1 else 'is'} down to fewer days of stock "
+                   "than the supplier takes to deliver, plus a little extra. Approve and we will draft one purchase "
                    "order per supplier at each item's default order quantity, for you to check "
                    "and send."),
         "action_label": "Approve → draft purchase orders",
@@ -974,9 +974,9 @@ def build_overstock_insight(email: str) -> dict | None:
             tied += _num(r.get("current_stock")) * float(uc)
     return {
         "id": "overstock", "module": "supply", "page": "inventory", "icon": "layers",
-        "title": f"{len(rows)} item{'s' if len(rows) != 1 else ''} overstocked",
-        "detail": (f"{names} hold more than {OVERSTOCK_DAYS} days of cover at the "
-                   f"current sales rate."),
+        "title": f"Too much stock on {len(rows)} item{'s' if len(rows) != 1 else ''}",
+        "detail": (f"{names} {'have' if len(rows) != 1 else 'has'} more than {OVERSTOCK_DAYS} days of stock at the "
+                   f"speed it is selling now."),
         "action_label": "Review holdings",
         "count": len(rows), "names": names,
         "tied_up": round(tied, 2) if tied else None,
