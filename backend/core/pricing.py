@@ -3,7 +3,7 @@ Pricing catalog — single source of truth for the One Tap Manager offer.
 
 THREE TIERS, flat monthly, priced in the buyer's currency
 ---------------------------------------------------------
-       Free trial  14 days     every Pro Max feature, no card. When it ends
+       Free trial  14 days     everything in Pro, no card. When it ends
                                nothing stays free: the app locks until a plan
                                is bought. Data is kept, never deleted.
        Pro         ₹700  $10     everything except AI image and video generation
@@ -54,7 +54,7 @@ PLANS: dict[str, dict] = {
         "price_usd": 0,
         "period": f"{TRIAL_DAYS} days",
         "trial_days": TRIAL_DAYS,
-        "tagline": f"Every Pro Max feature for {TRIAL_DAYS} days. No card needed.",
+        "tagline": f"Everything in Pro for {TRIAL_DAYS} days. No card needed.",
         "limits": {
             "ai_per_day": 0,             # 0 = unlimited, the trial is Pro Max
             "products": 0,
@@ -63,8 +63,8 @@ PLANS: dict[str, dict] = {
             "custom_domain": True,
         },
         "includes": [
-            f"Everything in Pro Max for {TRIAL_DAYS} days",
-            "AI product photos and clips included in the trial",
+            f"Everything in Pro for {TRIAL_DAYS} days",
+            "AI product photos and clips come with paid Pro Max",
             "No card needed to start",
             "After the trial, pick Pro or Pro Max to keep going. Your data is kept.",
         ],
@@ -131,7 +131,9 @@ PLAN_ALIASES = {
 # feature gating
 # ---------------------------------------------------------------------------
 # feature -> the lowest plan that may use it. Nothing is on "free": the Free
-# tier is the trial, and a live trial is treated as Pro Max (billing.py).
+# tier is the trial, and a live trial is treated as Pro Max (billing.py),
+# except AI image and video generation, which needs a paid Pro Max month
+# (billing.generation_allowed).
 FEATURE_MIN_PLAN: dict[str, str] = {
     "analytics": "pro",
     "subcategory": "pro",

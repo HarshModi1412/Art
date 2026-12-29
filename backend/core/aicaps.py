@@ -159,9 +159,19 @@ def image_month_status(email: str) -> dict:
         "left": max(0, cap - used_now) if cap else 0,
         # A calendar-month reset, said the way a person would.
         "resets": "on the 1st",
-        # No cap configured means no monthly limit — the UI hides the tracker.
-        "enabled": bool(cap),
+        # No cap configured means no monthly limit, and a plan without AI
+        # pictures has nothing to count: the UI hides the tracker for both.
+        "enabled": bool(cap) and _generation_on(email),
+        "plan_includes": _generation_on(email),
     }
+
+
+def _generation_on(email: str) -> bool:
+    try:
+        from backend.core import billing
+        return billing.generation_allowed(email)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 class CapReached(RuntimeError):
@@ -178,7 +188,7 @@ class MonthlyImageCapReached(CapReached):
 
 
 class PlanRequired(CapReached):
-    """AI image or video generation needs Pro Max (or the trial).
+    """AI image or video generation needs a paid Pro Max month (not the free days).
 
     A CapReached on purpose, like the monthly cap: every generate route already
     turns a CapReached into "add your own photo" plus the shot on the task list,
@@ -196,8 +206,8 @@ def require_generation(email: str, kind: str) -> None:
     feature = {"image": "image_generation", "video": "video_generation"}.get(kind)
     if not feature:
         return
-    from backend.core import billing, pricing
-    if pricing.plan_allows(billing.effective_plan(email), feature):
+    from backend.core import billing
+    if billing.generation_allowed(email):
         return
     raise PlanRequired(billing.paywall(feature, email)["message"], feature)
 

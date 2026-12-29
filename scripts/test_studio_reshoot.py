@@ -25,6 +25,11 @@ os.environ.pop("CF_API_TOKEN", None)
 os.environ["OPENAI_API_KEY"] = "sk-test-not-real"
 
 from backend.core import studio  # noqa: E402
+# These checks are about the spend caps and the engines, not about which plan
+# may generate (test_generation_plan_lock.py covers that), so the account here
+# counts as a paid Pro Max month.
+from backend.core import billing as _billing  # noqa: E402
+_billing.generation_allowed = lambda email: True
 
 PASS = FAIL = 0
 

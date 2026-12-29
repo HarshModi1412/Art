@@ -175,12 +175,12 @@ def _max_price() -> str:
 
 def _price_line() -> str:
     p = _plans()
-    line = (f"Every account starts with {p['trial_days']} days of Pro Max, free and without a card. "
+    line = (f"Every account starts with {p['trial_days']} days of Pro, free and without a card. "
             f"After that, Pro costs {_price('pro')} a month and Pro Max, which "
             f"adds AI product photos and clips, costs {_price('promax')} a month. There is no "
             f"fee on your sales.")
     if p["launch"]:
-        line += " Right now every feature is open on every account."
+        line += " Right now every feature except AI product photos and clips is open on every account."
     return line
 
 
@@ -438,7 +438,7 @@ def _core_pages() -> dict[str, dict]:
             ],
             "faqs": [
                 ("Is One Tap Manager free?",
-                 f"There is a {pricing.TRIAL_DAYS}-day free trial of Pro Max with no card, and no free plan after it. "
+                 f"There is a {pricing.TRIAL_DAYS}-day free trial of Pro with no card, and no free plan after it. "
                  f"After that, Pro costs {_price('pro')} a month and Pro Max, which adds AI "
                  f"product photos and clips, costs {_price('promax')} a month."),
                 ("Does One Tap Manager take a percentage of my sales?",
@@ -497,7 +497,7 @@ def _core_pages() -> dict[str, dict]:
             ],
             "faqs": [
                 ("Is there a free plan?",
-                 f"There is a {pricing.TRIAL_DAYS}-day free trial with every feature and no card. "
+                 f"There is a {pricing.TRIAL_DAYS}-day free trial of everything in Pro, with no card. "
                  "After the trial there is no free plan: you choose Pro or Pro Max."),
                 ("How much is Pro?",
                  f"{_price('pro')} a month, flat. It includes everything except AI image "
@@ -571,7 +571,7 @@ def _feature_pages() -> dict[str, dict]:
             ],
             "faqs": [
                 ("Can I try the sales analytics free?",
-                 f"Yes. Every feature is free for the first {pricing.TRIAL_DAYS} days, with no "
+                 f"Yes. Everything in Pro is free for the first {pricing.TRIAL_DAYS} days, with no "
                  f"card. After that, sales analytics is part of Pro at {_price('pro')} a month."),
                 ("Which files can I upload?",
                  "CSV or Excel files from Amazon, Flipkart, Meesho, Shopify, billing software or "
@@ -1055,7 +1055,7 @@ def _for_pages() -> dict[str, dict]:
                  "Yes. The Social Media Manager plans, writes and schedules a week of posts, "
                  "and publishes them to your Instagram Business or Creator account."),
                 ("Is there a free trial?",
-                 f"Yes. Every feature is free for {pricing.TRIAL_DAYS} days, with no card. Then "
+                 f"Yes. Everything in Pro is free for {pricing.TRIAL_DAYS} days, with no card. Then "
                  f"Pro is {_price('pro')} a month."),
             ],
         },
@@ -1572,7 +1572,7 @@ def _hindi_pages() -> dict[str, dict]:
                  "<li>परफ़्यूम और इत्र: 18%।</li></ul>"),
                 ("कितना खर्च?",
                  '<div class="scroll"><table><tbody>'
-                 f"<tr><th>फ़्री ट्रायल</th><td>₹0, {pricing.TRIAL_DAYS} दिन: Pro Max की हर सुविधा, "
+                 f"<tr><th>फ़्री ट्रायल</th><td>₹0, {pricing.TRIAL_DAYS} दिन: Pro की हर सुविधा, "
                  "कार्ड की ज़रूरत नहीं</td></tr>"
                  f"<tr><th>Pro</th><td>{esc(_price('pro', 'INR'))} महीना: रिपोर्ट, पुराने ग्राहकों को "
                  "संदेश, स्टॉक और सप्लायर को ऑर्डर, GST बिल, Instagram, अपनी वेबसाइट, असीमित AI "
@@ -1972,7 +1972,7 @@ def llms_txt(base: str) -> str:
         f"> {ONE_LINE} It reads a seller's own sales, says what to do today, and does most "
         f"of it: messages to past customers, supplier purchase orders, Instagram posts.", "",
         f"- Website: {base}/",
-        f"- Price: {p['trial_days']} days of Pro Max free, no card. Then Pro at "
+        f"- Price: {p['trial_days']} days of Pro free, no card. Then Pro at "
         f"{_price('pro', 'USD')} ({_price('pro', 'INR')} in India) a month, or Pro Max, which adds "
         f"AI product photos and clips, at {_price('promax', 'USD')} ({_price('promax', 'INR')} in "
         f"India) a month. No fee on sales.",
@@ -1984,7 +1984,7 @@ def llms_txt(base: str) -> str:
         "- Not related to other apps named One Tap or OneTap, or to Google One Tap sign-in.",
     ]
     if p["launch"]:
-        lines.append("- Right now every feature is open on every account.")
+        lines.append("- Right now every feature except AI product photos and clips is open on every account.")
     pages = _pages()
     for kind, (_, heading, _) in KINDS.items():
         if kind == "hi":

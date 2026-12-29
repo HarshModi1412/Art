@@ -156,7 +156,7 @@ def plan_cards(ccy: str, buttons: bool = True, home: str = "/") -> str:
              f"{packs[0]['price_label']} for {packs[0]['name']}.") if packs else ""
     return f"""<div class="plans">
 <div class="plan"><h3>Free trial</h3><p class="price">{zero} <span>for {days} days</span></p>
-{ul([f"Everything in Pro Max for {days} days", "No card needed", "Your data is kept when it ends"])}
+{ul([f"Everything in Pro for {days} days", "No card needed", "Your data is kept when it ends"])}
 {btn("btn-primary")}</div>
 <div class="plan"><h3>Pro</h3><p class="price">{esc(pricing.price_label(P["pro"], ccy))} <span>a month</span></p>
 {ul(_PLAN_LINES["pro"])}{gpt}
@@ -165,7 +165,7 @@ def plan_cards(ccy: str, buttons: bool = True, home: str = "/") -> str:
 {ul(_PLAN_LINES["promax"])}{gpt}
 {btn("btn-ghost")}</div>
 </div>
-<p class="small">The trial includes everything in Pro Max. After {days} days you choose Pro or Pro Max; there is
+<p class="small">The trial includes everything in Pro. AI product photos and clips come with paid Pro Max. After {days} days you choose Pro or Pro Max; there is
 no free plan. {BILLING_LINE} We never take a share of your sales.{esc(extra)}</p>
 {paused_note()}"""
 
@@ -429,6 +429,7 @@ def fill_home(page: str, region: str) -> str:
         "PAUSED": paused_note,
         "PLANS": lambda: plan_cards(ccy),
         "TOOLS_TABLE": tools_table,
+        "APPS_TOTAL": lambda: _inr(pricing.stack_comparison()["typical_total_inr"]),
         "TRIAL_DAYS": lambda: str(pricing.TRIAL_DAYS),
         "PRO": lambda: pricing.price_label(P["pro"], ccy),
         "PROMAX": lambda: pricing.price_label(P["promax"], ccy),

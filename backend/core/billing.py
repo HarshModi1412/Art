@@ -196,13 +196,24 @@ def effective_plan(email: str) -> str:
     trial, the paid tier while its month lasts, else 'free' (locked)."""
     if pricing.launch_mode():
         return "promax"
-    # The trial comes first: someone who pays on day 1 still has every Pro Max
-    # feature until the 14 free days end, then the plan they paid for.
+    # The trial comes first: someone who pays on day 1 keeps the free days,
+    # then the plan they paid for. AI pictures and clips are the exception:
+    # they need a paid Pro Max month (generation_allowed), never the trial.
     if trial_info(email)["active"]:
         return "promax"
     if paid_active(email):
         return get_plan(email)
     return "free"
+
+
+def generation_allowed(email: str) -> bool:
+    """AI pictures and clips cost real money per call, so they open only on a
+    paid Pro Max month: not on the free days, not in launch mode, not on Pro.
+    A seller who pays for Pro Max during the free days has them at once."""
+    try:
+        return paid_active(email) and get_plan(email) == "promax"
+    except Exception:  # noqa: BLE001 - when in doubt, spend nothing
+        return False
 
 
 def is_locked(email: str) -> bool:
@@ -431,10 +442,14 @@ def paywall(feature: str, email: str | None = None) -> dict:
         # Trial over: offer Pro, the cheapest way back in, whatever they hit.
         plan = pricing.PLANS["pro"]
     label = pricing.price_label(plan, ccy) if plan else ""
+    gen = feature in ("image_generation", "video_generation")
     if locked:
         msg = (f"Your {pricing.TRIAL_DAYS}-day free trial has ended. Pick Pro ({label} a month) "
                f"or Pro Max ({pricing.price_label(pricing.PLANS['promax'], ccy)} a month) "
                f"to keep going. Your data is all still here.")
+    elif gen and plan:
+        msg = (f"AI product photos and clips come with {plan['name']} at {label} a month. "
+               f"Your own photos work on every plan.")
     elif plan:
         msg = f"{plan['name']} at {label} a month includes this."
     else:

@@ -29,6 +29,11 @@ import operator_test_env  # noqa: E402,F401  sign-ups are closed without it
 from fastapi.testclient import TestClient  # noqa: E402
 from backend.main import app  # noqa: E402
 from backend.core import aicaps, errors, health, videotools, products  # noqa: E402
+# These checks are about the spend caps and the engines, not about which plan
+# may generate (test_generation_plan_lock.py covers that), so the account here
+# counts as a paid Pro Max month.
+from backend.core import billing as _billing  # noqa: E402
+_billing.generation_allowed = lambda email: True
 import uuid as _uuid  # noqa: E402
 
 _TAG = _uuid.uuid4().hex[:8]

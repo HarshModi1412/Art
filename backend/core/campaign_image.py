@@ -10,10 +10,10 @@ THE ALLOWANCE
 -------------
 * A seller PAYING for Pro Max draws from the same monthly picture allowance as
   everything else in the app (aicaps), so this is not a second door around it.
-* Everyone else — the free trial included — gets CAMPAIGN_IMAGES_PER_MONTH
-  campaign pictures a calendar month, however many campaigns they run. Enough
-  for the two automatic campaigns a month (see winback_auto: every second
-  Monday) to arrive with a picture.
+* Everyone else (Pro, and the free days) gets CAMPAIGN_IMAGES_PER_MONTH
+  campaign pictures a calendar month, which is 0: AI pictures cost real money
+  per call, so they come with a paid Pro Max month only (owner's decision,
+  29 Dec 2026). The screen asks for the seller's own photo instead.
 
 When the allowance is used, OpenAI has no key, has run out of credit, or simply
 fails, nothing breaks: the campaign comes back with `needs_upload` and the
@@ -33,7 +33,7 @@ from backend.core import user_store
 log = logging.getLogger("campaign_image")
 
 KEY = "campaign_images"
-CAMPAIGN_IMAGES_PER_MONTH = 2
+CAMPAIGN_IMAGES_PER_MONTH = 0
 MAX_UPLOAD = 8 * 1024 * 1024
 OK_TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 
@@ -49,7 +49,7 @@ def _month() -> str:
 def paid_promax(email: str) -> bool:
     try:
         from backend.core import billing
-        return billing.paid_active(email) and billing.get_plan(email) == "promax"
+        return billing.generation_allowed(email)
     except Exception:  # noqa: BLE001
         return False
 
@@ -71,6 +71,9 @@ def allowance(email: str) -> dict:
                     "left": s.get("left"), "shared": True}
         except Exception:  # noqa: BLE001
             return {"plan": "promax", "cap": None, "used": 0, "left": None, "shared": True}
+    if not CAMPAIGN_IMAGES_PER_MONTH:
+        # Nothing to count on this plan, so the screen shows no "0 left".
+        return {"plan": "other", "cap": 0, "used": 0, "left": None, "shared": False}
     st = _usage(email)
     return {"plan": "other", "cap": CAMPAIGN_IMAGES_PER_MONTH, "used": st["used"],
             "left": max(0, CAMPAIGN_IMAGES_PER_MONTH - st["used"]), "shared": False}
@@ -84,6 +87,9 @@ def _check(email: str) -> None:
         except aicaps.CapReached as e:
             raise NeedsUpload(str(e))
         return
+    if not CAMPAIGN_IMAGES_PER_MONTH:
+        raise NeedsUpload("AI campaign pictures come with Pro Max. Add a photo of your own "
+                          "for this campaign (a real photo of your product usually works best).")
     if _usage(email)["used"] >= CAMPAIGN_IMAGES_PER_MONTH:
         raise NeedsUpload(f"You have used this month's {CAMPAIGN_IMAGES_PER_MONTH} campaign "
                           f"pictures. Add a photo of your own for this one (a real photo of "

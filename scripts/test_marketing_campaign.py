@@ -12,7 +12,7 @@ What a seller is promised, and what each section proves:
   4. A campaign is built from the seller's own sales: the right audience for
      the reason, a message per customer with their code and a link that
      applies it, and an honest send report.
-  5. The picture allowance: two a month outside paid Pro Max, and an upload
+  5. The picture allowance: none outside paid Pro Max, and an upload
      request (not an error) when no picture can be made.
   6. WhatsApp: tap-to-send with just a number, and a template payload Meta
      will accept for automatic sending.
@@ -573,22 +573,18 @@ check("and a discarded draft's codes stop existing for nobody: they simply expir
       fd["rows"][0]["code"] in discounts._codes(SELLER))
 
 # =========================================================================
-section("5. Pictures: two a month, then ask for one")
+section("5. Pictures: AI campaign pictures come with paid Pro Max only")
 E2 = "pics@shop.local"
 a = campaign_image.allowance(E2)
-check("outside paid Pro Max the allowance is two a month", a["cap"] == 2 and a["left"] == 2, str(a))
-try:
-    campaign_image.generate(E2, {"sells": "kurtas"})
-    check("no OpenAI key means an upload request", False)
-except campaign_image.NeedsUpload as e:
-    check("no OpenAI key means an upload request", "photo" in str(e), str(e))
-user_store.set_key(E2, campaign_image.KEY, {"month": campaign_image._month(), "used": 2})
+check("outside paid Pro Max there are no AI campaign pictures, and no '0 left' to show",
+      a["cap"] == 0 and a["left"] is None, str(a))
 os.environ["OPENAI_API_KEY"] = "sk-test-not-used"
 try:
     campaign_image.generate(E2, {"sells": "kurtas"})
-    check("the third picture in a month is refused before any call", False)
+    check("outside paid Pro Max a picture is refused before any call", False)
 except campaign_image.NeedsUpload as e:
-    check("the third picture in a month is refused before any call", "2 campaign" in str(e), str(e))
+    check("outside paid Pro Max a picture is refused before any call, asking for a photo",
+          "Pro Max" in str(e) and "photo" in str(e), str(e))
 os.environ.pop("OPENAI_API_KEY", None)
 check("the prompt shows the offer headline exactly",
       '"₹200 OFF"' in campaign_image.prompt_for({"sells": "kurtas", "offer_short": "₹200 OFF"}))

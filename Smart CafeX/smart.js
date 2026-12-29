@@ -1072,7 +1072,7 @@ async function openPayToday(product) {
   const day = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }); } catch (_) { return ""; } };
   openModal(`Pay ${price} for ${name} today`, `
     <p style="margin-top:0;">You asked to pay today. Your free ${t.days || 14} days still count:
-      every feature stays open until ${esc(day(t.ends_at)) || "the free days end"}, and your 30 paid days start after that.</p>
+      everything in Pro stays open until ${esc(day(t.ends_at)) || "the free days end"}, and your 30 paid days start after that.</p>
     <p class="muted tiny">Paid securely through Razorpay by card, UPI or net banking. Nothing renews by itself:
       when the 30 days end, you choose whether to pay again.</p>
     <div class="modal-actions">
@@ -7568,11 +7568,11 @@ function planSectionHtml(pl) {
   const day = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }); } catch (_) { return ""; } };
   let status;
   if (pl.launch_mode) {
-    status = `<p class="muted tiny" style="margin-top:0;">Every feature is open on this server right now.</p>`;
+    status = `<p class="muted tiny" style="margin-top:0;">Every feature except AI product photos and clips is open on this server right now.</p>`;
   } else if (pl.is_paid) {
     status = `<p style="margin-top:0;"><b>${esc(pl.name)}</b>, paid until ${esc(day(pl.paid_until))}${pl.cancelled ? ", then it stops (cancelled)" : ""}.</p>`;
   } else if (t.active) {
-    status = `<p style="margin-top:0;"><b>Free trial</b>: ${t.days_left} day${t.days_left === 1 ? "" : "s"} left of ${t.days}, with every Pro Max feature.
+    status = `<p style="margin-top:0;"><b>Free trial</b>: ${t.days_left} day${t.days_left === 1 ? "" : "s"} left of ${t.days}, with everything in Pro. AI product photos and clips come with paid Pro Max.
       Started ${esc(day(t.started_at))}, ends ${esc(day(t.ends_at))}.</p>
       <p class="muted tiny" style="margin-top:-4px;">You can pay today if you want it settled. You keep the free days, and the 30 paid days start when they end.</p>`;
   } else {
