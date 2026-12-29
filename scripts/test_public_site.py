@@ -99,16 +99,18 @@ check("extra credits are mentioned wherever rupee plans are, and nowhere in doll
       and "credits" not in words(HTML[("/pricing", "us")]))
 
 print("\n== the audit ==")
-for p in ("/in", "/legal/refunds"):
+for p in ("/legal/refunds",):
     t = words(HTML[(p, "in")])
     check(f"{p} states the refund the same way", public_site.audit_refund() in t, public_site.audit_refund())
 
 home = HTML[("/in", "in")]
-check("the audit is a section of /in, right after the opening",
-      home.index("</header>") < home.index('id="audit"') < home.index('id="day"'))
-_sec = words(home[home.index('<section id="audit"'):home.index('id="day"')])
-check("with price, time, no logins, contact and a demo-data label",
-      all(t in _sec for t in ("₹4,999", "5 working days", "No logins", EMAIL, "@onetapmanager", "Demo data")), _sec)
+# December 2026: the India home sells the app, not the audit (his call: the
+# audit framing read as low-value). The refunds page still covers past audits.
+check("the India home no longer sells the audit",
+      'id="audit"' not in home and "₹4,999" not in words(home))
+check("it leads with the promise and the team",
+      home.index("</header>") < home.index("Your business keeps working while you rest.") < home.index('id="team"'))
+check("and gives a way to reach us", EMAIL in words(home) and "@onetapmanager" in words(home))
 check("no marker is left unfilled on either home page", all("{{" not in HTML[k] for k in HOMES))
 check("the audit is not on the US page", 'id="audit"' not in HTML[("/", "us")])
 check("every link into /in from the other pages lands on something",

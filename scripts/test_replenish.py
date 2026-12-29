@@ -374,8 +374,8 @@ _a = JS.index("const inv = _supplyView === \"inventory\";")
 _sup_view = JS[_a:JS.index("moduleShell(_supplyView === \"inventory\"", _a)]
 _suppliers_branch = _sup_view[_sup_view.index("` : `"):]
 check("Add item is in Inventory only, not in Suppliers", 'id="supAdd"' not in _suppliers_branch.split("${sugSection}")[0])
-check("the inventory table shows DOS, lead time, the 1.2× line and an editable DOQ",
-      "data-doq=" in JS and "Order below" in JS and ">DOS<" in JS)
+check("the inventory table shows days left, delivery days, the 1.2× line and an editable order amount",
+      "data-doq=" in JS and "Order below" in JS and ">Days left<" in JS)
 check("a 'Check stock now' button runs the same check an order does",
       "/api/supply/replenish/check" in JS)
 check("both add forms step through with Next/Back and submit on the last step",

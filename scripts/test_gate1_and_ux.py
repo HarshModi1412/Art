@@ -17,6 +17,7 @@ which is why they are guarded here rather than trusted to stay fixed.
 
 Run: python3 scripts/test_gate1_and_ux.py
 """
+import re
 import os
 import pathlib
 import sys
@@ -298,12 +299,16 @@ check("the UI offers WhatsApp and email per supplier",
 # =========================================================================
 print("\n== no supply-chain jargon in front of the seller ==")
 # =========================================================================
-# DOQ, MOQ, EOQ and DOS are the terms the seller asked the Supply module to use
-# (see backend/core/supply.py), so they stay — each always next to its plain
-# meaning. The old abbreviations that meant nothing to anyone are still gone.
-check("every supply abbreviation carries its plain meaning",
-      "Default order quantity" in JS and "Days of supply" in JS
+# December 2026: the short forms went from the screens entirely (the seller's
+# rule: no jargon in front of a small seller). Plain words stand in their place.
+check("every supply term is in plain words",
+      "Days left" in JS and "Order amount" in JS and "Smallest order" in JS
       and "the smallest quantity they will sell" in JS)
+for word in ("DOS", "DOQ", "MOQ", "EOQ"):
+    hits = [ln for ln in re.sub(r"/\*.*?\*/", "", JS, flags=re.S).splitlines()
+            if re.search(r"[>\"'`]\s*[^<\"'`]*\b" + word + r"\b", ln)
+            and not ln.strip().startswith(("//", "/*", "*"))]
+    check(f"'{word}' is not shown to the seller", not hits, hits[:1])
 for word, where in (("Reorder pt", "the table"), ("Avg/day", "the table")):
     # One comment in the source explains WHY these words are gone; that is the
     # only place they may appear.
@@ -315,7 +320,7 @@ check("the reason a seller reads has no jargon either",
                                    "safety{", "EOQ is")), "jargon remains")
 check("it explains itself in units the seller counts in",
       "you have lasts about" in _rsrc and "Your supplier takes" in _rsrc
-      and "the lead time plus 20%" in _rsrc,
+      and "the delivery time plus 20%" in _rsrc,
       _rsrc[_rsrc.find("base = (f\"You use"):][:160])
 check("and it never blocks — a missing number is worked out, not demanded",
       "will work out how many days it lasts" in _rsrc)
@@ -533,20 +538,22 @@ check("and one engine still just asks for a yes", "if (opts.length === 1)" in JS
 # =========================================================================
 print("\n== the landing page says what it is for ==")
 # =========================================================================
-check("the promise is the big-brand team, run by one person",
-      "the way a big brand runs theirs" in LANDING)
-check("and it names the three pillars, not just analytics",
-      "One Tap Manager is that team" in LANDING)
-check("there is a section on what NOT having it costs", 'id="opportunity"' in LANDING)
-check("with money attached", "miss-worth" in LANDING and "₹1.2 lakh" in LANDING)
-check("and the arithmetic shown, so a seller can check it",
-      "at ₹900 a\n          sale and two sales a day" in LANDING
-      or "two sales a day" in LANDING)
-check("every illustrative figure is labelled as illustrative",
-      "not results from a customer" in LANDING and "tickets-label" in LANDING)
-check("the hero example cards are labelled too", "EXAMPLE · STOCK" in LANDING)
-check("the AI that is genuinely new is on the page at all",
-      "works out what your brand looks like" in LANDING)
+# December 2026 home page: the promise, the team as proof, sample data labelled.
+_flatL = re.sub(r"\s+", " ", LANDING)
+check("the promise is that the business keeps working while the owner rests",
+      "Your business keeps working while you rest." in LANDING)
+check("and the five managers are the proof", all(m in LANDING for m in (
+      "Marketing Manager", "Brand Manager", "Operations Manager", "Supply Chain Manager",
+      "Social Media Manager")))
+check("the owner stays in charge", "Nothing goes out without your tap." in LANDING)
+check("there is a section on what the same team would cost to hire",
+      'id="price"' in LANDING and "₹65,000" in LANDING)
+check("and where those figures come from", "public price lists and salary surveys" in _flatL)
+check("every sample figure is labelled as made up",
+      "all made up for this demo" in _flatL and LANDING.count('class="tag"') >= 4)
+check("example cards are labelled as examples", "An example card" in LANDING
+      and "example numbers" in _flatL)
+check("paying today is offered beside the free trial", "openSignup('pay')" in LANDING)
 for word in ("RFM", "EOQ", "reorder point", "GSTR-1", "chart of accounts",
              "double-entry", "SKUs", "data model", "lifetime value"):
     check(f"'{word}' is gone — a first-time seller does not know it", word not in LANDING)

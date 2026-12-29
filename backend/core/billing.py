@@ -492,9 +492,18 @@ def create_order(email: str, product_id: str) -> dict:
         raise ValueError("Credit packs are sold in rupees only for now.")
     price_now = float(pricing.price(product, ccy))
     if not gateway_configured():
+        # The seller reads this. The operator's fix (set RAZORPAY_KEY_ID and
+        # RAZORPAY_KEY_SECRET on the server) goes to the log, not the screen.
+        try:
+            from backend.core import errors
+            errors.record(RuntimeError("RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET not set"),
+                          where="billing.create_order")
+        except Exception:  # noqa: BLE001
+            pass
+        from backend.core import legal
         raise RuntimeError(
-            "Payment gateway not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET "
-            "environment variables (get keys from dashboard.razorpay.com)."
+            "Paying online is not switched on yet. Your free days are not affected. "
+            f"Write to {legal.contact_email()} and we will set up your payment."
         )
     if razorpay is None:
         raise RuntimeError("razorpay package not installed. Run: pip install razorpay")

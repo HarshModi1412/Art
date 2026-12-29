@@ -72,7 +72,15 @@ STYLES = {
     "iOS stylesheet": ROOT / "Smart CafeX/ios.css",
     "storefront stylesheet": ROOT / "Smart CafeX/storefront/store.css",
 }
-LANDING = SURFACES["landing page"].read_text(encoding="utf-8")
+# Judged on the page as a visitor gets it: the home page is filled from shared
+# parts (core/public_site.py: styles, header, footer, sign-up form), so the raw
+# file alone no longer holds the form or the footer. Rendered with sign-ups
+# open, because that is the page these checks are about.
+from backend.core import public_site as _ps  # noqa: E402
+_open = _ps.signups_open
+_ps.signups_open = lambda: True
+LANDING = _ps.fill_home(SURFACES["landing page"].read_text(encoding="utf-8"), "in")
+_ps.signups_open = _open
 
 # Pictographic emoji only. A tick, a cross and a warning sign are typographic
 # marks: they render identically everywhere and take the surrounding colour, so
@@ -153,8 +161,9 @@ for name, path in STYLES.items():
     check(f"{name} has no pill-shaped button", not offenders, offenders[:3])
 
 _btn = re.search(r"\.btn \{[^}]*\}", LANDING)
+_rad = re.search(r"border-radius:\s*(\d+)px", _btn.group(0)) if _btn else None
 check("the landing page button radius is a small one",
-      _btn and "border-radius: 8px" in _btn.group(0), _btn.group(0)[:80] if _btn else None)
+      _rad and int(_rad.group(1)) <= 8, _btn.group(0)[:80] if _btn else None)
 
 # The storefront the builder makes for a seller: a theme sets the radius, so the
 # cap is what stops a pill.
@@ -176,8 +185,8 @@ check("no SAMPLE STORY cards", "SAMPLE STORY" not in VISIBLE)
 check("no attribution line under a quote", "s-who\">—" not in VISIBLE)
 check("nothing on the page claims a customer said anything",
       not re.search(r'"\s*(?:I|We|My)\s', VISIBLE))
-check("and the page says plainly that there are no customer quotes",
-      "we do not have customers yet" in LANDING)
+check("and the sample shop is said plainly to be made up",
+      "all made up for this demo" in re.sub(r"\s+", " ", LANDING))
 FAKE_COUNTER = re.compile(
     r"\b(?:join(?:ed)?\s+[\d,]+|[\d,]+\+?\s*(?:happy\s+)?(?:sellers|customers|users|businesses)"
     r"|trusted by|rated\s+[\d.]+|[\d.]+\s*/\s*5|\b5 star)", re.I)
@@ -186,11 +195,11 @@ for name, path in list(SURFACES.items()):
     hits = FAKE_COUNTER.findall(body)
     check(f"{name} has no invented counter or rating", not hits, hits[:3])
 check("the illustrative figures say they are illustrative",
-      "worked examples" in LANDING.lower() and "not results from a customer" in LANDING)
+      "example numbers" in re.sub(r"\s+", " ", LANDING) and "Sample data" in LANDING)
 # Whitespace-insensitive: the sentence wraps across lines in the source.
 _flat = re.sub(r"\s+", " ", VISIBLE)
 check("the price comparison says where its figures come from and that they vary",
-      "gathered from the app listings" in _flat and "not a quote" in _flat)
+      "gathered from public price lists and salary surveys" in _flat and "not a quote" in _flat)
 _schema = re.search(r'application/ld\+json">(.*?)</script>', LANDING, re.S).group(1)
 check("no aggregateRating in the structured data, which would be invented",
       "aggregateRating" not in _schema and '"Review"' not in _schema)

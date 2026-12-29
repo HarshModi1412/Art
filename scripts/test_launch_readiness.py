@@ -27,6 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SMART_JS = io.open(os.path.join(ROOT, "Smart CafeX", "smart.js"), encoding="utf-8").read()
 SMART_HTML = io.open(os.path.join(ROOT, "Smart CafeX", "smart.html"), encoding="utf-8").read()
 LANDING = io.open(os.path.join(ROOT, "backend", "static", "landing.html"), encoding="utf-8").read()
+# The home page takes its sign-up form from the shared panel (core/public_site.py).
+LANDING += io.open(os.path.join(ROOT, "backend", "static", "_signup.html"), encoding="utf-8").read()
 EM = "—"
 BS = chr(92)
 
@@ -222,7 +224,7 @@ check("the app's login card links to signup", 'href="/?signup=1"' in SMART_HTML)
 check("the landing page opens signup when asked", 'get("signup") === "1"' in LANDING)
 check("and still loads with the flag", c.get("/?signup=1").status_code == 200)
 check("the final landing button opens signup, not the login page",
-      "onclick=\"openSignup('free')\">Start your 14-day free trial" in LANDING)
+      "onclick=\"openSignup('free')\">Start free for {{TRIAL_DAYS}} days" in LANDING)
 
 # ============================================================================
 print("\n== R6, R12: the first screen for a seller with no data ==")
@@ -310,8 +312,8 @@ check("no em dash inside any copy string in smart.js (this fails the build if on
       in_strings == 0, in_strings)
 check("and none written as the escape \\u2014 either, which the character scan cannot see",
       (BS + "u2014") not in SMART_JS)
-check("the one delimiter that must stay an em dash is still there",
-      'const cut = String(t.text || "").split(" ' + EM + ' ");' in SMART_JS)
+check("old task titles with the em dash delimiter still split",
+      'String.fromCharCode(8212)' in SMART_JS and "TASK_WHEN_RE" in SMART_JS)
 visible = re.sub(r"<!--.*?-->|<style[\s\S]*?</style>|<script[\s\S]*?</script>", "", SMART_HTML, flags=re.S)
 check("none in smart.html's visible text", EM not in visible)
 emoji = re.compile("[\U0001F000-\U0001FAFF☀-➿]")

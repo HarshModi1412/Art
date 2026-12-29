@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
-<title>One Tap Manager: Your business keeps working while you rest</title>
+<title>One Tap Manager: your business keeps working while you rest. Five managers, one app</title>
 <meta name="description" content="A full management team spots every problem in your shop and drafts every move. You just approve. Five managers read your orders and reviews and get the work ready. You approve with one tap. {{TRIAL_DAYS}} days free, then from {{PRO}} a month." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="__BASE_URL__/in" />
@@ -81,7 +81,9 @@
 <style>
 {{CSS}}
 
-/* ---- This page. Same tokens as every public page (core/public_site.py). ----
+/* Fonts: System stacks, on purpose (see the shared CSS). Nothing is fetched,
+   so no visitor's address reaches a font CDN before they have had any say.
+   ---- This page. Same tokens as every public page (core/public_site.py). ----
    Ledger paper, ink and one indigo. Square corners, no gradients, no motion
    beyond what the browser does. Every number on the page is either a price or
    comes from the sample shop and is labelled as sample data. */
@@ -116,6 +118,8 @@ h2 { font-size: clamp(26px, 3.4vw, 36px); max-width: 26ch; }
 .card-line { margin-top: 14px; border-left: 3px solid var(--accent); padding: 6px 12px; font-size: 15.5px; color: var(--ink); background: var(--tint); }
 .card-line span { display: block; font-size: 13px; color: var(--ink-soft); }
 .mgr.plus { background: var(--tint); }
+.f-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-size: 15px; font-weight: 600; }
+.more-links { display: flex; flex-wrap: wrap; column-gap: 18px; }
 
 /* morning */
 .steps { list-style: none; counter-reset: s; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -226,6 +230,7 @@ h3.sub { font-size: 20px; margin-top: 44px; }
         <p>Gets past buyers back and gets you ahead of the calendar. Finds regulars who have gone
           quiet, writes a message for each, and plans festival campaigns early.</p>
         <div class="card-line"><span>A card it sends</span>Win back 72 quiet customers. List and messages ready.</div>
+        <a class="f-more" href="/features/win-back">How win-back works</a>
       </div>
       <div class="mgr">
         <h3>Brand Manager</h3>
@@ -233,12 +238,14 @@ h3.sub { font-size: 20px; margin-top: 44px; }
           design, fit, colour, quality and delivery, shows your strongest and weakest, and builds your
           brand look, words and colours in four steps.</p>
         <div class="card-line"><span>A card it sends</span>Fix the 2 complaints costing us most.</div>
+        <a class="f-more" href="/features/review-analysis">How review reading works</a>
       </div>
       <div class="mgr">
         <h3>Operations Manager</h3>
         <p>Keeps stock right. Warns you before an item runs out, works out how much to order, and
           flags stock that has sat too long, so your money is not stuck on a shelf.</p>
         <div class="card-line"><span>An example card</span>Order 3 items before we run out. Amounts worked out.</div>
+        <a class="f-more" href="/features/stock-reorder">How stock warnings work</a>
       </div>
       <div class="mgr">
         <h3>Supply Chain Manager</h3>
@@ -251,11 +258,16 @@ h3.sub { font-size: 20px; margin-top: 44px; }
         <p>Plans what goes out on Instagram and when. Drafts a week of posts from your own products
           and tells you when you have missed a day.</p>
         <div class="card-line"><span>A card it sends</span>A post is ready to check.</div>
+        <a class="f-more" href="/features/instagram-planner">How the Instagram planner works</a>
       </div>
       <div class="mgr plus">
         <h3>And the rest of the office</h3>
         <p>Sales and GST reports, a store page builder and a design studio, all in the same app,
           working from the same orders.</p>
+        <p class="more-links"><a class="f-more" href="/features/sales-analytics">Sales reports</a>
+          <a class="f-more" href="/features/gst-invoices">GST invoices</a>
+          <a class="f-more" href="/features/online-store">Your own store page</a>
+          <a class="f-more" href="/features/ai-product-photos">AI product photos</a></p>
       </div>
     </div>
     <p class="small" style="margin-top:14px;">The Marketing, Brand and Social cards are what the app sent for the

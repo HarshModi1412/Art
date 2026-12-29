@@ -2633,6 +2633,10 @@ function todayHeadline(items, tasks) {
 const TASKS_SHOWN = 6;
 let _tasksExpanded = false;
 
+// "Make the reel for X, goes out Mon 14 Sep" splits into the job and its time.
+// Older saved tasks used an em dash there, built from its code so the copy scan
+// (which bans the character in strings) is not tripped by a delimiter.
+const TASK_WHEN_RE = new RegExp("^(.*?)(?: " + String.fromCharCode(8212) + " |, )(goes out .*)$");
 function taskRowsHtml(tasks) {
   const all = orderTasks(tasks);
   if (!all.length) return "";
@@ -2672,7 +2676,7 @@ function taskRowsHtml(tasks) {
          digest still reads as one sentence. */
       // The server writes "Make the reel for X, goes out Mon 14 Sep". Older
       // saved tasks still carry the em dash delimiter, so both are read here.
-      const cutM = String(t.text || "").match(/^(.*?)(?: \u2014 |, )(goes out .*)$/);
+      const cutM = String(t.text || "").match(TASK_WHEN_RE);
       const title = cutM ? cutM[1] : String(t.text || "");
       const when = cutM ? cutM[2] : "";
       return `
