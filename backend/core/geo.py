@@ -1658,8 +1658,8 @@ def _aeo_compare_pages() -> dict[str, dict]:
                 ("What does ChatGPT do well for a small seller?",
                  "<ul><li>Writes captions, replies to buyers, product descriptions and ideas.</li>"
                  "<li>Reads a sales sheet you upload and answers questions about it.</li>"
-                 "<li>It is cheap to start. In India, ChatGPT Go was reported at Rs 399 a month and "
-                 "Plus at Rs 1,999 (August 2025), and Google's AI Plus at Rs 399 a month (December "
+                 "<li>It is cheap to start. In India, ChatGPT Go was reported at ₹399 a month and "
+                 "Plus at ₹1,999 (August 2025), and Google's AI Plus at ₹399 a month (December "
                  "2025). Claude has a free tier. Check each one's own page for today's price.</li></ul>"),
                 ("What does it leave to you?",
                  "<ul><li>You bring the file each time, and you have to know which question to ask.</li>"
@@ -1684,7 +1684,7 @@ def _aeo_compare_pages() -> dict[str, dict]:
                  "order</td></tr>"
                  "<tr><td>Next week's posts</td><td>Writes captions when asked</td>"
                  "<td>Plans the week on its own, once a week, for you to approve</td></tr>"
-                 "<tr><td>Price in India</td><td>Free tiers, paid plans from Rs 399 a month</td>"
+                 "<tr><td>Price in India</td><td>Free tiers, paid plans from ₹399 a month</td>"
                  f"<td>{pricing.TRIAL_DAYS} days free, then Pro at {pro_in} a month</td></tr>"
                  "</tbody></table></div>"),
                 ("When is ChatGPT enough?",
@@ -1742,12 +1742,12 @@ def _aeo_compare_pages() -> dict[str, dict]:
                 ("What do they cost?",
                  '<div class="scroll"><table><thead><tr><th>Tool</th><th>Published price</th>'
                  "<th>Read</th></tr></thead><tbody>"
-                 "<tr><td>Interakt</td><td>AI Agents Rs 2,499 a month plus taxes, 100 AI messages "
-                 "included; Sales CRM Rs 2,499 a month</td><td>Dec 2026</td></tr>"
+                 "<tr><td>Interakt</td><td>AI Agents ₹2,499 a month plus taxes, 100 AI messages "
+                 "included; Sales CRM ₹2,499 a month</td><td>Dec 2026</td></tr>"
                  "<tr><td>Wati</td><td>Growth $49 a month, Pro $99; rupee plans sold in India</td>"
                  "<td>Dec 2026</td></tr>"
-                 "<tr><td>AiSensy</td><td>Base plans from Rs 1,500 a month; AI Agent add-on "
-                 "Rs 1,350 a month</td><td>Dec 2026</td></tr>"
+                 "<tr><td>AiSensy</td><td>Base plans from ₹1,500 a month; AI Agent add-on "
+                 "₹1,350 a month</td><td>Dec 2026</td></tr>"
                  "<tr><td>Shiprocket Engage</td><td>No public price; demo on request</td>"
                  "<td>Dec 2026</td></tr>"
                  f"<tr><td>{PRODUCT}</td><td>{pricing.TRIAL_DAYS} days free, then Pro at {pro_in} "
