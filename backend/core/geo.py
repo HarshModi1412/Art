@@ -57,13 +57,22 @@ from backend.core import pricing, proof, public_site as site
 from backend.core.public_site import esc
 
 PRODUCT = "One Tap Manager"
-ONE_LINE = ("One Tap Manager is shop management software for small online sellers of "
-            "clothing, jewelry and fragrance, in the United States and India.")
+# The position, in one place. Version 6 of the positioning doc (29 Dec 2026,
+# critic-tested). If the team changes it, change these three and every page,
+# llms.txt and the structured data follow.
+HEADLINE = "Your shop's headquarters. Every morning, the three moves worth making, already prepared."
+SUBLINE = ("It reads your orders and reviews, finds regulars who went quiet, stock running low "
+           "and next week's posts, and drafts each fix. You approve, and messages open in "
+           "WhatsApp ready to send.")
+ONE_LINE = ("One Tap Manager is a shop headquarters app for small online sellers in India and "
+            "the United States: each day it shows the three moves worth making, such as "
+            "regulars who went quiet, stock running low and next week's posts, with each fix "
+            "already prepared.")
 # Bump UPDATED whenever the words on these pages change. It is shown on every
 # page and sent as dateModified, and recency is one of the few signals AI
 # search tools are measured to weigh.
 PUBLISHED = "2026-09-24"
-UPDATED = "2026-12-28"
+UPDATED = "2026-12-29"
 
 # ---------------------------------------------------------------------------
 # crawlers
@@ -401,17 +410,23 @@ def _core_pages() -> dict[str, dict]:
             "seo_title": "What is One Tap Manager? Shop management app for small sellers",
             "description": ("What One Tap Manager is, what it does for small online sellers, what "
                             "it costs, and how it differs from other apps called One Tap."),
-            "answer": (ONE_LINE + " It reads the sales you already make on Shopify, Amazon, "
-                       "Instagram or in a spreadsheet, tells you the few things worth doing "
-                       "today, and then does most of that work: the email to customers who "
-                       "stopped buying, the purchase order to your supplier, the week of "
-                       "Instagram posts. " + _price_line()),
+            "answer": (ONE_LINE + " It reads the orders file you already have from Shopify, "
+                       "Amazon, Instagram or a spreadsheet, or the orders from its own store "
+                       "page, and your reviews. You approve each fix: win-back messages open in "
+                       "WhatsApp already typed for you to press send, or go by email, and "
+                       "purchase orders and next week's posts are drafted for you. "
+                       + _price_line()),
             "sections": [
                 ("Key facts", '<div class="scroll"><table><tbody>'
                     f"<tr><th>Name</th><td>{PRODUCT} (one word in the web address: onetapmanager.com)</td></tr>"
-                    "<tr><th>What it is</th><td>Web app for running a small online shop</td></tr>"
-                    "<tr><th>Made for</th><td>Small sellers of clothing, jewelry and fragrance, "
-                    "on Shopify, Amazon, Instagram or their own site</td></tr>"
+                    "<tr><th>What it is</th><td>Web app that works as a small shop's headquarters: "
+                    "one daily list of the moves worth making, prepared from the shop's own "
+                    "orders and reviews</td></tr>"
+                    "<tr><th>Made for</th><td>Online sellers with one to three people, such as "
+                    "clothing, jewelry and fragrance sellers on Instagram, their own site, a small "
+                    "Shopify store or Amazon</td></tr>"
+                    "<tr><th>Not made for</th><td>Shopify brands with a team; Shopify's own free "
+                    "assistant serves them well</td></tr>"
                     "<tr><th>Where it works</th><td>United States and India, in any browser, on "
                     "phone or computer</td></tr>"
                     "<tr><th>Languages</th><td>English, plus Hindi, Tamil and Kannada</td></tr>"
@@ -449,6 +464,14 @@ def _core_pages() -> dict[str, dict]:
                 ("Who makes One Tap Manager?",
                  f"A small independent business. Write to {site.contact_email()} or message "
                  f"{site.INSTAGRAM_HANDLE} on Instagram."),
+                ("Is One Tap Manager just ChatGPT?",
+                 "No. ChatGPT answers when you bring it a file and a question. One Tap Manager "
+                 "keeps your buyer list, shows each day who went quiet, what stock is running low "
+                 "and what to post next week, prepares each fix, and shows who came back. See "
+                 "the comparison at onetapmanager.com/compare/chatgpt."),
+                ("Does One Tap Manager send WhatsApp messages by itself?",
+                 "Not today. Each win-back message opens in your own WhatsApp already typed, and "
+                 "you press send. It needs no WhatsApp API account."),
                 ("What is the Repeat Customer Audit?",
                  f"A done-for-you service for Indian Shopify brands, separate from the app. You send "
                  f"your order export and get a list of customers who stopped buying, with a message "
@@ -1606,9 +1629,361 @@ def _hindi_pages() -> dict[str, dict]:
     }
 
 
+# ---------------------------------------------------------------------------
+# Pages written for the questions sellers ask AI assistants (Dec 2026 baseline:
+# /mnt/project-files/otm-aeo/baseline-2026-12-29.md). Each one opens with a
+# direct answer, names the other tools honestly, and says what we do not do.
+# Rival prices are the ones each vendor published, with the month they were
+# read; they change, so every table says to check the vendor's page.
+# ---------------------------------------------------------------------------
+
+
+def _aeo_compare_pages() -> dict[str, dict]:
+    pro_in = _price("pro", "INR")
+    return {
+        "/compare/chatgpt": {
+            "kind": "compare",
+            "title": "One Tap Manager or ChatGPT: which should a small online seller use to run the shop?",
+            "seo_title": "One Tap Manager vs ChatGPT for Running a Small Online Shop",
+            "description": ("What ChatGPT, Gemini and Claude do well for a small seller, what they "
+                            "leave to you, and when a shop headquarters app like One Tap Manager "
+                            "is worth paying for."),
+            "answer": ("Use ChatGPT, Gemini or Claude for one-off writing and questions: they are "
+                       "cheap and very good at it, and they work when you bring them the file and "
+                       "the question. One Tap Manager is for the work that repeats. It keeps your "
+                       "buyer list, shows each day the regulars who went quiet, the stock running "
+                       "low and what to post next week, prepares each fix for you to approve, and "
+                       "later shows who came back and what they spent. Many sellers will use both."),
+            "sections": [
+                ("What does ChatGPT do well for a small seller?",
+                 "<ul><li>Writes captions, replies to buyers, product descriptions and ideas.</li>"
+                 "<li>Reads a sales sheet you upload and answers questions about it.</li>"
+                 "<li>It is cheap to start. In India, ChatGPT Go was reported at Rs 399 a month and "
+                 "Plus at Rs 1,999 (August 2025), and Google's AI Plus at Rs 399 a month (December "
+                 "2025). Claude has a free tier. Check each one's own page for today's price.</li></ul>"),
+                ("What does it leave to you?",
+                 "<ul><li>You bring the file each time, and you have to know which question to ask.</li>"
+                 "<li>It keeps no record of which buyer you messaged, or whether they came back.</li>"
+                 "<li>It does not warn you that stock is running low unless you ask.</li></ul>"
+                 "<p>To be fair: ChatGPT and Gemini can now run tasks on a schedule and read a sheet "
+                 "you connect, so a seller who sets that up can get part of this. What they do not "
+                 "keep is your buyer list and a record of who you contacted.</p>"),
+                ("Side by side",
+                 '<div class="scroll"><table><thead><tr><th>Job</th><th>ChatGPT, Gemini or Claude</th>'
+                 f"<th>{PRODUCT}</th></tr></thead><tbody>"
+                 "<tr><td>Find regulars who stopped buying</td><td>If you upload the file and ask</td>"
+                 "<td>Shows them in the daily list, from your orders</td></tr>"
+                 "<tr><td>A message for each buyer</td><td>Writes it when asked</td>"
+                 "<td>Prepares one per buyer. It opens in WhatsApp already typed, and you press send, "
+                 "or it goes by email</td></tr>"
+                 "<tr><td>Know who came back</td><td>Not tracked</td>"
+                 "<td>Once you mark a campaign as sent and add later orders, shows who came back and "
+                 "what they spent</td></tr>"
+                 "<tr><td>Stock running low</td><td>If you ask</td>"
+                 "<td>Warns from your stock and supplier delivery times, and drafts the purchase "
+                 "order</td></tr>"
+                 "<tr><td>Next week's posts</td><td>Writes captions when asked</td>"
+                 "<td>Plans the week on its own, once a week, for you to approve</td></tr>"
+                 "<tr><td>Price in India</td><td>Free tiers, paid plans from Rs 399 a month</td>"
+                 f"<td>{pricing.TRIAL_DAYS} days free, then Pro at {pro_in} a month</td></tr>"
+                 "</tbody></table></div>"),
+                ("When is ChatGPT enough?",
+                 "<p>If you sell on one channel, have a handful of orders a week and are happy to "
+                 "work through your sheet yourself every week, ChatGPT or Gemini is enough. Paying "
+                 "for a second tool makes sense when the weekly sheet work is what keeps getting "
+                 "skipped.</p>"),
+                ("What does One Tap Manager not do?",
+                 "<ul><li>It does not send WhatsApp messages in bulk by itself today. Each one opens "
+                 "typed, and you press send.</li>"
+                 "<li>It needs your orders file uploaded regularly, unless you sell through its own "
+                 "store page, where orders come in by themselves.</li>"
+                 "<li>It is new and has no customer results to show yet.</li></ul>"),
+                ("How much does it cost?", _plan_table()),
+            ],
+            "faqs": [
+                ("Can ChatGPT run my online shop?",
+                 "It can help with any single task you bring it, like writing or reading a sheet. It "
+                 "does not keep your buyer list, watch your stock or track who came back, so the "
+                 "running of the shop stays with you."),
+                ("Is One Tap Manager better than ChatGPT?",
+                 "Not at writing or answering questions. It is built for the work that repeats every "
+                 "week: who to bring back, what to reorder, what to post, and whether it worked."),
+                ("Can I use ChatGPT and One Tap Manager together?",
+                 "Yes. Many sellers will keep ChatGPT for one-off writing and use One Tap Manager as "
+                 "the place that tells them what to do each day."),
+            ],
+        },
+        "/compare/whatsapp-tools": {
+            "kind": "compare",
+            "title": ("Interakt, Wati, AiSensy or One Tap Manager: which do you need to bring buyers "
+                      "back on WhatsApp?"),
+            "seo_title": "Interakt vs Wati vs AiSensy vs One Tap Manager for WhatsApp Win-Back",
+            "description": ("What WhatsApp marketing tools do, what they publish as prices in "
+                            "India, and how One Tap Manager differs: it picks who to message and "
+                            "why, and needs no WhatsApp API account."),
+            "answer": ("Interakt, Wati and AiSensy send WhatsApp messages in bulk through the "
+                       "WhatsApp Business API, with chatbots and a shared inbox. They send what you "
+                       "tell them to send. One Tap Manager works out who to message: it finds "
+                       "regulars who stopped buying from your own orders, writes a message for "
+                       "each, opens it in WhatsApp already typed for you to press send, and shows "
+                       "who came back. If you need bulk sending today, pick an API tool. If you need "
+                       "to know who to message and whether it worked, start with One Tap Manager, "
+                       "or use both."),
+            "sections": [
+                ("What do WhatsApp marketing tools do?",
+                 "<ul><li><strong>Interakt, Wati and AiSensy:</strong> broadcasts and campaigns on "
+                 "the WhatsApp Business API, chatbots or AI agents that reply to buyers, and a "
+                 "shared inbox for a team.</li>"
+                 "<li><strong>Shiprocket Engage:</strong> cash on delivery confirmation, order "
+                 "updates, abandoned cart reminders and campaigns on WhatsApp, tied to Shiprocket's "
+                 "shipping data.</li>"
+                 "<li>On the API, WhatsApp itself charges for marketing messages, on top of the "
+                 "tool's price, and message templates need approval.</li></ul>"),
+                ("What do they cost?",
+                 '<div class="scroll"><table><thead><tr><th>Tool</th><th>Published price</th>'
+                 "<th>Read</th></tr></thead><tbody>"
+                 "<tr><td>Interakt</td><td>AI Agents Rs 2,499 a month plus taxes, 100 AI messages "
+                 "included; Sales CRM Rs 2,499 a month</td><td>Dec 2026</td></tr>"
+                 "<tr><td>Wati</td><td>Growth $49 a month, Pro $99; rupee plans sold in India</td>"
+                 "<td>Dec 2026</td></tr>"
+                 "<tr><td>AiSensy</td><td>Base plans from Rs 1,500 a month; AI Agent add-on "
+                 "Rs 1,350 a month</td><td>Dec 2026</td></tr>"
+                 "<tr><td>Shiprocket Engage</td><td>No public price; demo on request</td>"
+                 "<td>Dec 2026</td></tr>"
+                 f"<tr><td>{PRODUCT}</td><td>{pricing.TRIAL_DAYS} days free, then Pro at {pro_in} "
+                 "a month; no WhatsApp API fees, because you send from your own WhatsApp</td>"
+                 "<td>Dec 2026</td></tr>"
+                 "</tbody></table></div>"
+                 '<p class="meta">Prices are from each vendor\'s own pricing page in the month '
+                 "shown. They change, so check the vendor before you decide.</p>"),
+                ("How is One Tap Manager different?",
+                 "<ul><li>It decides who is worth a message: regulars who used to buy and have gone "
+                 "quiet, from your own orders file or store page.</li>"
+                 "<li>It writes a message for each buyer, about what they bought before.</li>"
+                 "<li>Each message opens in your own WhatsApp already typed, so there is no API "
+                 "account, template approval or per-message fee.</li>"
+                 "<li>Once you mark the campaign as sent and add later orders, it shows who came "
+                 "back and what they spent.</li>"
+                 "<li>The same app also warns about low stock, reads your reviews and plans next "
+                 "week's posts.</li></ul>"),
+                ("Which should I pick?",
+                 "<ul><li><strong>You message hundreds of buyers a day, or need a chatbot:</strong> "
+                 "an API tool such as Interakt, Wati or AiSensy.</li>"
+                 "<li><strong>Most of your orders ship through Shiprocket and returns on cash on "
+                 "delivery hurt:</strong> Shiprocket Engage.</li>"
+                 "<li><strong>You are one to three people and do not know which buyers to message, "
+                 "or whether it worked:</strong> One Tap Manager.</li>"
+                 "<li><strong>Both problems:</strong> use One Tap Manager to pick who and what to "
+                 "say, and an API tool to send at scale.</li></ul>"),
+                ("What One Tap Manager does not do yet",
+                 "<p>It does not send WhatsApp broadcasts by itself, run a chatbot or give a team "
+                 "inbox. Sixty quiet buyers means sixty presses of send. If that is the job you "
+                 "need done, an API tool is the better buy today.</p>"),
+            ],
+            "faqs": [
+                ("Do I need a WhatsApp Business API account for One Tap Manager?",
+                 "No. Each message opens in your own WhatsApp or WhatsApp Business app already "
+                 "typed, and you press send."),
+                ("Can One Tap Manager send WhatsApp broadcasts?",
+                 "Not today. It prepares a message for each buyer and you send it yourself. For "
+                 "bulk sending, use an API tool such as Interakt, Wati or AiSensy."),
+                ("Which WhatsApp tool is cheapest for a small seller in India?",
+                 "Sending from the free WhatsApp Business app costs nothing. Among the API tools "
+                 "above, AiSensy published the lowest starting price in December 2026, before "
+                 "WhatsApp's own message charges. One Tap Manager Pro is " + pro_in + " a month "
+                 "and adds no message charges, because you send from your own WhatsApp."),
+            ],
+        },
+    }
+
+
+def _aeo_guide_pages() -> dict[str, dict]:
+    return {
+        "/guides/repeat-customers-instagram-store": {
+            "kind": "guide",
+            "title": "How to get repeat customers for a small Instagram store in India",
+            "seo_title": "How to Get Repeat Customers for a Small Instagram Store in India",
+            "description": ("Why most Instagram buyers order once, how to find the ones worth "
+                            "bringing back, what to send on WhatsApp, and how to count who came "
+                            "back."),
+            "answer": ("Keep a simple orders sheet with each buyer's name, phone number, what they "
+                       "bought and when. Every week, find the buyers who ordered before and have "
+                       "gone quiet for longer than their usual gap, send each one a short personal "
+                       "WhatsApp message about something like what they bought, and note who you "
+                       "messaged. A month later, count who ordered again. A buyer who comes back "
+                       "costs you no ad money, so even a few each month adds up."),
+            "sections": [
+                ("Why do Instagram buyers order once and disappear?",
+                 "<p>The order happens in a DM that scrolls away. There is no list of buyers, so "
+                 "nobody follows up, and the next sale has to come from a new person found with "
+                 "ads. The buyers who already trust you are the cheapest sales you can get, and "
+                 "most small sellers never ask them again.</p>"),
+                ("Step 1: keep an orders sheet",
+                 "<ul><li>One row per order: date, buyer name, phone number, product, amount.</li>"
+                 "<li>Use the same spelling of each buyer's name, so repeat orders line up.</li>"
+                 "<li>Only save numbers from people who ordered and gave them to you.</li></ul>"),
+                ("Step 2: find who went quiet",
+                 "<p>For each buyer with two or more orders, look at the usual gap between "
+                 "their orders. If it has now been much longer than that gap, they are slipping. "
+                 "Start with the ones who spent the most. Buyers with one order a long time ago "
+                 "are a different case and need a lighter message, or none.</p>"),
+                ("Step 3: send one personal message",
+                 "<p>Their name, what they bought, one reason to come back (a new arrival, a "
+                 "restock, a thank-you) and one easy next step. Send it once, at a time people read "
+                 "messages, then leave them alone for about six weeks. Ready templates in English, "
+                 'Hindi and Hinglish are in the <a href="/guides/win-back-old-customers">win-back '
+                 "message guide</a>.</p>"),
+                ("Step 4: count who came back",
+                 "<p>Write down who you messaged and the date. After 30 days, count who ordered "
+                 "again and what they spent. That number tells you whether to keep doing it, and "
+                 "which message worked.</p>"),
+                ("Doing this every week without the sheet work",
+                 f"<p>{PRODUCT} does steps 2 to 4 from your orders file, or from orders on its own "
+                 "store page. Each day it shows the regulars who went quiet, prepares a message for "
+                 "each that opens in WhatsApp already typed, and later shows who came back. You "
+                 "still press send, and you need to add new orders each week if you sell outside "
+                 'its store page. See <a href="/for/instagram-sellers">how it works for Instagram '
+                 "sellers</a>.</p>"),
+            ],
+            "faqs": [
+                ("How often should I message past buyers?",
+                 "About once every six weeks to the same person. More than that reads as spam and "
+                 "gets your number blocked."),
+                ("Should I use Instagram DMs or WhatsApp to bring buyers back?",
+                 "WhatsApp, if the buyer gave you their number: messages are read more reliably and "
+                 "do not get lost under new DMs. Use the DM if that is where they ordered and you "
+                 "have no number."),
+                ("Do I need a website to get repeat customers?",
+                 "No. An orders sheet with phone numbers is enough to start."),
+            ],
+        },
+        "/guides/analyse-product-reviews": {
+            "kind": "guide",
+            "title": "How to analyse your product reviews and complaints as a small seller",
+            "seo_title": "How to Analyse Product Reviews and Complaints: A Guide for Small Sellers",
+            "description": ("Collect reviews from your store, Google and Amazon in one sheet, sort "
+                            "them into a few themes, find the complaint that costs you most, and "
+                            "fix it first."),
+            "answer": ("Put every review in one sheet with the product, date, star rating and the "
+                       "words. Give each one a single theme, such as size, quality, delivery, "
+                       "packaging or price. Count the themes in the 1 and 2 star reviews: the "
+                       "biggest one is the fix worth making first. Check again a month later to "
+                       "see whether it shrank."),
+            "sections": [
+                ("Where do I get my reviews?",
+                 "<ul><li>Your store: most store builders and review apps can export reviews to a "
+                 "file.</li>"
+                 "<li>Google: the reviews on your Google Business Profile.</li>"
+                 "<li>Amazon and other marketplaces: the reviews and feedback on your listings.</li>"
+                 "<li>Your DMs and WhatsApp: complaints buyers sent you directly count too.</li></ul>"),
+                ("Which themes should I use?",
+                 "<p>Keep it to six or fewer, so the counts mean something: size or fit, quality, "
+                 "delivery time, packaging, price, and what the product looked like against the "
+                 "photo. Add one of your own if a word keeps coming up.</p>"),
+                ("How do I find the complaint that matters most?",
+                 "<p>Count each theme in the 1 and 2 star reviews only. Then look at which "
+                 "products those reviews are about. A theme that is large and sits on your best "
+                 "seller is the one that costs the most sales. In a made-up example of 40 low "
+                 "reviews, 18 about size on one kurta would matter more than 6 about packaging "
+                 "spread across everything.</p>"),
+                ("What should I do with what I find?",
+                 "<ul><li>Size: add a measured size chart and a line on fit to the product page.</li>"
+                 "<li>Quality or looks unlike the photo: retake the photo in daylight and describe "
+                 "the fabric honestly.</li>"
+                 "<li>Delivery: tell buyers the real delivery time before they pay, and check your "
+                 "courier.</li>"
+                 "<li>Reply to each low review once, briefly, with what you changed.</li></ul>"),
+                ("Doing it every month",
+                 f"<p>{PRODUCT} reads a review file with a text column, from your store, Google or "
+                 "Amazon, and shows your strongest and weakest themes, so you can see what buyers "
+                 "praise and what they complain about. Reviews come from a file you upload; it does "
+                 'not pull Google reviews by itself yet. See <a href="/features/review-analysis">'
+                 "review analysis</a>.</p>"),
+            ],
+            "faqs": [
+                ("Is there a free way to analyse product reviews?",
+                 "Yes. A spreadsheet with one column for the theme of each review, and a count of "
+                 "themes in the low-star reviews, is enough to find the main complaint."),
+                ("How many reviews do I need before this is useful?",
+                 "Even a few dozen can show which complaint keeps repeating. Start with what you "
+                 "have."),
+                ("Should I delete bad reviews?",
+                 "No. Fix the cause and reply to the review. Buyers trust a shop that answers its "
+                 "complaints more than one with only perfect reviews."),
+            ],
+        },
+        "/guides/software-for-small-online-sellers-india": {
+            "kind": "guide",
+            "title": "What software does a small online seller in India need?",
+            "seo_title": "What Software Does a Small Online Seller in India Need? (2026 Checklist)",
+            "description": ("The few tools a one to three person online shop in India actually "
+                            "needs: where to sell, payments, shipping, GST bills, WhatsApp, design, "
+                            "and one place to decide what to do each day."),
+            "answer": ("Most small Indian online sellers need a place to sell (Instagram, a store "
+                       "builder or a marketplace), a payment option such as a gateway or cash on "
+                       "delivery, a shipping service, GST billing, WhatsApp, and a way to decide "
+                       "what to do each day with the orders and reviews piling up. That last job "
+                       "is where One Tap Manager fits. Start with the free options and pay only "
+                       "when a tool saves you real time every week."),
+            "sections": [
+                ("The tools, job by job",
+                 '<div class="scroll"><table><thead><tr><th>Job</th><th>Common choices in India</th>'
+                 "</tr></thead><tbody>"
+                 "<tr><td>Where you sell</td><td>Instagram and WhatsApp; a store builder such as "
+                 "Shopify or Dukaan; Amazon, Flipkart or Meesho</td></tr>"
+                 "<tr><td>Taking payment</td><td>A payment gateway such as Razorpay, UPI, and cash "
+                 "on delivery</td></tr>"
+                 "<tr><td>Shipping</td><td>A shipping service such as Shiprocket, or a courier "
+                 "directly</td></tr>"
+                 "<tr><td>GST bills and accounts</td><td>Vyapar, myBillBook, Zoho Books or Tally"
+                 "</td></tr>"
+                 "<tr><td>Messages to buyers</td><td>The free WhatsApp Business app; Interakt, Wati "
+                 "or AiSensy to send in bulk</td></tr>"
+                 "<tr><td>Photos and design</td><td>Canva, Photoroom</td></tr>"
+                 "<tr><td>Planning posts</td><td>Meta Business Suite, which is free</td></tr>"
+                 f"<tr><td>Deciding what to do each day</td><td>{PRODUCT}: reads your orders and "
+                 "reviews and prepares the three moves worth making</td></tr>"
+                 "</tbody></table></div>"
+                 '<p class="meta">These are common choices, not paid placements. Check each one\'s '
+                 "own page for its current price.</p>"),
+                ("What should I pay for first?",
+                 "<p>Whatever is costing you sales right now. If orders get lost in DMs, a simple "
+                 "store page or an orders sheet comes first. If returns on cash on delivery hurt, "
+                 "shipping and confirmation tools come first. If you have buyers but few come back, "
+                 "the tool that tells you who to bring back comes first.</p>"),
+                ("Where does One Tap Manager fit?",
+                 f"<p>It is the shop's headquarters: one place that reads your orders and reviews "
+                 "from any channel and, each day, shows the regulars who went quiet, stock running "
+                 "low and next week's posts, with each fix prepared for you to approve. It also "
+                 "includes a store page with cart, cash on delivery and Razorpay. It is not "
+                 "accounting software and does not ship parcels, so keep your billing app and "
+                 "shipping service. "
+                 f"{pricing.TRIAL_DAYS} days free, then Pro at {_price('pro', 'INR')} a month.</p>"),
+                ("Can one app do all of this?",
+                 "<p>No single app does all of it well. Pick one tool per job, keep the number "
+                 "small, and make sure your orders end up in one sheet or one place, because that "
+                 "sheet is what tells you who to sell to next.</p>"),
+            ],
+            "faqs": [
+                ("What is the best free software for a small online business in India?",
+                 "Start with what is free: Instagram, the WhatsApp Business app, Meta Business "
+                 "Suite for posts, and a spreadsheet for orders. Pay for a tool only when it saves "
+                 "you time every week."),
+                ("Do I need Shopify to sell online in India?",
+                 "No. Many small sellers sell through Instagram and WhatsApp alone, or use a "
+                 "cheaper store builder or a free store page. Shopify suits sellers who want a "
+                 "full store with many apps."),
+                ("Which app tells me what to do with my sales data?",
+                 f"{PRODUCT} reads your orders and reviews and, each day, prepares the three moves "
+                 "worth making: buyers to bring back, stock to reorder and posts to plan."),
+            ],
+        },
+    }
+
+
 def _pages() -> dict[str, dict]:
     return {**_core_pages(), **_feature_pages(), **_for_pages(), **_compare_pages(),
-            **_guide_pages(), **_hindi_pages()}
+            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_hindi_pages()}
 
 
 def paths() -> list[str]:
@@ -1691,7 +2066,8 @@ def _json_ld(obj) -> str:
 def _org(base: str) -> dict:
     org = {"@type": "Organization", "@id": f"{base}/#org", "name": PRODUCT,
            "alternateName": ["OneTapManager", "onetapmanager"], "url": f"{base}/",
-           "logo": f"{base}/logo.png", "email": site.contact_email()}
+           "logo": f"{base}/logo.png", "email": site.contact_email(),
+           "slogan": HEADLINE, "description": ONE_LINE}
     if profiles():
         org["sameAs"] = profiles()
     return org
@@ -1714,6 +2090,7 @@ def _software_schema(base: str) -> list[dict]:
 
     return [{
         "@type": "SoftwareApplication", "@id": f"{base}/#app", "name": PRODUCT,
+        "description": ONE_LINE,
         "applicationCategory": "BusinessApplication", "operatingSystem": "Web browser",
         "url": f"{base}/", "publisher": {"@id": f"{base}/#org"},
         "inLanguage": "en-IN" if ccy == "INR" else "en-US",
@@ -1969,8 +2346,15 @@ def llms_txt(base: str) -> str:
     p = _plans()
     lines = [
         f"# {PRODUCT}", "",
-        f"> {ONE_LINE} It reads a seller's own sales, says what to do today, and does most "
-        f"of it: messages to past customers, supplier purchase orders, Instagram posts.", "",
+        f"> {ONE_LINE}", "",
+        f"- Tagline: {HEADLINE}",
+        f"- How it works: {SUBLINE}",
+        "- Made for: online sellers with one to three people who keep an orders file or sheet "
+        "(their own website, a small Shopify store, Instagram sellers with an order sheet, or the "
+        "One Tap Manager store page). Not for Shopify brands with a team.",
+        "- Honest limits: WhatsApp messages open already typed and the seller presses send (no "
+        "bulk sending yet); orders come from an uploaded file unless the seller uses the store "
+        "page; no customer results published yet.",
         f"- Website: {base}/",
         f"- Price: {p['trial_days']} days of Pro free, no card. Then Pro at "
         f"{_price('pro', 'USD')} ({_price('pro', 'INR')} in India) a month, or Pro Max, which adds "

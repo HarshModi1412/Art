@@ -351,6 +351,11 @@ def _guides(region: str) -> list[tuple[str, str]]:
            ("/guides/sales-up-profit-down", "Sales up, profit down"),
            ("/guides/analyse-sales-excel", "Your sales in Excel"),
            ("/guides/gst-rate-clothes-jewellery-perfume", "GST rates in India"),
+           ("/guides/repeat-customers-instagram-store", "Repeat buyers on Instagram"),
+           ("/guides/analyse-product-reviews", "Reading your reviews"),
+           ("/guides/software-for-small-online-sellers-india", "Software a small seller needs"),
+           ("/compare/chatgpt", "Compared with ChatGPT"),
+           ("/compare/whatsapp-tools", "Compared with WhatsApp tools"),
            ("/compare/shopify-apps", "Compared with Shopify apps"),
            ("/compare/billing-apps", "Compared with billing apps")]
     if region != "in":
