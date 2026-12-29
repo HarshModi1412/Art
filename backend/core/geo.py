@@ -3318,18 +3318,30 @@ def _aeo_batch6_pages() -> dict[str, dict]:
                  "year ago is not treated the same way. The list is ranked by what each buyer "
                  "used to spend, so you start with the people worth the most.</p>"),
                 ("What goes in each message?",
-                 "<p>The buyer's first name, a line about what they bought most, and where there "
-                 "is one, a product that people who bought the same thing also bought. You can "
-                 "change the words in WhatsApp before you press send. "
-                 'Ready templates in English and Hindi are in the <a href="/guides/'
-                 'win-back-old-customers">win-back message guide</a>.</p>'
-                 '<p class="meta">Example of the kind of message it writes: "Hi Priya, the '
-                 "block-print kurta you bought in August is back in two new colours. Want me "
-                 'to keep one in your size?"</p>'),
+                 "<p>Each message is written as a short personal note from the shop's founder: "
+                 "the buyer's first name, what they bought most, how many times they have "
+                 "ordered, and an easy next step such as replying on WhatsApp or a link to your "
+                 "shop. If you choose to offer a discount, it adds the offer, the buyer's own "
+                 "code and the last date. Where there is one, it also suggests a product that "
+                 "people who bought the same thing went on to buy, or your best seller. Ten "
+                 "different wordings are spread across the list, so two buyers next to each "
+                 "other never get the same text. You can change the words in WhatsApp before "
+                 "you press send.</p>"
+                 "<p>One message it wrote, word for word, for a buyer in the app's sample shop "
+                 "who had ordered five times and not in 73 days, with no discount. A real shop's "
+                 "name goes where it says \"our shop\":</p>"
+                 "<blockquote><p><i>A personal note from the founder of our shop</i></p>"
+                 "<p>Hello Zoya, I hope you've been well. I still remember packing your "
+                 "Oxidised Jhumkas. You've been with us for 5 orders now, and that means a lot "
+                 "to a small brand like mine.</p>"
+                 "<p>I'd be so happy to pack your next order too.</p>"
+                 "<p>Send me a message here, I answer myself.</p>"
+                 "<p>Wishing you a lovely week.<br>Founder, our shop</p></blockquote>"
+                 '<p>Templates you can copy, in English and Hindi, are in the <a href="/guides/'
+                 'win-back-old-customers">win-back message guide</a>.</p>'),
                 ("How does sending work without the API?",
                  "<ul><li><b>WhatsApp:</b> each buyer gets a click-to-chat link that opens your "
-                 "WhatsApp with their number and the message typed. You press send. Forty "
-                 "buyers take a few minutes.</li>"
+                 "WhatsApp with their number and the message typed. You press send.</li>"
                  "<li><b>Email:</b> goes out from the app, for buyers with an email address.</li>"
                  "<li><b>Excel:</b> download the list and the messages to send your own way.</li>"
                  "<li><b>No repeat nagging:</b> a buyer who was just contacted is left alone for "
