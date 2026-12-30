@@ -3596,7 +3596,8 @@ def _free_tool_pages() -> dict[str, dict]:
                  '<p>The <a href="/guides/whatsapp-win-back-without-api">free WhatsApp win-back '
                  "guide</a> has more on timing and wording.</p>"),
                 ("What the app adds",
-                 "<p>In One Tap Manager the list builds itself from your orders, every buyer gets "
+                 "<p>In One Tap Manager, each time you upload your orders file you get a fresh list "
+                 "with a message for each buyer, every buyer gets "
                  "their own code so you can see who came back and what they spent, and nobody "
                  "is messaged twice within 45 days. See <a href=\"/guides/app-lapsed-buyers-"
                  'whatsapp-message">the app for lapsed buyers</a>.</p>'),
@@ -3712,7 +3713,8 @@ def _aeo_batch7_pages() -> dict[str, dict]:
                        "नाम और उसकी खरीदी चीज़ के साथ एक निजी संदेश भेजना। यह मुफ़्त WhatsApp Business "
                        "ऐप से हो जाता है, किसी API की ज़रूरत नहीं। कौन लौटकर नहीं आया, यह ढूँढने और "
                        "हर ग्राहक का संदेश लिखने के लिए इस साइट का मुफ़्त टूल है, बिना साइन-अप के। "
-                       "हर महीने यह काम अपने आप चाहिए तो One Tap Manager, और हज़ारों लोगों को एक साथ "
+                       "हर बार ऑर्डर की फ़ाइल डालने पर नई सूची, हर ग्राहक का संदेश और कौन लौटा इसकी गिनती "
+                       "चाहिए तो One Tap Manager, और हज़ारों लोगों को एक साथ "
                        "भेजना हो तो Interakt या AiSensy जैसे API वाले टूल।"),
             "sections": [
                 ("मुफ़्त तरीका, एक कदम में",
@@ -3725,7 +3727,7 @@ def _aeo_batch7_pages() -> dict[str, dict]:
                 ("कौन-सा ऐप किसके लिए",
                  '<div class="scroll"><table><thead><tr><th>ऐप</th><th>किसके लिए</th></tr></thead><tbody>'
                  "<tr><td>WhatsApp Business ऐप</td><td>मुफ़्त; एक-एक ग्राहक को खुद संदेश भेजने के लिए</td></tr>"
-                 f"<tr><td>{PRODUCT}</td><td>हर महीने अपने आप सूची और संदेश, कौन लौटा इसकी गिनती, "
+                 f"<tr><td>{PRODUCT}</td><td>हर बार ऑर्डर की फ़ाइल डालने पर नई सूची और हर ग्राहक का संदेश, कौन लौटा इसकी गिनती, "
                  "और एक ग्राहक को 45 दिन में दोबारा संदेश नहीं</td></tr>"
                  "<tr><td>AiSensy, Interakt, Wati</td><td>हज़ारों लोगों को एक साथ; ये WhatsApp Business API पर "
                  "चलते हैं, और प्लान के ऊपर संदेशों का पैसा Meta लेता है</td></tr>"
