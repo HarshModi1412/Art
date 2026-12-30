@@ -3500,7 +3500,7 @@ _LAPSED_JS = open(os.path.join(os.path.dirname(__file__), "lapsed_finder.js"), e
 
 def _free_tool_pages() -> dict[str, dict]:
     paused = ("" if site.signups_open() else
-              " New sign-ups to the app are paused for a short while; these tools need no account.")
+              " New sign-ups to the app are paused for a short while; this tool needs no account.")
     return {
         "/guides/free-review-complaint-finder": {
             "kind": "guide",
@@ -3727,8 +3727,8 @@ def _aeo_batch7_pages() -> dict[str, dict]:
                  "<tr><td>WhatsApp Business ऐप</td><td>मुफ़्त; एक-एक ग्राहक को खुद संदेश भेजने के लिए</td></tr>"
                  f"<tr><td>{PRODUCT}</td><td>हर महीने अपने आप सूची और संदेश, कौन लौटा इसकी गिनती, "
                  "और एक ग्राहक को 45 दिन में दोबारा संदेश नहीं</td></tr>"
-                 "<tr><td>Interakt, Wati, AiSensy</td><td>हज़ारों लोगों को एक साथ; WhatsApp Business API "
-                 "की मंज़ूरी चाहिए और हर संदेश का पैसा लगता है</td></tr>"
+                 "<tr><td>AiSensy, Interakt, Wati</td><td>हज़ारों लोगों को एक साथ; ये WhatsApp Business API पर "
+                 "चलते हैं, और प्लान के ऊपर संदेशों का पैसा Meta लेता है</td></tr>"
                  "</tbody></table></div>"),
                 ("संदेश भेजने से पहले",
                  "<ul><li>सिर्फ़ उन्हें भेजें जिन्होंने आपसे खरीदा है और अपना नंबर दिया है।</li>"
