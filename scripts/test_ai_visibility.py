@@ -72,8 +72,13 @@ for path in geo.paths():
           re.search(r'<meta name="description" content="[^"]{60,}"', h) is not None)
     check(f"{path} opens with a direct answer", index_page or 'class="answer"' in h)
     check(f"{path} has no em dash", EM not in h, h[max(0, h.find(EM) - 60):h.find(EM) + 20])
+    # The free lapsed buyer finder is the one exception: it works in the
+    # visitor's browser so their orders never reach the server. Its own two
+    # inline scripts load nothing from anywhere.
+    allowed = 2 if path == "/guides/free-lapsed-buyer-finder" else 0
     check(f"{path} loads no script but its schema",
-          len(re.findall(r"<script(?! type=\"application/ld\+json\")", h)) == 0)
+          len(re.findall(r"<script(?! type=\"application/ld\+json\")", h)) == allowed
+          and "<script src" not in h)
     try:
         blocks = ld_blocks(h)
         graph = blocks[0]["@graph"]

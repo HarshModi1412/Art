@@ -145,7 +145,8 @@ def lapsed_buyers(rows: list[str], days: int, shop: str, inr: bool,
         prods = Counter(o["product"] for o in os_ if o["product"])
         buyers.append({"name": names[-1] if names else "", "phone": os_[0]["phone"],
                        "orders": len(os_), "last": last, "since": (today - last).days,
-                       "product": prods.most_common(1)[0][0] if prods else ""})
+                       "product": campaign_writer.clean_product_name(
+                           prods.most_common(1)[0][0]) if prods else ""})
     lapsed = [b for b in buyers if b["since"] >= days]
     lapsed.sort(key=lambda b: (-b["orders"], b["since"]))
     ctx = {"reason": "winback", "brand": shop.strip()[:60] or "our shop",
@@ -155,7 +156,9 @@ def lapsed_buyers(rows: list[str], days: int, shop: str, inr: bool,
                "frequency": b["orders"], "voice": i}
         b["message"] = campaign_writer.message_for(row, ctx)["message"]
         num = wa_number(b["phone"], inr)
-        b["wa"] = (f"https://wa.me/{num}?text={urllib.parse.quote(b['message'])}" if num else "")
+        # Encoded as the browser's encodeURIComponent does, so both versions match.
+        text = urllib.parse.quote(b["message"], safe="-_.!~*'()")
+        b["wa"] = f"https://wa.me/{num}?text={text}" if num else ""
     return {"orders": len(orders), "skipped": skipped, "buyers": len(buyers),
             "lapsed": lapsed, "repeat_lapsed": sum(1 for b in lapsed if b["orders"] >= 2),
             "days": days, "today": today}

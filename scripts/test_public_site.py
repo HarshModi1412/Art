@@ -78,7 +78,10 @@ for (p, r), h in HTML.items():
             problems.append(f"says {bad!r}")
     # "founder" alone would name a person; a seller's own message signed by the
     # founder of their shop (the win-back writer's sign-off) names nobody.
-    if re.search(r"\bharsh\b|\bfounder\b(?!,? (?:of )?(?:our|the|your|a|this) (?:shop|brand))", h, re.I):
+    # The lapsed buyer finder's script carries the seller's own sign-off
+    # ("from the founder of <their shop>"), so scripts are left out here.
+    visible = re.sub(r"<script>.*?</script>", "", h, flags=re.S)
+    if re.search(r"\bharsh\b|\bfounder\b(?!,? (?:of )?(?:our|the|your|a|this) (?:shop|brand))", visible, re.I):
         problems.append("names a person")
     if re.search(r"border-radius:\s*(?:9{2,4}|[2-9]\d)px", h):
         problems.append("a pill shape")

@@ -2445,7 +2445,7 @@ def _aeo_batch2_pages() -> dict[str, dict]:
                  '<p>Paste your orders into the <a href="/guides/free-lapsed-buyer-finder">free '
                  "lapsed buyer finder</a>. It lists the buyers who stopped ordering, regulars "
                  "first, and writes a personal message for each with an Open in WhatsApp link. No "
-                 "sign-up and nothing saved.</p>"),
+                 "sign-up, and your orders never leave your device.</p>"),
                 ("What is a click-to-chat link?",
                  "<p>A web address that opens WhatsApp with a chat to one number, and can carry a "
                  "message already typed. It is wa.me/ followed by the buyer's number in "
@@ -3331,7 +3331,7 @@ def _aeo_batch6_pages() -> dict[str, dict]:
                 ("Try it free first, with no account",
                  '<p>The <a href="/guides/free-lapsed-buyer-finder">free lapsed buyer finder</a> '
                  "does the first part on a paste of your orders: who stopped ordering and a "
-                 "message for each. It needs no account and saves nothing.</p>"),
+                 "message for each. It needs no account, and your orders never leave your device.</p>"),
                 ("How does it decide who stopped ordering?",
                  "<p>It looks at how recently each buyer ordered, how often and how much they "
                  "spent. A buyer who used to order every month and has not ordered in two is "
@@ -3417,7 +3417,7 @@ def _aeo_batch6_pages() -> dict[str, dict]:
 # forms: what a seller pastes holds buyers' names and numbers, which must never
 # sit in a page address, a server log or a cache.
 # ---------------------------------------------------------------------------
-TOOL_PATHS = ("/guides/free-review-complaint-finder", "/guides/free-lapsed-buyer-finder")
+TOOL_PATHS = ("/guides/free-review-complaint-finder",)
 
 
 def accepts_post(path: str) -> bool:
@@ -3438,7 +3438,7 @@ def _review_tool(params: dict) -> str:
     form = ('<form class="calc tool" method="post" action="/guides/free-review-complaint-finder#results">'
             f'<label for="ft-type">What you sell</label><select id="ft-type" name="type">{opts}</select>'
             + _tool_textarea("reviews", "Your reviews, one per line", params.get("reviews", ""),
-                             f"Copy them from Amazon, Flipkart, Meesho, Google or your DMs. Up to "
+                             f"Copy them from Amazon, Flipkart, Meesho or Google. Up to "
                              f"{ft.MAX_LINES} lines. Nothing you paste is saved.")
             + '<button type="submit">Find the complaints</button></form>')
     if "reviews" not in params:
@@ -3465,72 +3465,37 @@ def _review_tool(params: dict) -> str:
         f'<th>Share of complaints</th><th>Examples</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
-def _wa_html(text: str) -> str:
-    """A WhatsApp message as it will look: _words_ in italics, line breaks kept."""
-    out = re.sub(r"(?m)^_(.+)_$", r"<i>\1</i>", esc(text))
-    return out.replace("\n", "<br />")
-
-
 def _lapsed_tool(params: dict) -> str:
+    """The form, and a script that does the work in the visitor's browser. The
+    orders never leave their device, so the page asks for nothing to be sent; a
+    crawler, which runs no script, still reads every word around the form."""
     from backend.core import free_tools as ft
-    try:
-        days = int(params.get("days") or 60)
-    except ValueError:
-        days = 60
-    days = days if days in (30, 45, 60, 90, 120, 180) else 60
-    dopts = "".join(f'<option value="{d}"{" selected" if d == days else ""}>{d} days</option>'
+    from backend.core.founder_voices import CTA_CHAT_NONE, VOICES
+    dopts = "".join(f'<option value="{d}"{" selected" if d == 60 else ""}>{d} days</option>'
                     for d in (30, 45, 60, 90, 120, 180))
-    shop = params.get("shop", "")[:60]
-    form = ('<form class="calc tool" method="post" action="/guides/free-lapsed-buyer-finder#results">'
-            + _tool_textarea("orders", "Your orders, one per line",
-                             params.get("orders", ""),
+    voices = [{k: v[k] for k in ("open", "bought", "loyal", "none", "close") if k in v}
+              for v in VOICES["winback"]]
+    data = _json_ld({"v": voices, "c": CTA_CHAT_NONE})
+    inr = "1" if _ccy() == "INR" else "0"
+    return ('<form class="calc tool" id="lapsed-form" data-inr="' + inr + '" action="#results" autocomplete="off">'
+            + _tool_textarea("orders", "Your orders, one per line", "",
                              "Name, phone, order date and product, separated by commas, or paste "
                              "the columns straight from Excel or Google Sheets. Up to "
-                             f"{ft.MAX_LINES} orders. Nothing you paste is saved.")
+                             f"{ft.MAX_LINES} orders. They are worked out on your phone or "
+                             "computer and never sent anywhere.")
             + f'<label for="ft-days">Count a buyer as stopped after</label><select id="ft-days" name="days">{dopts}</select>'
             + '<label for="ft-shop">Your shop name (optional)</label>'
-            + f'<input id="ft-shop" name="shop" value="{esc(shop)}" />'
+            + '<input id="ft-shop" name="shop" />'
             + '<span class="hint">Signs the messages with your shop\'s name. Left empty, they say "our shop".</span>'
-            + '<button type="submit">Find who stopped ordering</button></form>')
-    if "orders" not in params:
-        return form
-    rows, cut = ft.lines(params.get("orders"))
-    if not rows:
-        return form + '<p class="result" id="results">Paste at least one order, one per line.</p>'
-    r = ft.lapsed_buyers(rows, days, shop, inr=_ccy() == "INR")
-    notes = []
-    if cut:
-        notes.append(f"Only the first {ft.MAX_LINES} lines were read.")
-    if r["skipped"]:
-        one = r["skipped"] == 1
-        notes.append(f"{r['skipped']} line{'' if one else 's'} had no date or no name and phone, "
-                     f"so {'it was' if one else 'they were'} left out.")
-    note = (" " + " ".join(notes)) if notes else ""
-    if not r["orders"]:
-        return form + (f'<div class="result" id="results"><p>No order could be read. Each line needs '
-                       f"a name or phone and an order date, like: Zoya, 9876543210, 12/08/2026, "
-                       f"Jhumkas.{note}</p></div>")
-    if not r["lapsed"]:
-        return form + (f'<div class="result" id="results"><p>All {r["buyers"]} buyers ordered in the '
-                       f"last {days} days.{note}</p></div>")
-    lead = (f'<div class="result" id="results"><p><b>{len(r["lapsed"])} of your {r["buyers"]} buyers '
-            f"have not ordered in {days} days or more.")
-    if r["repeat_lapsed"]:
-        lead += (f" {r['repeat_lapsed']} of them ordered more than once, so they are listed first: "
-                 "they are the easiest to bring back.")
-    lead += f"</b>{note}</p><p>Counted to {r['today'].strftime('%d %b %Y')}.</p></div>"
-    items = ""
-    for b in r["lapsed"][:100]:
-        who = esc(b["name"] or b["phone"])
-        bought = ((f", mostly {esc(b['product'])}" if b["orders"] > 1 else f", {esc(b['product'])}")
-                  if b["product"] else "")
-        send = (f' <a href="{esc(b["wa"])}" rel="nofollow noopener" target="_blank">Open in WhatsApp</a>'
-                if b["wa"] else "")
-        items += (f'<li><b>{who}</b>: {b["orders"]} order{"s" if b["orders"] != 1 else ""}{bought}, '
-                  f'last one {b["since"]} days ago.{send}'
-                  f'<details><summary>Message</summary><div class="tpl"><p>{_wa_html(b["message"])}</p></div></details></li>')
-    more = (f"<p>Showing the first 100 of {len(r['lapsed'])}.</p>" if len(r["lapsed"]) > 100 else "")
-    return form + lead + f'<ol class="buyers">{items}</ol>{more}'
+            + '<button type="submit">Find who stopped ordering</button></form>'
+            + '<noscript><p class="result">This tool works in your browser, so it needs JavaScript '
+              "turned on. Your orders are never sent to us.</p></noscript>"
+            + '<div id="results" aria-live="polite"></div>'
+            + f'<script>(function(d){{window.OTM_VOICES=d.v;window.OTM_CTA=d.c;}})({data});</script>'
+            + "<script>" + _LAPSED_JS + "</script>")
+
+
+_LAPSED_JS = open(os.path.join(os.path.dirname(__file__), "lapsed_finder.js"), encoding="utf-8").read().replace("</", "<\\/")
 
 
 def _free_tool_pages() -> dict[str, dict]:
@@ -3564,8 +3529,7 @@ def _free_tool_pages() -> dict[str, dict]:
                  "<ul><li>Amazon, Flipkart and Meesho: copy the review text from your product "
                  "pages or seller panel.</li>"
                  "<li>Google: copy from your business profile's reviews.</li>"
-                 "<li>Instagram and WhatsApp: copy the complaint messages buyers sent you; they "
-                 "count as reviews here.</li></ul>"),
+                 "<li>Paste only the review text, without buyers' names.</li></ul>"),
                 ("What to do with the result",
                  "<p>Fix the complaint at the top first, because it costs you the most repeat "
                  "orders. The guides on <a href=\"/guides/imitation-jewellery-tarnish-complaints\">"
@@ -3599,14 +3563,14 @@ def _free_tool_pages() -> dict[str, dict]:
             "description": ("A free tool for small online sellers: paste your orders and see which "
                             "buyers have not ordered in 60 days or more, regulars first, with a "
                             "personal WhatsApp message for each and a link to open it. No sign-up, "
-                            "no WhatsApp Business API, nothing saved."),
+                            "no WhatsApp Business API, and your orders never leave your device."),
             "answer": ("Paste your orders below, one per line, with the buyer's name, phone number "
                        "and order date. The tool finds every buyer whose last order is older than "
                        "the number of days you choose, lists the ones who ordered more than once "
                        "first, and writes a personal message for each that names what they bought. "
                        "Each message has an Open in WhatsApp link, so you send it from your own "
-                       "phone without the WhatsApp Business API. It is free, needs no account and "
-                       f"saves nothing.{paused}"),
+                       "phone without the WhatsApp Business API. It is free, needs no account, and "
+                       f"your orders never leave your phone or computer.{paused}"),
             "sections": [
                 ("Lapsed buyer finder", _lapsed_tool),
                 ("How to paste your orders",
@@ -3644,9 +3608,9 @@ def _free_tool_pages() -> dict[str, dict]:
                  "from a paste of your orders."),
                 ("Do I need the WhatsApp Business API?",
                  "No. Each message opens in your own WhatsApp with one tap, and you press send."),
-                ("Do you keep the phone numbers I paste?",
-                 "No. The orders are read to work out the list and then forgotten. They are not "
-                 "stored, logged or shown to anyone."),
+                ("Do you see the phone numbers I paste?",
+                 "No. The tool works inside your browser: your orders are never sent to us or "
+                 "anyone else, and closing the page clears them."),
                 ("How many days without an order counts as lapsed?",
                  "For most small shops 60 days is a fair start. Use 30 or 45 for things people "
                  "run out of quickly, and 90 or more for a once-a-season purchase."),
@@ -3658,7 +3622,7 @@ def _free_tool_pages() -> dict[str, dict]:
 def _aeo_batch7_pages() -> dict[str, dict]:
     """Questions 27 and 30 (best AI tools for a small online seller; Duck.ai named
     Shopify Sidekick, ChatGPT, Klaviyo, Photoroom, Tidio) and question 48 in Hindi.
-    Rival facts come from each tool's own page as read on 30 Dec 2026."""
+    Rival facts come from each tool's own page, rechecked on 30 Dec 2026."""
     pro = _price("pro")
     paused = ("" if site.signups_open() else
               " New sign-ups to One Tap Manager are paused for a short while; its two free "
@@ -3666,7 +3630,7 @@ def _aeo_batch7_pages() -> dict[str, dict]:
     table = ('<div class="scroll"><table><thead><tr><th>Job</th><th>Tool</th>'
              "<th>Good to know</th></tr></thead><tbody>"
              "<tr><td>Ask questions about your store and get changes made</td><td>Shopify Sidekick</td>"
-             "<td>Free inside Shopify's admin, so only for shops on Shopify</td></tr>"
+             "<td>Included with Shopify plans, with features and limits that vary by plan, so only for shops on Shopify</td></tr>"
              f"<tr><td>Read your orders and reviews from any sales file and prepare the next moves</td><td>{PRODUCT}</td>"
              f"<td>Works with a CSV or Excel from Amazon, Flipkart, Meesho, Shopify or a sheet; Pro is {pro} a month after a {pricing.TRIAL_DAYS}-day trial</td></tr>"
              "<tr><td>Write, plan and think things through</td><td>ChatGPT or Claude</td>"
@@ -3677,8 +3641,8 @@ def _aeo_batch7_pages() -> dict[str, dict]:
              "<td>Free plan: up to 250 active profiles and 500 emails a month, by its pricing page</td></tr>"
              "<tr><td>Answer customer chats on your website</td><td>Tidio (Lyro)</td>"
              "<td>Every account starts with 50 free AI conversations, by its page</td></tr>"
-             "<tr><td>WhatsApp messages to thousands of people at once</td><td>Interakt, Wati or AiSensy</td>"
-             "<td>Built on the WhatsApp Business API, which needs approval and charges per message</td></tr>"
+             "<tr><td>WhatsApp messages to thousands of people at once</td><td>AiSensy, Interakt or Wati</td>"
+             "<td>Built on the official WhatsApp Business API; Meta charges for messages on top of the plan, by AiSensy's pricing page</td></tr>"
              "</tbody></table></div>"
              f'<p class="meta">{PRODUCT} is our product. The others are summaries from their own '
              "pages, not paid placements. Check each one's page for current prices.</p>")
@@ -3691,8 +3655,8 @@ def _aeo_batch7_pages() -> dict[str, dict]:
                             "running the shop, writing, product photos, email, customer chat and "
                             "WhatsApp, with what each costs and who it suits."),
             "answer": ("Start with one tool that knows your own orders, then add others only for a "
-                       "job you do every week. If your shop is on Shopify, Sidekick is free inside "
-                       f"Shopify. If you sell on Instagram, Meesho, Amazon or several places, {PRODUCT} "
+                       "job you do every week. If your shop is on Shopify, Sidekick comes included with "
+                       f"your plan. If you sell on Instagram, Meesho, Amazon or several places, {PRODUCT} "
                        "reads your sales file and reviews and tells you which buyers went quiet, what "
                        "is about to run out and which complaint to fix first. Add ChatGPT or Claude "
                        "for writing, Photoroom for product photos and Klaviyo if you email a list. "
@@ -3723,15 +3687,15 @@ def _aeo_batch7_pages() -> dict[str, dict]:
             ],
             "faqs": [
                 ("What is the best AI tool for a small online seller?",
-                 f"One that reads your own orders. On Shopify that is Sidekick, which is free in the "
-                 f"admin. Selling anywhere else, or in several places, {PRODUCT} reads your sales "
+                 f"One that reads your own orders. On Shopify that is Sidekick, which comes included "
+                 f"with your plan. Selling anywhere else, or in several places, {PRODUCT} reads your sales "
                  "file and reviews and prepares the next moves."),
                 ("Can ChatGPT run my online shop?",
                  "It can write and plan, but it doesn't see your orders or stock unless you paste "
                  "them in each time, and it doesn't send anything. See the comparison with "
                  "ChatGPT for details."),
                 ("Are there free AI tools for small sellers?",
-                 "Yes: Sidekick is free on Shopify, Klaviyo has a free plan for small lists, and "
+                 "Yes: Sidekick comes with every Shopify plan, Klaviyo has a free plan for small lists, and "
                  "the lapsed buyer finder and review complaint finder on this site are free with "
                  "no account."),
             ],
@@ -3755,8 +3719,8 @@ def _aeo_batch7_pages() -> dict[str, dict]:
                  '<p><a href="/guides/free-lapsed-buyer-finder">मुफ़्त टूल</a> में अपने ऑर्डर '
                  "चिपकाइए: नाम, फ़ोन, ऑर्डर की तारीख और प्रोडक्ट, हर लाइन में एक। यह बताता है कि "
                  "कौन-से ग्राहक 60 दिन या उससे ज़्यादा से नहीं लौटे, बार-बार खरीदने वाले सबसे "
-                 "ऊपर, और हर एक के लिए संदेश लिखता है, साथ में WhatsApp में खोलने का लिंक। कुछ भी "
-                 "सेव नहीं होता। संदेश अभी अंग्रेज़ी में बनते हैं; चाहें तो भेजने से पहले "
+                 "ऊपर, और हर एक के लिए संदेश लिखता है, साथ में WhatsApp में खोलने का लिंक। आपके "
+                 "ऑर्डर आपके फ़ोन या कंप्यूटर से बाहर नहीं जाते। संदेश अभी अंग्रेज़ी में बनते हैं; चाहें तो भेजने से पहले "
                  "अपने शब्दों में बदल लें।</p>"),
                 ("कौन-सा ऐप किसके लिए",
                  '<div class="scroll"><table><thead><tr><th>ऐप</th><th>किसके लिए</th></tr></thead><tbody>'
@@ -3783,7 +3747,7 @@ def _aeo_batch7_pages() -> dict[str, dict]:
                  "ज़्यादातर छोटी दुकानों के लिए 60 दिन ठीक शुरुआत है। जल्दी खत्म होने वाली चीज़ों के "
                  "लिए 30 या 45 दिन, और साल में एक-दो बार खरीदी जाने वाली चीज़ों के लिए 90 दिन या ज़्यादा।"),
                 ("क्या मुफ़्त टूल मेरे ग्राहकों के नंबर रखता है?",
-                 "नहीं। ऑर्डर सिर्फ़ सूची बनाने के लिए पढ़े जाते हैं और फिर भुला दिए जाते हैं।"),
+                 "नहीं। टूल आपके ब्राउज़र में ही चलता है; ऑर्डर हमें या किसी और को नहीं भेजे जाते।"),
             ],
         },
     }
