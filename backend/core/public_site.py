@@ -355,6 +355,9 @@ def _guides(region: str) -> list[tuple[str, str]]:
            ("/guides/analyse-product-reviews", "Reading your reviews"),
            ("/guides/software-for-small-online-sellers-india", "Software a small seller needs"),
            ("/guides/repeat-buyer-calculator", "Repeat buyer calculator"),
+           ("/guides/free-lapsed-buyer-finder", "Free lapsed buyer finder"),
+           ("/guides/free-review-complaint-finder", "Free review complaint finder"),
+           ("/guides/best-ai-tools-small-online-sellers", "AI tools for small sellers"),
            ("/guides/stock-not-selling", "Stock that isn't selling"),
            ("/guides/whatsapp-win-back-without-api", "WhatsApp win-back, free"),
            ("/guides/app-lapsed-buyers-whatsapp-message", "An app for lapsed buyers"),
@@ -384,7 +387,8 @@ def footer(region: str = "us", here: str = "", lang: str = "en") -> str:
            ("/for/perfume-sellers", "Perfume"), ("/for/instagram-sellers", "Instagram sellers"),
            ("/for/meesho-sellers", "Meesho sellers"), ("/for/boutiques", "Boutiques")]
     company = [("/about", f"About {PRODUCT}"), ("/press", "Press kit"), ("/pricing", "Pricing"), ("/sample-audit", "Sample audit"),
-               ("/practice-shop", "Practice shop"), ("/hi", "हिंदी"), ("/smart", "Open the app")]
+               ("/practice-shop", "Practice shop"), ("/hi", "हिंदी"),
+               ("/hi/purane-grahak-whatsapp-app", "पुराने ग्राहक, WhatsApp"), ("/smart", "Open the app")]
     leg = [("/legal/privacy", "Privacy"), ("/legal/terms", "Terms"), ("/legal/refunds", "Refunds"),
            ("/legal/cookies", "Cookies"), ("/legal/grievance", "Complaints"), ("/legal", "All legal pages")]
     lis = "".join(f'<li><a href="{h}">{esc(n)}</a></li>' for h, n in leg)

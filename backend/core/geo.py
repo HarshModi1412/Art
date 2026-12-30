@@ -1991,7 +1991,7 @@ def _aeo_guide_pages() -> dict[str, dict]:
         "/guides/analyse-product-reviews": {
             "kind": "guide",
             "title": "How to analyse your product reviews and complaints as a small seller",
-            "seo_title": "How to Analyse Product Reviews and Complaints: A Guide for Small Sellers",
+            "seo_title": "How to Analyse Product Reviews and Complaints as a Small Seller",
             "description": ("Collect reviews from your store, Google and Amazon in one sheet, sort "
                             "them into a few themes, find the complaint that costs you most, and "
                             "fix it first."),
@@ -2001,6 +2001,10 @@ def _aeo_guide_pages() -> dict[str, dict]:
                        "biggest one is the fix worth making first. Check again a month later to "
                        "see whether it shrank."),
             "sections": [
+                ("Do the counting free in one step",
+                 '<p>Paste your reviews into the <a href="/guides/free-review-complaint-finder">'
+                 "free review complaint finder</a>, one per line. It skips the praise and counts "
+                 "each complaint for you, with examples. No sign-up.</p>"),
                 ("Where do I get my reviews?",
                  "<ul><li>Your store: most store builders and review apps can export reviews to a "
                  "file.</li>"
@@ -2046,7 +2050,7 @@ def _aeo_guide_pages() -> dict[str, dict]:
         "/guides/software-for-small-online-sellers-india": {
             "kind": "guide",
             "title": "What software does a small online seller in India need?",
-            "seo_title": "What Software Does a Small Online Seller in India Need? (2026 Checklist)",
+            "seo_title": "What Software Does a Small Online Seller in India Need? (2026)",
             "description": ("The few tools a one to three person online shop in India actually "
                             "needs: where to sell, payments, shipping, GST bills, WhatsApp, design, "
                             "and one place that shows what to do today."),
@@ -2437,6 +2441,11 @@ def _aeo_batch2_pages() -> dict[str, dict]:
                        "list. Send once, to people who bought from you, and leave them alone for "
                        "about six weeks."),
             "sections": [
+                ("Find the buyers and the words in one step",
+                 '<p>Paste your orders into the <a href="/guides/free-lapsed-buyer-finder">free '
+                 "lapsed buyer finder</a>. It lists the buyers who stopped ordering, regulars "
+                 "first, and writes a personal message for each with an Open in WhatsApp link. No "
+                 "sign-up and nothing saved.</p>"),
                 ("What is a click-to-chat link?",
                  "<p>A web address that opens WhatsApp with a chat to one number, and can carry a "
                  "message already typed. It is wa.me/ followed by the buyer's number in "
@@ -2536,7 +2545,7 @@ def _aeo_batch2_pages() -> dict[str, dict]:
         "/compare/free-win-back-tools": {
             "kind": "compare",
             "title": "Free ways to win back buyers: WhatsApp Business app, Shopify Email, or a paid tool?",
-            "seo_title": "Free Win-Back Tools for Small Sellers: WhatsApp Business, Shopify Email and More",
+            "seo_title": "Free Win-Back Tools for Small Sellers: WhatsApp Business and More",
             "description": ("What the free tools do for bringing past buyers back, where each "
                             "stops, and when a paid tool like One Tap Manager is worth it."),
             "answer": ("The free tools can send the message: the WhatsApp Business app sends what "
@@ -2592,7 +2601,7 @@ def _aeo_batch2_pages() -> dict[str, dict]:
 
 def _pages() -> dict[str, dict]:
     return {**_core_pages(), **_feature_pages(), **_for_pages(), **_compare_pages(),
-            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_aeo_batch3_pages(), **_aeo_batch4_pages(), **_aeo_batch5_pages(), **_aeo_batch6_pages(), **_hindi_pages()}
+            **_aeo_compare_pages(), **_guide_pages(), **_aeo_guide_pages(), **_aeo_batch2_pages(), **_aeo_batch3_pages(), **_aeo_batch4_pages(), **_aeo_batch5_pages(), **_aeo_batch6_pages(), **_free_tool_pages(), **_aeo_batch7_pages(), **_hindi_pages()}
 
 
 def paths() -> list[str]:
@@ -2648,6 +2657,14 @@ _CSS = site.CSS + """
   border-radius: 4px; background: var(--paper); color: var(--ink); }
 .calc .hint { display: block; font-size: 15px; color: var(--ink-soft); margin-top: 4px; }
 .calc button { margin-top: 18px; font: inherit; font-weight: 600; min-height: 48px; background: var(--fill); color: #fff; border: 0; border-radius: 4px; padding: 10px 20px; cursor: pointer; }
+.calc.tool { max-width: 720px; }
+.calc textarea, .calc select { display: block; width: 100%; font: inherit; padding: 10px 12px; margin-top: 6px; border: 1px solid #868b95;
+  border-radius: 4px; background: var(--paper); color: var(--ink); }
+.calc select { min-height: 48px; }
+.calc textarea { min-height: 200px; resize: vertical; }
+.buyers li { margin: 0 0 14px; }
+.buyers details { margin-top: 6px; }
+.buyers summary { cursor: pointer; padding: 6px 0; }
 .result { border-left: 4px solid var(--accent); padding: 4px 0 4px 16px; margin: 0 0 16px; font-size: 18px; }
 @media (max-width: 620px) { .doc { padding-top: 26px; } .doc h1 { font-size: 30px; } .doc h2 { font-size: 23px; } .doc .btn { width: 100%; } }
 """
@@ -2777,7 +2794,7 @@ def render(path: str, base: str, params: dict | None = None,
            ccy: str = "USD") -> str | None:
     """One page, priced in `ccy` (the visitor's region; the Hindi page is
     always rupees)."""
-    ccy = "INR" if (path == "/hi" or str(ccy).upper() == "INR") else "USD"
+    ccy = "INR" if (path == "/hi" or path.startswith("/hi/") or str(ccy).upper() == "INR") else "USD"
     token = _CCY.set(ccy)
     try:
         return _render(path, base, params)
@@ -3190,7 +3207,7 @@ def _aeo_batch5_pages() -> dict[str, dict]:
         "/guides/best-app-instagram-jewellery-seller-india": {
             "kind": "guide",
             "title": "Best app for a home-based jewellery seller on Instagram in India",
-            "seo_title": "Best App for Instagram Jewellery Sellers in India: Stock and Repeat Buyers",
+            "seo_title": "Best App for Home-Based Jewellery Sellers on Instagram in India",
             "description": ("Which app a home-based jewellery seller on Instagram in India should "
                             "use to track stock by design and bring back repeat customers, comparing "
                             "Vyapar, Khatabook, Zoho Inventory and One Tap Manager."),
@@ -3245,7 +3262,7 @@ def _aeo_batch5_pages() -> dict[str, dict]:
         "/guides/best-apps-for-instagram-sellers-india": {
             "kind": "guide",
             "title": "Best apps for small Instagram sellers in India (2026)",
-            "seo_title": "Best Apps for Small Instagram Sellers in India: Orders, Stock, Repeat Buyers",
+            "seo_title": "Best Apps for Small Instagram Sellers in India (2026)",
             "description": ("The few apps a small Instagram seller in India actually needs for "
                             "orders, stock, GST bills, posts and repeat buyers, and where One Tap "
                             "Manager fits."),
@@ -3301,7 +3318,7 @@ def _aeo_batch6_pages() -> dict[str, dict]:
         "/guides/app-lapsed-buyers-whatsapp-message": {
             "kind": "guide",
             "title": "Is there an app that finds buyers who stopped ordering and writes a WhatsApp message for each?",
-            "seo_title": "App That Finds Lapsed Buyers and Writes a WhatsApp Message for Each (No API)",
+            "seo_title": "App That Finds Lapsed Buyers and Writes a WhatsApp Message for Each",
             "description": ("Yes: how One Tap Manager finds buyers who stopped ordering and writes a "
                             "WhatsApp message for each without the WhatsApp Business API, and when a "
                             "spreadsheet or an API tool is the better pick."),
@@ -3311,6 +3328,10 @@ def _aeo_batch6_pages() -> dict[str, dict]:
                        "WhatsApp Business API account and no per-message fee. Later orders show "
                        f"who came back. It is {_max_only()}.{paused}"),
             "sections": [
+                ("Try it free first, with no account",
+                 '<p>The <a href="/guides/free-lapsed-buyer-finder">free lapsed buyer finder</a> '
+                 "does the first part on a paste of your orders: who stopped ordering and a "
+                 "message for each. It needs no account and saves nothing.</p>"),
                 ("How does it decide who stopped ordering?",
                  "<p>It looks at how recently each buyer ordered, how often and how much they "
                  "spent. A buyer who used to order every month and has not ordered in two is "
@@ -3318,7 +3339,7 @@ def _aeo_batch6_pages() -> dict[str, dict]:
                  "year ago is not treated the same way. The list is ranked by what each buyer "
                  "used to spend, so you start with the people worth the most.</p>"),
                 ("What goes in each message?",
-                 "<p>Each message is written as a short personal note from the shop's founder: "
+                 "<p>Each message is written as a short personal note from the shop owner: "
                  "the buyer's first name, what they bought most, how many times they have "
                  "ordered, and an easy next step such as replying on WhatsApp or a link to your "
                  "shop. If you choose to offer a discount, it adds the offer, the buyer's own "
@@ -3386,6 +3407,383 @@ def _aeo_batch6_pages() -> dict[str, dict]:
                  "ऑर्डर करना बंद कर दिया है, और हर ग्राहक के लिए मैसेज लिखता है। मैसेज आपके "
                  "अपने WhatsApp में टाइप होकर खुलता है, आपको बस भेजना है। WhatsApp Business API "
                  "की ज़रूरत नहीं।"),
+            ],
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Free tools that need no account (free_tools.py does the work). Both are POST
+# forms: what a seller pastes holds buyers' names and numbers, which must never
+# sit in a page address, a server log or a cache.
+# ---------------------------------------------------------------------------
+TOOL_PATHS = ("/guides/free-review-complaint-finder", "/guides/free-lapsed-buyer-finder")
+
+
+def accepts_post(path: str) -> bool:
+    return path in TOOL_PATHS
+
+
+def _tool_textarea(name: str, label: str, value: str, hint: str, rows: int = 10) -> str:
+    return (f'<label for="ft-{name}">{label}</label>'
+            f'<textarea id="ft-{name}" name="{name}" rows="{rows}" spellcheck="false">{esc(value)}</textarea>'
+            f'<span class="hint">{hint}</span>')
+
+
+def _review_tool(params: dict) -> str:
+    from backend.core import free_tools as ft
+    pt = params.get("type") or "jewellery"
+    opts = "".join(f'<option value="{v}"{" selected" if v == pt else ""}>{esc(l)}</option>'
+                   for v, l in ft.PRODUCT_TYPES)
+    form = ('<form class="calc tool" method="post" action="/guides/free-review-complaint-finder#results">'
+            f'<label for="ft-type">What you sell</label><select id="ft-type" name="type">{opts}</select>'
+            + _tool_textarea("reviews", "Your reviews, one per line", params.get("reviews", ""),
+                             f"Copy them from Amazon, Flipkart, Meesho, Google or your DMs. Up to "
+                             f"{ft.MAX_LINES} lines. Nothing you paste is saved.")
+            + '<button type="submit">Find the complaints</button></form>')
+    if "reviews" not in params:
+        return form
+    revs, cut = ft.lines(params.get("reviews"))
+    if not revs:
+        return form + '<p class="result" id="results">Paste at least one review, one per line.</p>'
+    r = ft.review_themes(revs, pt)
+    note = (f" Only the first {ft.MAX_LINES} lines were read." if cut else "")
+    if not r["complaints"]:
+        return form + (f'<div class="result" id="results"><p>None of your {r["reviews"]} reviews '
+                       f"reads as a complaint.{note}</p></div>")
+    top = r["themes"][0]
+    rows = "".join(
+        f'<tr><td>{esc(t["theme"])}</td><td>{t["count"]}</td><td>{t["share"]}%</td>'
+        f'<td>{"<br />".join(esc(e) for e in t["examples"])}</td></tr>' for t in r["themes"])
+    return form + (
+        f'<div class="result" id="results"><p><b>{r["complaints"]} of your {r["reviews"]} reviews '
+        f'contain a complaint. The most common is {esc(top["theme"].lower())}, in '
+        f'{top["count"]} of them ({top["share"]}%).</b>{note}</p>'
+        "<p>One review can raise more than one complaint, so the shares can add up to more "
+        "than 100%.</p></div>"
+        '<div class="scroll"><table><thead><tr><th>Complaint</th><th>Reviews</th>'
+        f'<th>Share of complaints</th><th>Examples</th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
+def _wa_html(text: str) -> str:
+    """A WhatsApp message as it will look: _words_ in italics, line breaks kept."""
+    out = re.sub(r"(?m)^_(.+)_$", r"<i>\1</i>", esc(text))
+    return out.replace("\n", "<br />")
+
+
+def _lapsed_tool(params: dict) -> str:
+    from backend.core import free_tools as ft
+    try:
+        days = int(params.get("days") or 60)
+    except ValueError:
+        days = 60
+    days = days if days in (30, 45, 60, 90, 120, 180) else 60
+    dopts = "".join(f'<option value="{d}"{" selected" if d == days else ""}>{d} days</option>'
+                    for d in (30, 45, 60, 90, 120, 180))
+    shop = params.get("shop", "")[:60]
+    form = ('<form class="calc tool" method="post" action="/guides/free-lapsed-buyer-finder#results">'
+            + _tool_textarea("orders", "Your orders, one per line",
+                             params.get("orders", ""),
+                             "Name, phone, order date and product, separated by commas, or paste "
+                             "the columns straight from Excel or Google Sheets. Up to "
+                             f"{ft.MAX_LINES} orders. Nothing you paste is saved.")
+            + f'<label for="ft-days">Count a buyer as stopped after</label><select id="ft-days" name="days">{dopts}</select>'
+            + '<label for="ft-shop">Your shop name (optional)</label>'
+            + f'<input id="ft-shop" name="shop" value="{esc(shop)}" />'
+            + '<span class="hint">Signs the messages with your shop\'s name. Left empty, they say "our shop".</span>'
+            + '<button type="submit">Find who stopped ordering</button></form>')
+    if "orders" not in params:
+        return form
+    rows, cut = ft.lines(params.get("orders"))
+    if not rows:
+        return form + '<p class="result" id="results">Paste at least one order, one per line.</p>'
+    r = ft.lapsed_buyers(rows, days, shop, inr=_ccy() == "INR")
+    notes = []
+    if cut:
+        notes.append(f"Only the first {ft.MAX_LINES} lines were read.")
+    if r["skipped"]:
+        one = r["skipped"] == 1
+        notes.append(f"{r['skipped']} line{'' if one else 's'} had no date or no name and phone, "
+                     f"so {'it was' if one else 'they were'} left out.")
+    note = (" " + " ".join(notes)) if notes else ""
+    if not r["orders"]:
+        return form + (f'<div class="result" id="results"><p>No order could be read. Each line needs '
+                       f"a name or phone and an order date, like: Zoya, 9876543210, 12/08/2026, "
+                       f"Jhumkas.{note}</p></div>")
+    if not r["lapsed"]:
+        return form + (f'<div class="result" id="results"><p>All {r["buyers"]} buyers ordered in the '
+                       f"last {days} days.{note}</p></div>")
+    lead = (f'<div class="result" id="results"><p><b>{len(r["lapsed"])} of your {r["buyers"]} buyers '
+            f"have not ordered in {days} days or more.")
+    if r["repeat_lapsed"]:
+        lead += (f" {r['repeat_lapsed']} of them ordered more than once, so they are listed first: "
+                 "they are the easiest to bring back.")
+    lead += f"</b>{note}</p><p>Counted to {r['today'].strftime('%d %b %Y')}.</p></div>"
+    items = ""
+    for b in r["lapsed"][:100]:
+        who = esc(b["name"] or b["phone"])
+        bought = ((f", mostly {esc(b['product'])}" if b["orders"] > 1 else f", {esc(b['product'])}")
+                  if b["product"] else "")
+        send = (f' <a href="{esc(b["wa"])}" rel="nofollow noopener" target="_blank">Open in WhatsApp</a>'
+                if b["wa"] else "")
+        items += (f'<li><b>{who}</b>: {b["orders"]} order{"s" if b["orders"] != 1 else ""}{bought}, '
+                  f'last one {b["since"]} days ago.{send}'
+                  f'<details><summary>Message</summary><div class="tpl"><p>{_wa_html(b["message"])}</p></div></details></li>')
+    more = (f"<p>Showing the first 100 of {len(r['lapsed'])}.</p>" if len(r["lapsed"]) > 100 else "")
+    return form + lead + f'<ol class="buyers">{items}</ol>{more}'
+
+
+def _free_tool_pages() -> dict[str, dict]:
+    paused = ("" if site.signups_open() else
+              " New sign-ups to the app are paused for a short while; these tools need no account.")
+    return {
+        "/guides/free-review-complaint-finder": {
+            "kind": "guide",
+            "title": "Free review complaint finder: paste your reviews and see what buyers complain about most",
+            "seo_title": "Free Tool to Find Complaints in Product Reviews (No Sign-up)",
+            "description": ("A free tool for small online sellers: paste your product reviews, one per "
+                            "line, and see which complaints come up most, like tarnish, size, smell "
+                            "not lasting or late delivery, with examples. No sign-up, nothing saved."),
+            "answer": ("Paste your reviews below, one per line, and pick what you sell. The tool "
+                       "reads each review, skips the praise, and groups the complaints by what they "
+                       "are about, such as colour changing, size, quality, packaging or delivery. "
+                       "You see how many reviews raise each complaint and two examples of each. It "
+                       f"is free, needs no account and saves nothing.{paused}"),
+            "sections": [
+                ("Review complaint finder", _review_tool),
+                ("What it does with your reviews",
+                 "<ul><li>Each line is one review. Reviews that only praise are not counted.</li>"
+                 "<li>In a mixed review, only the complaint counts: \"lovely design but the colour "
+                 "faded\" counts as a colour complaint.</li>"
+                 "<li>The words it looks for depend on what you sell: for jewellery, tarnish, "
+                 "turning black or green, plating coming off and stones falling; for clothes, "
+                 "size, shrinking and colour bleeding; for perfume and attar, the smell not "
+                 "lasting.</li>"
+                 "<li>It runs on the same complaint reader the One Tap Manager app uses.</li></ul>"),
+                ("Where to get your reviews",
+                 "<ul><li>Amazon, Flipkart and Meesho: copy the review text from your product "
+                 "pages or seller panel.</li>"
+                 "<li>Google: copy from your business profile's reviews.</li>"
+                 "<li>Instagram and WhatsApp: copy the complaint messages buyers sent you; they "
+                 "count as reviews here.</li></ul>"),
+                ("What to do with the result",
+                 "<p>Fix the complaint at the top first, because it costs you the most repeat "
+                 "orders. The guides on <a href=\"/guides/imitation-jewellery-tarnish-complaints\">"
+                 "tarnish complaints</a>, <a href=\"/guides/clothing-size-complaints\">size "
+                 "complaints</a> and <a href=\"/guides/attar-perfume-does-not-last\">fragrance not "
+                 "lasting</a> give the usual causes and fixes for each.</p>"),
+                ("What the app adds",
+                 "<p>In One Tap Manager you upload the whole reviews file once. It also shows "
+                 "whether each complaint is growing month by month, which ones to fix first, and "
+                 'what to do about each. See <a href="/features/review-analysis">review '
+                 "analysis</a>.</p>"),
+            ],
+            "faqs": [
+                ("Is this review analysis tool free?",
+                 "Yes. It needs no account and has no limit beyond 500 reviews at a time."),
+                ("Do you save the reviews I paste?",
+                 "No. The reviews are read to work out the result and then forgotten. They are "
+                 "not stored or shown to anyone."),
+                ("Does it work for Hindi or Hinglish reviews?",
+                 "It reads English words. Hinglish reviews that use English words for the "
+                 "problem, like size or colour, are read; reviews written in Hindi script are not "
+                 "yet."),
+                ("Can it read Amazon or Flipkart reviews?",
+                 "Yes, once you copy the review text and paste it here, one review per line."),
+            ],
+        },
+        "/guides/free-lapsed-buyer-finder": {
+            "kind": "guide",
+            "title": "Free lapsed buyer finder: paste your orders, see who stopped ordering, and get a WhatsApp message for each",
+            "seo_title": "Find Customers Who Stopped Ordering, Free (WhatsApp Messages, No API)",
+            "description": ("A free tool for small online sellers: paste your orders and see which "
+                            "buyers have not ordered in 60 days or more, regulars first, with a "
+                            "personal WhatsApp message for each and a link to open it. No sign-up, "
+                            "no WhatsApp Business API, nothing saved."),
+            "answer": ("Paste your orders below, one per line, with the buyer's name, phone number "
+                       "and order date. The tool finds every buyer whose last order is older than "
+                       "the number of days you choose, lists the ones who ordered more than once "
+                       "first, and writes a personal message for each that names what they bought. "
+                       "Each message has an Open in WhatsApp link, so you send it from your own "
+                       "phone without the WhatsApp Business API. It is free, needs no account and "
+                       f"saves nothing.{paused}"),
+            "sections": [
+                ("Lapsed buyer finder", _lapsed_tool),
+                ("How to paste your orders",
+                 "<p>One order per line. Any order of these works, separated by commas or "
+                 "pasted as columns from Excel or Google Sheets:</p>"
+                 '<div class="tpl"><p>Zoya R, 9876543210, 12/08/2026, Oxidised Jhumkas<br />'
+                 "Aman, 9811122233, 15/12/2026, Kundan Set</p></div>"
+                 "<ul><li>Dates can be 12/08/2026 (day first), 2026-08-12 or 12 Aug 2026.</li>"
+                 "<li>A buyer is matched by phone number, or by name when there is no number.</li>"
+                 "<li>The product is optional; with it, each message names what the buyer "
+                 "bought most.</li></ul>"),
+                ("How the messages are written",
+                 "<p>Each message is a short personal note from the shop owner: the buyer's "
+                 "first name, what they bought most, and, for a buyer with three orders or more, "
+                 "how many times they ordered. Messages use ten different wordings, so two "
+                 "buyers who know each other don't get the same text. There is no discount in "
+                 "them; add one yourself if you want to.</p>"),
+                ("Before you send",
+                 "<ul><li>Message people who bought from you and gave you their number, one at a "
+                 "time, from your own WhatsApp.</li>"
+                 "<li>Send a few a day rather than all at once.</li>"
+                 "<li>If someone asks you to stop, stop.</li></ul>"
+                 '<p>The <a href="/guides/whatsapp-win-back-without-api">free WhatsApp win-back '
+                 "guide</a> has more on timing and wording.</p>"),
+                ("What the app adds",
+                 "<p>In One Tap Manager the list builds itself from your orders, every buyer gets "
+                 "their own code so you can see who came back and what they spent, and nobody "
+                 "is messaged twice within 45 days. See <a href=\"/guides/app-lapsed-buyers-"
+                 'whatsapp-message">the app for lapsed buyers</a>.</p>'),
+            ],
+            "faqs": [
+                ("How do I find customers who stopped ordering?",
+                 "List each buyer's last order date, and pick a gap, such as 60 days. Everyone "
+                 "whose last order is older than that has stopped ordering. This tool does it "
+                 "from a paste of your orders."),
+                ("Do I need the WhatsApp Business API?",
+                 "No. Each message opens in your own WhatsApp with one tap, and you press send."),
+                ("Do you keep the phone numbers I paste?",
+                 "No. The orders are read to work out the list and then forgotten. They are not "
+                 "stored, logged or shown to anyone."),
+                ("How many days without an order counts as lapsed?",
+                 "For most small shops 60 days is a fair start. Use 30 or 45 for things people "
+                 "run out of quickly, and 90 or more for a once-a-season purchase."),
+            ],
+        },
+    }
+
+
+def _aeo_batch7_pages() -> dict[str, dict]:
+    """Questions 27 and 30 (best AI tools for a small online seller; Duck.ai named
+    Shopify Sidekick, ChatGPT, Klaviyo, Photoroom, Tidio) and question 48 in Hindi.
+    Rival facts come from each tool's own page as read on 30 Dec 2026."""
+    pro = _price("pro")
+    paused = ("" if site.signups_open() else
+              " New sign-ups to One Tap Manager are paused for a short while; its two free "
+              "tools need no account.")
+    table = ('<div class="scroll"><table><thead><tr><th>Job</th><th>Tool</th>'
+             "<th>Good to know</th></tr></thead><tbody>"
+             "<tr><td>Ask questions about your store and get changes made</td><td>Shopify Sidekick</td>"
+             "<td>Free inside Shopify's admin, so only for shops on Shopify</td></tr>"
+             f"<tr><td>Read your orders and reviews from any sales file and prepare the next moves</td><td>{PRODUCT}</td>"
+             f"<td>Works with a CSV or Excel from Amazon, Flipkart, Meesho, Shopify or a sheet; Pro is {pro} a month after a {pricing.TRIAL_DAYS}-day trial</td></tr>"
+             "<tr><td>Write, plan and think things through</td><td>ChatGPT or Claude</td>"
+             "<td>General assistants; they know your shop only from what you paste in each time</td></tr>"
+             "<tr><td>Product photos on a clean background</td><td>Photoroom</td>"
+             "<td>Paid plans start at $7.50 a month billed yearly, by its pricing page</td></tr>"
+             "<tr><td>Email and SMS to your customer list</td><td>Klaviyo</td>"
+             "<td>Free plan: up to 250 active profiles and 500 emails a month, by its pricing page</td></tr>"
+             "<tr><td>Answer customer chats on your website</td><td>Tidio (Lyro)</td>"
+             "<td>Every account starts with 50 free AI conversations, by its page</td></tr>"
+             "<tr><td>WhatsApp messages to thousands of people at once</td><td>Interakt, Wati or AiSensy</td>"
+             "<td>Built on the WhatsApp Business API, which needs approval and charges per message</td></tr>"
+             "</tbody></table></div>"
+             f'<p class="meta">{PRODUCT} is our product. The others are summaries from their own '
+             "pages, not paid placements. Check each one's page for current prices.</p>")
+    return {
+        "/guides/best-ai-tools-small-online-sellers": {
+            "kind": "guide",
+            "title": "Best AI tools for small online sellers in 2026, by the job each one does",
+            "seo_title": "Best AI Tools for Small Online Sellers (2026): Which One for Which Job",
+            "description": ("The AI tools a small online seller actually needs in 2026, sorted by job: "
+                            "running the shop, writing, product photos, email, customer chat and "
+                            "WhatsApp, with what each costs and who it suits."),
+            "answer": ("Start with one tool that knows your own orders, then add others only for a "
+                       "job you do every week. If your shop is on Shopify, Sidekick is free inside "
+                       f"Shopify. If you sell on Instagram, Meesho, Amazon or several places, {PRODUCT} "
+                       "reads your sales file and reviews and tells you which buyers went quiet, what "
+                       "is about to run out and which complaint to fix first. Add ChatGPT or Claude "
+                       "for writing, Photoroom for product photos and Klaviyo if you email a list. "
+                       f"Skip the rest until a job clearly needs it.{paused}"),
+            "sections": [
+                ("Which AI tool for which job", table),
+                ("Why start with one that knows your orders",
+                 "<p>A general chat assistant answers well but starts from zero every time: it "
+                 "doesn't know who ordered twice last spring or which design is down to three "
+                 "pieces. A tool that reads your orders can answer the questions that decide "
+                 "your week: who to message, what to reorder, what to fix.</p>"),
+                ("Free things to try first",
+                 '<ul><li><a href="/guides/free-lapsed-buyer-finder">Free lapsed buyer finder</a>: '
+                 "paste your orders, see who stopped ordering, with a WhatsApp message for each.</li>"
+                 '<li><a href="/guides/free-review-complaint-finder">Free review complaint finder</a>: '
+                 "paste your reviews, see which complaint comes up most.</li>"
+                 '<li><a href="/guides/repeat-buyer-calculator">Repeat buyer calculator</a>: how '
+                 "many of your buyers come back.</li></ul>"
+                 "<p>All three need no account and save nothing.</p>"),
+                ("What to skip for now",
+                 "<p>Tools that need a team to set up, a big customer list to be worth it, or the "
+                 "WhatsApp Business API before you have more than a few hundred buyers. A small "
+                 "shop gets more from messaging its own past buyers one by one than from a bulk "
+                 "tool.</p>"),
+                (f"What {PRODUCT} does",
+                 f"<p>{ONE_LINE}</p>"
+                 '<p>See <a href="/features">all features</a> or <a href="/pricing">pricing</a>.</p>'),
+            ],
+            "faqs": [
+                ("What is the best AI tool for a small online seller?",
+                 f"One that reads your own orders. On Shopify that is Sidekick, which is free in the "
+                 f"admin. Selling anywhere else, or in several places, {PRODUCT} reads your sales "
+                 "file and reviews and prepares the next moves."),
+                ("Can ChatGPT run my online shop?",
+                 "It can write and plan, but it doesn't see your orders or stock unless you paste "
+                 "them in each time, and it doesn't send anything. See the comparison with "
+                 "ChatGPT for details."),
+                ("Are there free AI tools for small sellers?",
+                 "Yes: Sidekick is free on Shopify, Klaviyo has a free plan for small lists, and "
+                 "the lapsed buyer finder and review complaint finder on this site are free with "
+                 "no account."),
+            ],
+        },
+        "/hi/purane-grahak-whatsapp-app": {
+            "kind": "hi",
+            "lang": "hi",
+            "title": "पुराने ग्राहकों को WhatsApp पर वापस लाने के लिए कौन-सा ऐप अच्छा है?",
+            "seo_title": "पुराने ग्राहकों को WhatsApp पर वापस लाने वाला ऐप: मुफ़्त तरीका भी",
+            "description": ("छोटे ऑनलाइन विक्रेता पुराने ग्राहकों को WhatsApp पर कैसे वापस लाएँ: "
+                            "मुफ़्त WhatsApp Business ऐप, बिना साइन-अप वाला मुफ़्त टूल, One Tap Manager, "
+                            "और Interakt या AiSensy कब चाहिए।"),
+            "answer": ("छोटी दुकान के लिए सबसे अच्छा तरीका है हर पुराने ग्राहक को अलग से, उसके "
+                       "नाम और उसकी खरीदी चीज़ के साथ एक निजी संदेश भेजना। यह मुफ़्त WhatsApp Business "
+                       "ऐप से हो जाता है, किसी API की ज़रूरत नहीं। कौन लौटकर नहीं आया, यह ढूँढने और "
+                       "हर ग्राहक का संदेश लिखने के लिए इस साइट का मुफ़्त टूल है, बिना साइन-अप के। "
+                       "हर महीने यह काम अपने आप चाहिए तो One Tap Manager, और हज़ारों लोगों को एक साथ "
+                       "भेजना हो तो Interakt या AiSensy जैसे API वाले टूल।"),
+            "sections": [
+                ("मुफ़्त तरीका, एक कदम में",
+                 '<p><a href="/guides/free-lapsed-buyer-finder">मुफ़्त टूल</a> में अपने ऑर्डर '
+                 "चिपकाइए: नाम, फ़ोन, ऑर्डर की तारीख और प्रोडक्ट, हर लाइन में एक। यह बताता है कि "
+                 "कौन-से ग्राहक 60 दिन या उससे ज़्यादा से नहीं लौटे, बार-बार खरीदने वाले सबसे "
+                 "ऊपर, और हर एक के लिए संदेश लिखता है, साथ में WhatsApp में खोलने का लिंक। कुछ भी "
+                 "सेव नहीं होता। संदेश अभी अंग्रेज़ी में बनते हैं; चाहें तो भेजने से पहले "
+                 "अपने शब्दों में बदल लें।</p>"),
+                ("कौन-सा ऐप किसके लिए",
+                 '<div class="scroll"><table><thead><tr><th>ऐप</th><th>किसके लिए</th></tr></thead><tbody>'
+                 "<tr><td>WhatsApp Business ऐप</td><td>मुफ़्त; एक-एक ग्राहक को खुद संदेश भेजने के लिए</td></tr>"
+                 f"<tr><td>{PRODUCT}</td><td>हर महीने अपने आप सूची और संदेश, कौन लौटा इसकी गिनती, "
+                 "और एक ग्राहक को 45 दिन में दोबारा संदेश नहीं</td></tr>"
+                 "<tr><td>Interakt, Wati, AiSensy</td><td>हज़ारों लोगों को एक साथ; WhatsApp Business API "
+                 "की मंज़ूरी चाहिए और हर संदेश का पैसा लगता है</td></tr>"
+                 "</tbody></table></div>"),
+                ("संदेश भेजने से पहले",
+                 "<ul><li>सिर्फ़ उन्हें भेजें जिन्होंने आपसे खरीदा है और अपना नंबर दिया है।</li>"
+                 "<li>दिन में कुछ ही भेजें, सबको एक साथ नहीं।</li>"
+                 "<li>कोई मना करे तो फिर न भेजें।</li></ul>"),
+                ("रोमन में",
+                 "<p lang=\"en\">Purane customer ko WhatsApp par wapas kaise laayein: har customer ko "
+                 "uske naam aur uski khareedi cheez ke saath ek personal message bhejiye. Kaun wapas "
+                 "nahi aaya, yeh dhoondhne ke liye free lapsed buyer finder use kariye, bina sign-up "
+                 "ke.</p>"),
+            ],
+            "faqs": [
+                ("क्या WhatsApp Business API ज़रूरी है?",
+                 "नहीं। छोटी दुकान मुफ़्त WhatsApp Business ऐप से एक-एक ग्राहक को संदेश भेज सकती है।"),
+                ("कितने दिन बाद ग्राहक को पुराना मानें?",
+                 "ज़्यादातर छोटी दुकानों के लिए 60 दिन ठीक शुरुआत है। जल्दी खत्म होने वाली चीज़ों के "
+                 "लिए 30 या 45 दिन, और साल में एक-दो बार खरीदी जाने वाली चीज़ों के लिए 90 दिन या ज़्यादा।"),
+                ("क्या मुफ़्त टूल मेरे ग्राहकों के नंबर रखता है?",
+                 "नहीं। ऑर्डर सिर्फ़ सूची बनाने के लिए पढ़े जाते हैं और फिर भुला दिए जाते हैं।"),
             ],
         },
     }

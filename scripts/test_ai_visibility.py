@@ -137,9 +137,14 @@ check("the imitation jewellery rate is hedged wherever it is stated",
 check("no page claims to show profit per product",
       "shows profit" not in c.get("/features/sales-analytics").text)
 check("win-back is honest about WhatsApp", "click-to-chat" in c.get("/features/win-back").text)
+# Two guides are titled with a seller's question word for word ("Best app for a
+# home-based jewellery seller...", "What is the best app for..."); their answers
+# name several apps fairly. Asking the question is not claiming the answer.
+_QUESTIONS = re.compile(r"best app for (?:a )?home-based jewellery sellers? on instagram in india|"
+                        r"what is the best app for a small instagram seller in india\?", re.I)
 check("no page calls itself the best",
       not any(re.search(r"\b(the best (app|software|tool|choice|option)|best (app|software) for|#1|number one)\b",
-                        c.get(p).text, re.I) for p in geo.paths()))
+                        _QUESTIONS.sub("", c.get(p).text), re.I) for p in geo.paths()))
 check("stock reordering says it is on Pro", "Pro plan" in c.get("/features/stock-reorder").text)
 check("AI photos say they are Pro Max", "on Pro Max at" in c.get("/features/ai-product-photos").text)
 

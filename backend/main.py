@@ -7477,6 +7477,35 @@ def geo_guide(slug: str, request: Request):
     return _geo_page(f"/guides/{slug}", request)
 
 
+@app.post("/guides/{slug}", response_class=Response)
+async def geo_guide_tool(slug: str, request: Request):
+    """The free tools (review complaint finder, lapsed buyer finder) answer a
+    POST, because what a seller pastes holds buyers' names and numbers. The body
+    is read, worked on and forgotten: nothing is stored or logged, and the
+    answer is sent with no-store so no cache keeps it."""
+    path = f"/guides/{slug}"
+    if not geo.accepts_post(path):
+        raise HTTPException(405, "This page takes no form.")
+    caller = loginguard.client_ip(request) or "?"
+    ok, retry = ratelimit.check(caller, "/guides/tools", "POST")
+    if not ok:
+        return Response(content="Too many tries at once. Wait a minute and try again.",
+                        status_code=429, headers={"Retry-After": str(retry)},
+                        media_type="text/plain")
+    raw = await request.body()
+    if len(raw) > 90_000:
+        raise HTTPException(413, "That is too much to paste at once. Paste up to 500 lines.")
+    from urllib.parse import parse_qs
+    form = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace"),
+                                          keep_blank_values=True).items()}
+    html = geo.render(path, _public_base_url(request), form,
+                      ccy=region.detect_currency(request))
+    if not html:
+        raise HTTPException(404, "No such page.")
+    return Response(content=html, media_type="text/html",
+                    headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+
+
 @app.get("/pricing", response_class=Response)
 def geo_pricing(request: Request):
     return _geo_page("/pricing", request)
@@ -7485,6 +7514,11 @@ def geo_pricing(request: Request):
 @app.get("/hi", response_class=Response)
 def geo_hindi(request: Request):
     return _geo_page("/hi", request)
+
+
+@app.get("/hi/{slug}", response_class=Response)
+def geo_hindi_page(slug: str, request: Request):
+    return _geo_page(f"/hi/{slug}", request)
 
 
 @app.get("/llms.txt")

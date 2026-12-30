@@ -319,7 +319,8 @@ _TYPE_COMPLAINT_KEYWORDS: dict[str, dict[str, list[str]]] = {
     "jewellery": {
         "Product Quality": ["tarnished", "turned black", "colour came off", "color came off",
                             "plating came off", "stone fell", "stone missing", "chain broke",
-                            "clasp broke", "skin turned green", "rusted"],
+                            "clasp broke", "skin turned green", "rusted", "polish came off",
+                            "polish faded", "polish gone", "turned green", "went black"],
         "Fake / Not Genuine": ["not real gold", "not real silver", "fake stone", "no hallmark"],
     },
     "clothes": {

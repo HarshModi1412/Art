@@ -70,13 +70,15 @@ for (p, r), h in HTML.items():
             problems.append(f"no contact in {name}")
     if "region=in" not in head or "region=us" not in head:
         problems.append("no region switch")
-    if '<details class="menu"' not in head or 'href="/pricing"' not in head or ('href="/hi"' not in head and p != "/hi"):
+    if '<details class="menu"' not in head or 'href="/pricing"' not in head or ('href="/hi"' not in head and not (p == "/hi" or p.startswith("/hi/"))):
         problems.append("no phone menu")
     for bad in ("{{", "—", "LTV", "not configured", "not finished", "salted", "billed monthly", "charged monthly",
                 "free plan is free", "free account", "12,400", "family", "before tea", "7 person", "14 hour"):
         if bad.lower() in t.lower():
             problems.append(f"says {bad!r}")
-    if re.search(r"\bharsh\b|\bfounder\b", h, re.I):
+    # "founder" alone would name a person; a seller's own message signed by the
+    # founder of their shop (the win-back writer's sign-off) names nobody.
+    if re.search(r"\bharsh\b|\bfounder\b(?!,? (?:of )?(?:our|the|your|a|this) (?:shop|brand))", h, re.I):
         problems.append("names a person")
     if re.search(r"border-radius:\s*(?:9{2,4}|[2-9]\d)px", h):
         problems.append("a pill shape")

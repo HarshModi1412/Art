@@ -61,6 +61,10 @@ LIMITS: dict[str, int] = {
     # while GET on the same path (opening Account or Suppliers) stays on the
     # default and is never throttled for a seller just looking.
     "POST /api/mail/account": 10,
+    # The free tools on the public site: a person tries a few pastes, a script
+    # tries hundreds. Called from the route itself, since only /api/ passes
+    # through the middleware.
+    "POST /guides/tools": 20,
 }
 
 # Never limited. The scheduler calls tick every 15 minutes and locking it out
